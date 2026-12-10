@@ -86,8 +86,9 @@ runtime correctness from syntax or static inspection alone.
 - Requested behavior is implemented through the real entry point.
 - Tests cover success, relevant failure paths, adversarial inputs, and side
   effects.
-- New or materially changed tests have credible evidence on the rubric's two
-  primary criteria.
+- New or materially changed tests have credible evidence that they protect
+  meaningful behavior and catch the relevant defect for the right reason.
+  Apply the [[Test Quality Rubric]] conditions and score bands to guide review.
 - An implemented feature's changed production behavior has targeted mutation
   evidence. Relevant surviving and uncovered mutants are resolved or explained;
   an unavailable mutation run is reported as not run and is not described as a

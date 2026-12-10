@@ -101,9 +101,9 @@ Report the exact command and blocker when a check cannot run. Do not claim compl
 
 - Requested behavior is implemented.
 - Tests cover success and relevant failure paths.
-- New or materially changed tests have credible evidence on the rubric's two
-  primary criteria; score bands guide improvement rather than act as an
-  automatic gate.
+- New or materially changed tests have credible evidence that they protect
+  meaningful behavior and catch the relevant defect for the right reason.
+  Apply the [[Test Quality Rubric]] conditions and score bands to guide review.
 - An implemented feature's changed production behavior has targeted mutation
   evidence. Relevant surviving and uncovered mutants are resolved or explained;
   an unavailable mutation run is reported as not run and is not described as a
