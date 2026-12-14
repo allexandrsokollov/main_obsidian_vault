@@ -1,6 +1,6 @@
 ---
 name: route-vault-context
-description: Route Python implementation, review, integration, and compatibility tasks, plus Codex configuration, instruction-design, planning, retrospective, and handoff tasks, into the relevant notes in a local Markdown knowledge vault. Use when Codex needs vault guidance without loading the entire vault, or when auditing that vault's links and verification metadata.
+description: Route Python implementation, review, integration, and compatibility tasks, Codex instruction design and planning, and engineering delivery, test performance, and handoff tasks into a local Markdown knowledge vault. Use when Codex needs bounded guidance or a vault link and metadata audit.
 ---
 
 # Route Vault Context
@@ -19,7 +19,8 @@ commands below use `python3`; use another local Python 3 launcher when needed.
 
 ## Route a task
 
-1. Classify the task as `python` or `codex`.
+1. Select `python`, `codex`, or `delivery` for the current task. Use `delivery`
+   for Git and review requests, live acceptance, test performance, or a handoff.
 2. Select every applicable task signal from the corresponding context map. For
    shared-library, cross-service, compatibility, transport, or observability
    work, include the applicable Python integration signal.
@@ -28,7 +29,7 @@ commands below use `python3`; use another local Python 3 launcher when needed.
    ```bash
    python3 -B "<skill-dir>/scripts/vault_router.py" route \
      --vault "<vault-root>" \
-     --map "<python-or-codex>" \
+     --map "<map>" \
      --signal "<exact task signal>"
    ```
 
@@ -42,7 +43,7 @@ If the applicable signal is uncertain, inspect the deterministic choices first:
 ```bash
 python3 -B "<skill-dir>/scripts/vault_router.py" signals \
   --vault "<vault-root>" \
-  --map "<python-or-codex>"
+  --map "<map>"
 ```
 
 Do not silently choose between ambiguous signals or note names. Explicit user

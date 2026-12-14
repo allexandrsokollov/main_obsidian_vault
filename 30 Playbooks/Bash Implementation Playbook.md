@@ -73,5 +73,4 @@ Report:
 - Checks not run and exact reason
 - Remaining risk, external-tool assumption, or source ambiguity
 
-Git mutations and history remain human-owned under
-[[Bash Workflow and Quality Gates]].
+Complete authorized Git delivery under [[Git and Review]].

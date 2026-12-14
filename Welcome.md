@@ -21,6 +21,7 @@ relevant set of notes and quality gates.
 - [[Codex Instruction Map]] — where each kind of instruction should live
 - [[Python Guidelines Context Map]] — context router and precedence rules
 - [[Bash Guidelines Context Map]] — Bash context router and precedence rules
+- [[Delivery and Review Context Map]] — Git, review, acceptance, benchmarks, and handoffs
 - [[Codex Instruction Strategy]] — improved Personalization text and rollout
 - [[Codex Context Continuity]] — persist durable rules, decisions, and implementation handoffs
 - [[Implementation Playbook]] — plan, implement, and verify a change

@@ -61,4 +61,4 @@ Report:
 - Checks not run and exact reason
 - Remaining risk or source ambiguity
 
-Git mutations and history remain human-owned; read-only inspection is allowed as defined in [[Workflow and Quality Gates]].
+Complete authorized Git delivery under [[Git and Review]].

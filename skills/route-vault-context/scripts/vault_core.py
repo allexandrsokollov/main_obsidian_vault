@@ -7,6 +7,7 @@ from pathlib import Path, PurePosixPath
 
 MAP_FILES = {
     "codex": "00 Maps/Codex Instruction Map.md",
+    "delivery": "00 Maps/Delivery and Review Context Map.md",
     "python": "00 Maps/Python Guidelines Context Map.md",
 }
 DEFAULT_EXCLUDED_DIRECTORIES = frozenset({".codex", ".git", ".obsidian", "skills"})

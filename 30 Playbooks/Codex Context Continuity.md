@@ -47,16 +47,18 @@ After noisy exploration or before a fresh task, replace history with:
 
 ```text
 Goal: <one observable outcome>
+Updated: <date, time zone, and owner or responsible role>
 Current state: <what is true now>
 Accepted decisions: <choices not to reopen>
 Constraints: <invariants and non-goals>
-Evidence: <exact paths, results, identifiers, or links>
-Verification: <passed and remaining checks>
+Evidence: <exact refs, links, observed results, and time last verified>
+Verification: <passed, pending, and blocked checks by evidence category>
 Risks: <unresolved facts or None>
-Next action: <one precise step>
+Next action: <one precise step, owner, and any human action needed>
 ```
 
-Keep it under 500 words. Preserve the latest accepted state, uncertainty, exact
+Keep one current handoff per ticket or workstream in its project record. Keep
+it under 500 words. Preserve the latest accepted state, uncertainty, exact
 references, and anything that can affect behavior or verification. Drop
 chronology, repeated instructions, raw output, resolved investigation, rejected
 options without continuing consequences, and speculative follow-ups. Replace
@@ -64,6 +66,8 @@ the previous handoff; do not summarize summaries.
 
 A fresh agent must be able to identify success, current state, fixed decisions,
 boundaries, evidence, risks, and the next action from the handoff alone.
+When a new decision invalidates earlier evidence, identify the affected result
+and record the earliest checkpoint that needs to be repeated.
 
 ## Retrospective
 

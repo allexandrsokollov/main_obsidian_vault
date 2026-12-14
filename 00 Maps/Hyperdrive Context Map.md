@@ -19,9 +19,9 @@ required by the task. Do not follow `Related` links by default.
 |---|---|---|
 | Python implementation or review | [[Python Guidelines Context Map]] and [[Workflow and Quality Gates]] | Behavior, checks, and quality gates are known |
 | Shared library, contract, cross-service, compatibility, transport, or consumer update | [[Integration Boundaries]] | Owner, artifact gate, consumers, compatibility, and evidence are known |
-| Branch, worktree, push, or merge-request work | Active global `AGENTS.md` and closest repository instructions | Current authorization, base ref, task branch, and human-only merge boundary are known |
-| Deployment, ArgoCD, Kubernetes, dev2, or live Hyperdrive testing | [[Hyperdrive Delivery and Acceptance]] | Exact target, artifact, rollout evidence, live behavior, and remaining gaps are known |
+| Branch, worktree, push, or merge-request work | [[Git and Review]] and the closest repository instructions | The authorized review request and its head are known. Approval and merge are human actions. |
+| Deployment or live Hyperdrive testing | [[Delivery and Acceptance]] | The authorized scope, deployed artifact, live behavior, and remaining gaps are known |
 
-Keep task-specific URLs, revisions, credentials, inventory, and accepted
+Keep task-specific URLs, revisions, access prerequisites, inventory, and accepted
 architecture in the task or a focused project note. Do not promote them into
 this map.
