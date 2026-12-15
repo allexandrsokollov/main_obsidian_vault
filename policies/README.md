@@ -93,6 +93,39 @@ python3 -B "$CHECK" status
   commands, scope, unrun checks and risk. Review whether each result proves
   the required behavior and covers the correct packages and dependencies.
 
+## Run mutation tests locally
+
+From the Vault root on macOS or Linux, run `make mutation` with uv, make
+and jq installed. The default uses the active `python3`. Select an installed
+interpreter with `PYTHON=3.13 make mutation` or `PYTHON=3.14 make mutation`.
+Each run prints the selected version. The first run downloads mutmut 3.10.0
+and the pinned development dependencies into an isolated environment.
+
+After normal tests, record a feature check through the verification wrapper.
+Set the version before the command to keep the recorded target unchanged.
+
+~~~bash
+PYTHON=3.13 python3 -B "$CHECK" run mutation -- make mutation
+~~~
+
+The target mutates `auto_route.py` against `test_auto_route.py`. It covers
+prompt routing and context assembly only. For a different module, select
+its sources and tests explicitly before claiming coverage.
+
+Each run prints a fresh temporary directory outside the Vault. The runner
+stages the current scripts under `src/` so mutmut sees the same module names
+as pytest. Tests retain their original directory depth and use copies of the
+Vault notes. Generated files stay out of the live note index.
+
+In the printed directory, inspect `results.txt` and
+`mutants/mutmut-cicd-stats.json`. To see a surviving change, run
+`uvx --python 3.13 mutmut@3.10.0 show <mutant-id>` there, using the version
+from your run.
+Empty, incomplete and errored runs fail. A completed run may still contain
+survivors or uncovered code. Review those results against the task scope
+before recording the disposition. Keep any evidence you need before the
+temporary directory is cleaned up.
+
 ## What runs automatically
 
 | Event | Action inside configured roots |
