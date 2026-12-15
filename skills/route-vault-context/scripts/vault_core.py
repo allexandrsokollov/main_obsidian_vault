@@ -6,6 +6,8 @@ from datetime import date
 from pathlib import Path, PurePosixPath
 
 MAP_FILES = {
+    "bash": "00 Maps/Bash Guidelines Context Map.md",
+    "hyperdrive": "00 Maps/Hyperdrive Context Map.md",
     "codex": "00 Maps/Codex Instruction Map.md",
     "delivery": "00 Maps/Delivery and Review Context Map.md",
     "python": "00 Maps/Python Guidelines Context Map.md",
@@ -245,7 +247,7 @@ class VaultIndex:
         candidates = self.note_candidates(identifier, current_note)
         if not candidates:
             raise VaultError(f"Note not found: {identifier}")
-        if len(candidates) > 1:
+        if len(candidates) != 1:
             paths = ", ".join(note.relative_path for note in candidates)
             raise VaultError(f"Ambiguous note {identifier!r}: {paths}")
         return candidates[0]
@@ -356,7 +358,7 @@ def resolve_link(
             heading=link.heading,
             candidates=(),
         )
-    if len(candidates) > 1:
+    if len(candidates) != 1:
         return LinkResolution(
             raw=link.raw,
             line=link.line,
