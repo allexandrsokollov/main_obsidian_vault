@@ -150,8 +150,7 @@ Only active top-level guidance, vault instructions and the skill are indexed.
 Pinned references, private configuration and historical chats stay outside it.
 
 Install `policies/requirements-dev.txt` into a dedicated environment for the
-full suite. Run Python without optimization. The CI job runs on vault pull
-requests and main branch pushes, with read-only repository access.
+full suite. Run these checks locally with Python optimization disabled.
 
 ~~~bash
 python -B -m unittest discover -s skills/route-vault-context/scripts
