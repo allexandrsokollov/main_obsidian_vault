@@ -20,6 +20,11 @@ class AutoRoutingTest(unittest.TestCase):
             ("bash", "Code review", "10 Core/Bash Design and Safety.md"),
             (
                 "hyperdrive",
+                "Frontend implementation or review",
+                "30 Playbooks/Frontend Changes.md",
+            ),
+            (
+                "hyperdrive",
                 "Deployment or live Hyperdrive testing",
                 "30 Playbooks/Delivery and Acceptance.md",
             ),
@@ -98,6 +103,36 @@ class AutoRoutingTest(unittest.TestCase):
                 assert "Before starting codebase work" in result
                 assert "Python Guidelines" not in result
         assert "Distributed Tracing" in context(VAULT, "Implement NATS tracing for Hyperdrive")
+
+    def test_frontend_prompts_load_checkout_guidance_without_assuming_python(self) -> None:
+        for task in (
+            "Plan Hyperdrive frontend pagination",
+            "Review the Hyperdrive front end",
+            "Fix HYPERDRIVE-144 in ResourcePicker.tsx",
+            "Update Hyperdrive InventoryView.jsx",
+        ):
+            with self.subTest(task=task):
+                result = context(VAULT, task)
+                assert "30 Playbooks/Frontend Changes.md" in result
+                assert "Identify the target checkout" in result
+                assert "Before starting codebase work" in result
+                assert "Python Guidelines" not in result
+
+    def test_frontend_review_preserves_backend_and_delivery_routes(self) -> None:
+        result = context(VAULT, "Review a Hyperdrive front-end and Python PR")
+        assert "Frontend Changes.md" in result
+        assert "Python Guidelines Context Map" in result
+        assert "Git and Review.md" in result
+
+    def test_frontend_route_requires_both_project_and_frontend_hints(self) -> None:
+        for task in (
+            "Fix HYPERDRIVE-144",
+            "Review Hyperdrive backend pagination in Python",
+            "Review a frontend PR for another project",
+            "Fix ResourcePicker.tsx",
+        ):
+            with self.subTest(task=task):
+                assert "Frontend Changes.md" not in context(VAULT, task)
 
     def test_codex_retro_targets_the_source_section(self) -> None:
         result = context(VAULT, "Codex retrospective")
