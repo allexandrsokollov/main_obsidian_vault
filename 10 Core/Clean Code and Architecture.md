@@ -29,10 +29,13 @@ Production code should be easy to read, easy to change, and hard to misuse.
   When callers need a stable error contract, define a specific domain or
   integration exception and translate known lower-level failures into it with
   `raise ... from exc`; let other failures propagate.
-- Use `except Exception` only when a broad fallback is genuinely needed at a
-  boundary. In the same `try` statement, put `except` clauses for known,
-  specific failures first; the broad clause must handle only unexpected
-  failures, preserve the cause when translating them, or re-raise them.
+- Keep the `try` block limited to the operation that can fail. Identify its
+  known failure modes and which layer handles each one. Use separate `except`
+  clauses for different outcomes, subclasses before their parent classes.
+  Group types in a tuple only when they need identical handling.
+- If a boundary genuinely needs `except Exception`, it must come **last**,
+  after the specific handlers for all known failures owned by that boundary.
+  Re-raise unexpected failures or preserve the cause when translating them.
 - Remove duplicated business knowledge, while allowing small local syntax duplication when abstraction would reduce clarity.
 - Organize by business feature and keep classes cohesive.
 - Keep imports at module level except for a justified optional or measured heavy dependency.
@@ -69,6 +72,38 @@ client_factory = cast(
 `cast()` performs no runtime conversion. The inner cast discards the type
 evidence that the outer cast should validate, defeating the purpose of invalid-
 cast checking. Correct the factory or boundary type instead.
+
+## Shared exception translation
+
+When several calls to the same dependency repeat the same mapping, extract
+one typed translator for that dependency. Keep operation-specific decisions
+at the call site. For example, a provider's 404 means a missing user only
+when the lookup contract says so.
+
+This HTTPX adapter uses application-defined integration errors. The helper
+returns the error so that the caller can chain the original exception.
+
+```python
+def translate_http_error(exc: httpx.HTTPError) -> IntegrationError:
+    if isinstance(exc, httpx.TimeoutException):
+        return UpstreamTimeoutError()
+    if isinstance(exc, httpx.HTTPStatusError):
+        return UpstreamResponseError(exc.response.status_code)
+    return UpstreamRequestError()
+
+
+def fetch_catalog(client: httpx.Client) -> httpx.Response:
+    try:
+        response = client.get("/catalog")
+        response.raise_for_status()
+    except httpx.HTTPError as exc:
+        raise translate_http_error(exc) from exc
+    return response
+```
+
+Let unrelated exceptions propagate. Keep logging and HTTP response mapping
+at their owning boundaries. For several handlers on one database lookup,
+see [[Django and DRF Guidelines#Handling multiple lookup failures]].
 
 ## Design review prompts
 
