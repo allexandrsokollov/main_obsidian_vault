@@ -1,6 +1,7 @@
 # Knowledge-vault instructions
 
-This workspace contains guidance, not application code.
+This workspace contains engineering guidance and the tools that route and
+check it. These instructions govern work inside this vault.
 
 ## Routing
 
@@ -20,8 +21,12 @@ This workspace contains guidance, not application code.
   read `00 Maps/Delivery and Review Context Map.md` and follow the relevant rows.
 - MR or PR descriptions: read `30 Playbooks/Codex Instruction Strategy.md`
   section `Merge-request descriptions`.
+- Policy maintenance or a rule lookup: start at `00 Maps/Policy Index.md`
+  and open the relevant source section.
 
-Load only routed context; do not follow `Related` links by default.
+Load only routed context. If a selected row points to another map, follow
+its applicable rows. Skip `Related` links by default. Revisit the route if
+the task changes. Give delegated agents the relevant rules and scope.
 
 ## Vault contract
 
@@ -29,11 +34,14 @@ Load only routed context; do not follow `Related` links by default.
   documented exception. Otherwise prefer compatible repository conventions.
 - Preserve unrelated vault notes.
 - Python behavior changes require behavior tests and the narrowest checks plus
-  `ruff` and `mypy`. Never weaken quality configuration; report skipped checks
-  and risk.
+  `ruff`, `mypy`, and `basedpyright`. Never weaken quality configuration.
+  Report skipped checks and risk.
 - Bash behavior changes require behavior tests and the narrowest checks plus
-  `bash -n`, ShellCheck, and `shfmt`. Never weaken quality configuration;
-  report skipped checks and risk.
+  `bash -n`, ShellCheck, and `shfmt`. Never weaken quality configuration.
+  Report skipped checks and risk.
+- Keep rule wording in the owning note. Update the catalog and affected
+  checks when a rule changes. A passing automated check covers only the
+  behavior it tests. Review the remaining obligations against the source.
 - Context maps control navigation. Source indexes control exact wording; record
   local judgment in [[Interpretation Notes]] or
   [[Bash Sources#Local interpretations]], as applicable.

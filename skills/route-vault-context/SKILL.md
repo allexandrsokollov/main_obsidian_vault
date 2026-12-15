@@ -1,6 +1,6 @@
 ---
 name: route-vault-context
-description: Route Python implementation, review, integration, and compatibility tasks, Codex instruction design and planning, and engineering delivery, test performance, and handoff tasks into a local Markdown knowledge vault. Use when Codex needs bounded guidance or a vault link and metadata audit.
+description: Resolve local vault guidance for Python and Bash changes, Hyperdrive work, Codex instruction design, Git delivery, live acceptance, performance and handoffs. Use when Codex needs bounded guidance or a vault link and metadata audit.
 ---
 
 # Route Vault Context
@@ -19,8 +19,12 @@ commands below use `python3`; use another local Python 3 launcher when needed.
 
 ## Route a task
 
-1. Select `python`, `codex`, or `delivery` for the current task. Use `delivery`
-   for Git and review requests, live acceptance, test performance, or a handoff.
+1. Before codebase work, read `10 Core/Workflow and Quality Gates.md` under
+   `Before starting codebase work`. For each relevant map run the route
+   command below. Start with `python` or `bash`, then layer `hyperdrive`
+   for its multi-repository, shared-contract and deployment work. Use
+   `codex` for instruction design and `delivery` for Git and review requests,
+   live acceptance, test performance or handoffs.
 2. Select every applicable task signal from the corresponding context map. For
    shared-library, cross-service, compatibility, transport, or observability
    work, include the applicable Python integration signal.
@@ -33,10 +37,18 @@ commands below use `python3`; use another local Python 3 launcher when needed.
      --signal "<exact task signal>"
    ```
 
-4. Read only the returned files or sections, in returned order.
+4. Read the returned files or sections in order, applying the conditions in
+   the selected rows. If a source is another map, resolve its applicable
+   rows too. Include typing guidance for new Python test helpers and fixtures.
 5. Do not follow `Related` links unless a selected map row explicitly routes to
    them.
 6. Report the paths, headings, line ranges, and routing reasons used.
+
+The optional runtime hook uses `scripts/auto_route.py` to suggest applicable
+sources and selected rules from prompt keywords. Confirm the actual scope
+against the maps, especially after a correction or delegation. If a prompt
+has no recognized signal, use the manual route. Suggestions never authorize
+actions or prove that the rules were followed.
 
 If the applicable signal is uncertain, inspect the deterministic choices first:
 

@@ -1,35 +1,45 @@
 ---
 type: home
 status: active
-verified: 2026-07-31
+verified: 2026-12-15
 tags:
   - python
   - bash
   - codex
+  - policy
   - moc
 ---
 
 # Engineering Guidelines Vault
 
-This vault provides task-oriented Python, Bash, and Codex guidance.
+For a task, select the applicable maps below and read their matching rows.
+For a specific requirement, open [[Policy Index]] to find the original rule,
+its scope and the evidence needed to check it.
 
-Start with the applicable language context map. It routes a task to the smallest
-relevant set of notes and quality gates.
-
-## Main entry points
+## Choose a route
 
 - [[Codex Instruction Map]] — where each kind of instruction should live
 - [[Python Guidelines Context Map]] — context router and precedence rules
 - [[Bash Guidelines Context Map]] — Bash context router and precedence rules
+- [[Hyperdrive Context Map]] — multi-repository work and shared contracts
 - [[Delivery and Review Context Map]] — Git, review, acceptance, benchmarks, and handoffs
+
+## Implement and review
+
 - [[Codex Instruction Strategy]] — improved Personalization text and rollout
 - [[Codex Context Continuity]] — persist durable rules, decisions, and implementation handoffs
 - [[Implementation Playbook]] — plan, implement, and verify a change
 - [[Review Checklist]] — review existing Python code
 - [[Bash Implementation Playbook]] — plan, implement, and verify a Bash change
 - [[Bash Review Checklist]] — review existing Bash code
+
+## Check the sources
+
 - [[Upstream Sources]] — pinned source revision and provenance
 - [[Bash Sources]] — authoritative Bash, tooling, testing, and security sources
+- [[Tracing Sources]] — tracing standard and supporting material
+- [[Codex Product Sources]] — Codex product references
+- [[Interpretation Notes]] — local decisions and clarifications
 
 ## Scope
 

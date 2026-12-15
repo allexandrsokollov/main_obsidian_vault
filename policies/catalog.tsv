@@ -1,0 +1,1244 @@
+id	priority	enforcement	control	scope	source	section	fingerprint
+V-006C9522DA7B	reference	reference	-	vault	AGENTS.md	Knowledge-vault instructions	2ee059364f08d428
+V-AFF44416D720	routing	route	-	vault	AGENTS.md	Routing	9b143ca09e19ff46
+V-C7B7B74B1643	routing	route	-	vault	AGENTS.md	Routing	603c895a04c155e3
+V-D73CDBA71BAF	routing	route	-	vault	AGENTS.md	Routing	d1163892f80eae5a
+V-BF4EB6BD42AC	routing	route	-	vault	AGENTS.md	Routing	3c784e585cee1aca
+V-A14F13A33EE2	routing	route	-	vault	AGENTS.md	Routing	3f068cadca6373fd
+V-107C549F25B9	routing	route	-	vault	AGENTS.md	Routing	1e9b45a9ccb160e7
+V-CBF99EC741C5	routing	route	-	vault	AGENTS.md	Routing	4356d4d550686174
+V-1C64E16D7242	routing	route	-	vault	AGENTS.md	Routing	e7af8765b0b90142
+V-38B151591CA3	routing	route	-	vault	AGENTS.md	Routing	8abe921762bf510b
+V-DA57D69DBBA2	required	review	-	vault	AGENTS.md	Vault contract	cfe7aea48899f12a
+V-E52C891E10D8	required	review	-	vault	AGENTS.md	Vault contract	0e6ad1773dbcd36b
+V-DE97B3964B9B	required	review	-	vault	AGENTS.md	Vault contract	e1eb8d8f28ba80a0
+V-51D8A5290222	required	review	-	vault	AGENTS.md	Vault contract	3b7f3753e8d8c512
+V-6D8BAF61AF2E	required	review	-	vault	AGENTS.md	Vault contract	51e9072cf526ecde
+V-9464C537A549	required	review	-	vault	AGENTS.md	Vault contract	d9b830ff267797e2
+V-5EB78C35A213	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Route Vault Context	6b1849fe6171e474
+V-41C6CCED68EB	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Route Vault Context	4565303842ea6db9
+V-4A4F59E66C77	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Route Vault Context	b8bfc0b039a7d00e
+V-F7D87F6BB859	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Route Vault Context	ae50bd5ccc8f1cab
+V-419470A2A71B	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Route a task	3e8a8880094b4d21
+V-4E76B4A621C1	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Route a task	837e10015c071413
+V-36356C00E4CE	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Route a task	8c77ff6516616959
+V-B58FAF7E0837	reference	reference	-	codex	skills/route-vault-context/SKILL.md	Route a task	9008dccb8d546b79
+V-F2530CDD162B	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Route a task	079d8bb9f7b3e0d7
+V-304067422759	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Route a task	88937ed86f706475
+V-69E43BDDBE47	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Route a task	ac8da0c1efe41145
+V-7C18E16CCA83	reference	reference	-	codex	skills/route-vault-context/SKILL.md	Route a task	56d21ceda33b5db3
+V-1E3C1C797700	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Route a task	0969e5d48dc49565
+V-9746F7896C1F	reference	reference	-	codex	skills/route-vault-context/SKILL.md	Route a task	a538f8556668b436
+V-843CD7A83C74	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Route a task	5405c7725fb298bf
+V-6F31851B9985	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Search or retrieve	a52fd139b2d77b28
+V-B32D57F8B479	reference	reference	-	codex	skills/route-vault-context/SKILL.md	Search or retrieve	4b179bacbb1d7758
+V-63962A55DB5E	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Search or retrieve	b911f58457df62ea
+V-491586661C3D	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Audit the vault	0b240e716864347e
+V-E534CE081BD2	reference	reference	-	codex	skills/route-vault-context/SKILL.md	Audit the vault	83fb8c599a184b7b
+V-6853B4869037	workflow	review	-	codex	skills/route-vault-context/SKILL.md	Audit the vault	13ffd5564265b144
+V-2BD96386DCB9	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Bash Guidelines Context Map	4e918158825abc19
+V-A1FCC3334B7E	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Bash Guidelines Context Map	7d629fc96169da02
+V-7CBF46C0F065	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Always load	7abf4d38a59180c0
+V-D2D4EB6F21F8	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Always load	588fa9937cc6c3f0
+V-1BEB506985A8	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Always load	0a2da4bffc718c4a
+V-FFE6E230C65D	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Always load	63ca6924f58aa4b3
+V-37B6A5ED13ED	reference	reference	-	bash	00 Maps/Bash Guidelines Context Map.md	Always load	7df57e3a2ab0b3f9
+V-7EE96CA9CF20	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Routing table	e96195f4d84a18b5
+V-E2842A53EC12	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Routing table	09c6b3f79528cefa
+V-5A9B0278E68D	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Routing table	bbf844ce88f9372b
+V-89B1739817D5	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Routing table	caf776eb8f87ff74
+V-1E316BFD5DE6	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Routing table	c46b9ad39564fbdb
+V-82F63EBACFA1	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Routing table	08e03e72bc33986e
+V-334A23D29770	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Routing table	2940c77d092a4139
+V-7B47C15708C9	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Precedence	f30cca2e5c21a482
+V-17AA6F5E2B7C	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Precedence	1bdfd4ae802c671f
+V-A714BACB9052	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Precedence	2313b0009917ff11
+V-732444BAA192	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Precedence	403054fb218c07b1
+V-3B504D2591F3	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Precedence	33ab803c0f5531a5
+V-085F2D954663	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Precedence	18b6956db41d10b9
+V-02E047D3DD6F	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Precedence	9d683b4ae5d35574
+V-560EE50DF40E	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Minimal context bundles / Small implementation or refactor	20ce249e51a9f581
+V-41453C54044F	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Minimal context bundles / Behavior change or bug fix	eb963b70a6003cf4
+V-296403662AEA	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Minimal context bundles / Security-sensitive or destructive script	5364f1f01915347c
+V-B365BD4AFF17	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Minimal context bundles / Review only	188a6efe6d052963
+V-08EFDDA4C66F	routing	route	-	bash	00 Maps/Bash Guidelines Context Map.md	Source boundary	ac38833ae512b8ae
+V-F535DE2E70E2	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Codex Instruction Map	c6442076f96d3e7a
+V-A72967C5628A	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Codex Instruction Map	51a8ce8afe37d386
+V-A74F7CB2EC52	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Codex Instruction Map	5ce58d2f219aacb1
+V-47689F0AA1B3	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Codex Instruction Map	a9abb5982f4ad8bc
+V-20E9CA21C7BD	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Codex Instruction Map	c7d6e452ad74a346
+V-ECAE7525BE0F	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Codex Instruction Map	cc23941864b83152
+V-DBB1C5B5C9B0	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Codex Instruction Map	9435b47caf4a5284
+V-6AA9B546F5C8	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Codex Instruction Map	65a5da3dd9a1573e
+V-D4949B924DAD	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Task routing	3dc3d8e16e13dd36
+V-E12E443B0EC6	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Task routing	e6ca3cbe0d0a163e
+V-B3AF95CECE6E	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Task routing	9c70b415c537909b
+V-A286D4AD2BCC	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Task routing	ba43202eb55d8bac
+V-79BC3023BD8D	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Task routing	e3c189192bb0fd08
+V-1D353AD6B667	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Task routing	cd5872d143057f57
+V-A2CAB5CC0572	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Task routing	c3028eb96bca821a
+V-8BA1D4E6D20C	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Task routing	a44c2caadc108478
+V-2C24A54E2400	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Task routing	3d9d4253aecac43d
+V-F62A18EB2DAA	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Task routing	021e2e2207a2f266
+V-B2F643D7E2FC	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Language routing	8bfb8484479a095c
+V-F740DEF83AD4	routing	route	-	codex	00 Maps/Codex Instruction Map.md	Language routing	afd704e5baca6cf4
+V-4793ADDC7B13	routing	route	-	delivery	00 Maps/Delivery and Review Context Map.md	Delivery and Review Context Map	4a34c211fb9afa7c
+V-6B0D13EA314F	routing	route	-	delivery	00 Maps/Delivery and Review Context Map.md	Task routing	ce78c36494bbc3ec
+V-69B17303B26F	routing	route	-	delivery	00 Maps/Delivery and Review Context Map.md	Task routing	bab4e2b2c8878252
+V-A29BAFE9E3FE	routing	route	-	delivery	00 Maps/Delivery and Review Context Map.md	Task routing	f72c09ec6647efac
+V-C0192441678F	routing	route	-	delivery	00 Maps/Delivery and Review Context Map.md	Task routing	ae66fbe19a808884
+V-6D0C95548E5D	routing	route	-	delivery	00 Maps/Delivery and Review Context Map.md	Task routing	a9bc79531e12c734
+V-C6CCD3526CBA	routing	route	-	hyperdrive	00 Maps/Hyperdrive Context Map.md	Hyperdrive Context Map	906b6db3e7d3b4ea
+V-10DA02DC92A8	routing	route	-	hyperdrive	00 Maps/Hyperdrive Context Map.md	Hyperdrive Context Map	7ea7ada511100031
+V-1A3B4B94D931	routing	route	-	hyperdrive	00 Maps/Hyperdrive Context Map.md	Hyperdrive Context Map	cec51ecda62f6d10
+V-1B3BD3C0230C	routing	route	-	hyperdrive	00 Maps/Hyperdrive Context Map.md	Hyperdrive Context Map	ddc7ee1f7ebc7b98
+V-5B923B813E1F	routing	route	-	hyperdrive	00 Maps/Hyperdrive Context Map.md	Hyperdrive Context Map	efafa668b4f1f538
+V-AEB80C7CECA2	routing	route	-	hyperdrive	00 Maps/Hyperdrive Context Map.md	Hyperdrive Context Map	c5b358c28fdcd24b
+V-AB60333CE1D9	routing	route	-	policy	00 Maps/Policy Index.md	Policy Index	cae5d11a532d9d3c
+V-02653E6578FA	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by purpose	d9aaa455b0a21fc4
+V-CE5860BFE27C	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by purpose	87f5ad45b7b2e43e
+V-5D4A4B6B4BB5	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by purpose	da76ad8495f5e5a7
+V-175B538497EE	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by purpose	abd06052bce18bd3
+V-E0D9F0B656FF	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by purpose	273e759f0e0b8c2d
+V-AA5E90AE01EB	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by task	069284cee07a5006
+V-9BB111DD1FC5	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by task	825870022f478315
+V-AD3CB71EEC9A	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by task	6cbfdbc940e742b2
+V-A65654B17185	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by task	ca2a5c6a4073a951
+V-929395F0A97A	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by task	854e96ec10de6e2d
+V-99668FB6E0A6	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by task	6412764d4e82c611
+V-EF05757DE4E6	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by task	1b1f42343af1c2c5
+V-63495C835EA4	workflow	review	-	policy	00 Maps/Policy Index.md	Maintain a rule	303c3662febd2a35
+V-09AFAD12BB3D	workflow	review	-	policy	00 Maps/Policy Index.md	Maintain a rule	1e007d0adae8d2cf
+V-4F5A7E05848B	workflow	review	-	policy	00 Maps/Policy Index.md	Maintain a rule	d8c2fbbb8a12e759
+V-F60B917E74B6	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Python Guidelines Context Map	7cd97cb9ba8f31ca
+V-51BDA82E1B78	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Python Guidelines Context Map	7d629fc96169da02
+V-9DE5F42CC513	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	a9222ddb0ac904e1
+V-6E7E9185AF94	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	7551ac1dc2eb87c2
+V-816DBDFEC9AA	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	67f7034862e23449
+V-12C7E13F6E0E	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	63ca6924f58aa4b3
+V-571BFAC93AA0	reference	reference	-	python	00 Maps/Python Guidelines Context Map.md	Always load	262510695a1552d7
+V-9561D8D9ECCD	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	c1578d08f9fc8333
+V-62A6AB97F3C2	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	9ae402fd21d1433b
+V-1C318072D3FA	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	1dabfb48ade162db
+V-A67B713A12A6	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	31f5f1eef1dd18c2
+V-6A2D1D49825D	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	2b48299589d2c0eb
+V-484D746A9096	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	f3f17c6eef49f98a
+V-414B7C31877E	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	f2107a9ae61b9923
+V-74A938143937	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	78a6a8c110773b58
+V-CEB1E4C3295A	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	673e5eb6cd10ba44
+V-9EB725B361DC	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	03f9cc6d0b7121dd
+V-2B8B49DE2B51	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	3f5228037f35cec2
+V-0140E8B3C730	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	f1ba049a90d273b1
+V-B0BC8B5EB8AD	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	6b06af25388cea60
+V-04D8B6D5603D	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	8935c04f40afd18e
+V-48F1FBE6C932	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	16fb3fffdad7fcb0
+V-377FC0241BD9	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	53b1e8c7094b58ce
+V-3187CF777001	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	12689cce17c0ca0c
+V-4F801C6EDB53	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	5bfed545d52433c5
+V-FE6BD7065BBC	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	41a0a7d020925a3f
+V-8535DA608F67	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Precedence	f30cca2e5c21a482
+V-E1FE59592779	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Precedence	1bdfd4ae802c671f
+V-F57A07189849	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Precedence	2313b0009917ff11
+V-3AD8322C1777	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Precedence	699f1699ac48847c
+V-89A28F28BE0E	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Precedence	7fa30c298f6e005a
+V-8422C9A81944	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Precedence	18b6956db41d10b9
+V-129931D6C344	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Precedence	9ff3e0d9c80ed02a
+V-94AEBED7C2AC	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Framework-agnostic change	4160eadd6b0f811d
+V-65A5363EBF34	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Module creation or organization	9b825f71b7b63e11
+V-EEA2540D72F4	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / FastAPI change	9dddd62c6d42d824
+V-C58C908006AB	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Django or DRF change	5ca7cad2ab228c49
+V-7E61157F45BD	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Shared infrastructure or cross-service integration	9e4acc24215abaad
+V-98CB027CF6D6	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Logging or diagnostic observability	2064dc80ac93645c
+V-E4E16FCECB08	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Cross-service tracing or telemetry	bc36640cce931d1e
+V-DE080AA7C6AD	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Cross-service tracing or telemetry	4a8242e371403357
+V-82865F2EBA0F	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Review only	e3215736f2932779
+V-84FD8E7BFAD8	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Source boundary	713d1b1437667a2c
+V-462E57BBC328	preference	review	-	bash	10 Core/Bash Design and Safety.md	Design target	e1c154359f0d6e0b
+V-9A4EC6A992C3	required	review	-	bash	10 Core/Bash Design and Safety.md	Interpreter contract	051d72b317b73fd5
+V-FC93E0148A7A	required	review	-	bash	10 Core/Bash Design and Safety.md	Interpreter contract	0ac54e686b18e62c
+V-69D918257BDD	required	review	-	bash	10 Core/Bash Design and Safety.md	Interpreter contract	f47da2334debd843
+V-1556AEB0DA88	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Interpreter contract	2f57b5aa9f2bc1de
+V-B45D3B9B2EAA	required	review	-	bash	10 Core/Bash Design and Safety.md	Interpreter contract	0574005d1a961d1e
+V-921E921D897E	required	review	-	bash	10 Core/Bash Design and Safety.md	Program structure	eade6bd90a409a9c
+V-C907C4AF1072	required	review	-	bash	10 Core/Bash Design and Safety.md	Program structure	b7fc71f34b081637
+V-C08169F1EE5E	required	review	-	bash	10 Core/Bash Design and Safety.md	Program structure	7541c69d25e43ce3
+V-F848F1233E69	required	review	-	bash	10 Core/Bash Design and Safety.md	Program structure	ce74b87d106197cf
+V-96720F671FFE	required	review	-	bash	10 Core/Bash Design and Safety.md	Program structure	bb90ffb7172dbc29
+V-AAD3557A5E05	required	review	-	bash	10 Core/Bash Design and Safety.md	Program structure	655242918bf9d543
+V-F03D4B34BC3C	required	review	-	bash	10 Core/Bash Design and Safety.md	Program structure	f8261d299face059
+V-6E7815025EDC	required	review	-	bash	10 Core/Bash Design and Safety.md	Program structure	42d8ca7e5b8c01dc
+V-25CBF630F477	reference	reference	-	bash	10 Core/Bash Design and Safety.md	Program structure	66416d174cd44f5a
+V-7C9122E14F46	required	review	-	bash	10 Core/Bash Design and Safety.md	Words, arguments, and data	e0940975a0fd6ce1
+V-EFC16F0213E6	required	review	-	bash	10 Core/Bash Design and Safety.md	Words, arguments, and data	c2887b5399da38d7
+V-938F79C8D4FA	required	review	-	bash	10 Core/Bash Design and Safety.md	Words, arguments, and data	0325c7cf081072da
+V-4EC80470AC82	required	review	-	bash	10 Core/Bash Design and Safety.md	Words, arguments, and data	6e77de0cc623d76f
+V-E2368F329E87	required	review	-	bash	10 Core/Bash Design and Safety.md	Words, arguments, and data	c1a58ce50bfc2b9e
+V-787407BEC9FF	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Words, arguments, and data	a87a2a21f34be393
+V-49BBDD2AC9FA	preference	review	-	bash	10 Core/Bash Design and Safety.md	Words, arguments, and data	8565a295e02056cc
+V-349B16DCD59E	required	review	-	bash	10 Core/Bash Design and Safety.md	Words, arguments, and data	57e9f9322acdd366
+V-F3D3D521F3B7	required	review	-	bash	10 Core/Bash Design and Safety.md	Exit status and error handling	d3214d19207d927b
+V-A6B9DB89639B	required	review	-	bash	10 Core/Bash Design and Safety.md	Exit status and error handling	04a68319774eb10e
+V-CD46CA0CBF3F	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Exit status and error handling	9706cb75bee2e595
+V-1943B35731FE	required	review	-	bash	10 Core/Bash Design and Safety.md	Exit status and error handling	49361cbd56b2251c
+V-29F5BD2FBCA1	required	review	-	bash	10 Core/Bash Design and Safety.md	Exit status and error handling	6ae719ccbad9578d
+V-9F2107205069	required	review	-	bash	10 Core/Bash Design and Safety.md	Exit status and error handling	27d8d7714158bceb
+V-A610C2EFA2B4	required	review	-	bash	10 Core/Bash Design and Safety.md	Exit status and error handling	1468b54bed3011f0
+V-FEDEA2DEA5DD	required	review	-	bash	10 Core/Bash Design and Safety.md	Exit status and error handling	3196cf6d8f00f06a
+V-4C934A0EE101	required	review	-	bash	10 Core/Bash Design and Safety.md	Filesystem, cleanup, and destructive operations	a50ab43531245feb
+V-9BDA7161634E	required	review	-	bash	10 Core/Bash Design and Safety.md	Filesystem, cleanup, and destructive operations	f6efb85d476367cb
+V-412E903A5889	required	review	-	bash	10 Core/Bash Design and Safety.md	Filesystem, cleanup, and destructive operations	e016ef9db3d0b988
+V-7B8577AC1BFF	required	review	-	bash	10 Core/Bash Design and Safety.md	Filesystem, cleanup, and destructive operations	3dc7cd3840c7eb29
+V-EFD3180A7AB4	required	review	-	bash	10 Core/Bash Design and Safety.md	Filesystem, cleanup, and destructive operations	298290d47483de24
+V-5EB30039AF05	preference	review	-	bash	10 Core/Bash Design and Safety.md	Filesystem, cleanup, and destructive operations	c0c15b476cf72ff4
+V-1A769F18D748	required	review	-	bash	10 Core/Bash Design and Safety.md	Filesystem, cleanup, and destructive operations	b250316470fd7e0c
+V-DA9F612F2D5C	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Security and environment	9af9db316cc7f2f4
+V-A78C5066C488	required	review	-	bash	10 Core/Bash Design and Safety.md	Security and environment	1d6acb0866401beb
+V-086FBDAA1168	required	review	-	bash	10 Core/Bash Design and Safety.md	Security and environment	0c04042ef9c6964b
+V-BA3FECC4D17C	required	review	-	bash	10 Core/Bash Design and Safety.md	Security and environment	10ffd298f991a9e1
+V-1BB365FEDD71	required	review	-	bash	10 Core/Bash Design and Safety.md	Security and environment	3e66a50a6978d590
+V-43CDCD7E842B	required	review	-	bash	10 Core/Bash Design and Safety.md	Security and environment	2cb3af8ddacd23f1
+V-84EB5370DE96	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Security and environment	070754835fcc4164
+V-3E88358600DE	required	review	-	bash	10 Core/Bash Design and Safety.md	Output contract	ceab5c35b195964c
+V-4F99D1C8799C	required	review	-	bash	10 Core/Bash Design and Safety.md	Output contract	5e0bbd44f8f5adf8
+V-6CCED793F0D2	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Output contract	7556f6424a86fb4f
+V-9AD728791A58	required	review	-	bash	10 Core/Bash Design and Safety.md	Output contract	c5b91561f3d5db75
+V-6FE1C2B57B64	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	45ecbe4a4156c8cf
+V-168D6E3EFCCA	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	e807248c9a861116
+V-0CC306B27C70	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	76d171700c78e3b6
+V-29097539C84F	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	c80763638c2a6787
+V-ADFEFE12348B	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	abf911ffcf70b1b4
+V-07E1D38AB58C	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	a644eab246ee0210
+V-C2829D147877	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	147712dc2e2c523c
+V-DE65F43DC40C	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	4241abe1e942bb9d
+V-7479C78F26CE	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	24940c951ca98656
+V-7DEFD09B0F8D	reference	reference	-	bash	10 Core/Bash Design and Safety.md	Minimal executable shape	3c138ef63fda4711
+V-B71F6F2077B1	reference	reference	-	bash	10 Core/Bash Design and Safety.md	Minimal executable shape	4218f728bd8903d2
+V-068A6447EE4C	workflow	review	-	bash	10 Core/Bash Design and Safety.md	Design review prompts	bee9a1c511467baf
+V-DFAB744387CB	workflow	review	-	bash	10 Core/Bash Design and Safety.md	Design review prompts	0fb907545ed14e62
+V-27DE6802BD1D	workflow	review	-	bash	10 Core/Bash Design and Safety.md	Design review prompts	85ffde3191a7b561
+V-8F886605620B	workflow	review	-	bash	10 Core/Bash Design and Safety.md	Design review prompts	ba8b9e56ee4ab627
+V-A16C943D2455	workflow	review	-	bash	10 Core/Bash Design and Safety.md	Design review prompts	a2cbd6f0fcc6c6a0
+V-F2E3619B41B2	workflow	review	-	bash	10 Core/Bash Design and Safety.md	Design review prompts	ddd5db6d240ec3ae
+V-C0AD4A75FF78	workflow	review	-	bash	10 Core/Bash Design and Safety.md	Design review prompts	899faf25628d3293
+V-BB997431A1E1	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Required policy	e69c88b9ac4b32c9
+V-2F260EC4F6CC	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Required policy	db5981c81c839b86
+V-D98B9B9AA78B	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Required policy	6d4657b7eb8154aa
+V-52FE09343218	forbidden	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Required policy	a86b057404ce943e
+V-8E82989F2187	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Required policy	07f7963c62984511
+V-F033FD8CC824	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Verification commands	45ab8130ec26b71c
+V-FBB8EC3E4C48	reference	reference	-	bash	10 Core/Bash Static Analysis and Formatting.md	Verification commands	3662af6dbc2b1d0d
+V-9039472F0F81	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Verification commands	3db600c68441dc55
+V-CD9994569A3F	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Verification commands	678b99c0427a4f78
+V-0925437CE388	reference	reference	-	bash	10 Core/Bash Static Analysis and Formatting.md	Verification commands	8bbf55f27c44a659
+V-BCA1A518AC90	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Verification commands	36f52a16917c6cc2
+V-D64DF69622F9	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Minimum formatting profile	0a87f77eb932bc65
+V-0A30B701ED68	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Minimum formatting profile	462253ff07384e7e
+V-77ED2B99DEFE	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Minimum formatting profile	a1430de9b3b49b1c
+V-6B317482F8CD	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Minimum formatting profile	bb582ee19cc41d1a
+V-DDA139937543	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Minimum formatting profile	190b1cff1f02b769
+V-C32F7A81292D	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	da336e0f27f5d9af
+V-F14B8C724766	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	e1e23a74d0a9df20
+V-D583B3D00EAE	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	c7029dc7fcb546ad
+V-CBAC52A38475	forbidden	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	a28ad8404b347d37
+V-8B11389DF4B8	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	3dc6f2ff1282d5a2
+V-D4B669394D0D	reference	reference	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	2176e34bcf242959
+V-6061BC7554F4	reference	reference	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	0010ffcf9a846f8d
+V-4DCA5A024C14	preference	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	d3d03f504a2fbb55
+V-48F8580F83D8	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Dialect and version checks	baab722654957dee
+V-3795D242D433	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Dialect and version checks	b9cb6b41e11e14fb
+V-045A1E55F29E	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Dialect and version checks	951599f0e524207e
+V-D173B45A1F8C	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Dialect and version checks	6f42340b698b4148
+V-75AD9CCC9BC0	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	5561e131101b45cd
+V-59E51905649D	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	8797c39c49a3ede8
+V-6F5C92501F9B	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	2790df95d57a63ec
+V-D66693280F72	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	2729d4f1889f8f1a
+V-F0EC10741834	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	5c4f4d573184c9ed
+V-1F39031495C5	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	fe68cb1200eeac6e
+V-0A5A46B45D36	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	3662ca2b4d29fb2a
+V-707AD4620896	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	84fe6e599fcef704
+V-A6802672922A	preference	review	-	bash	10 Core/Bash Testing Strategy.md	Testing target	3c6178e004120b9d
+V-580A7B17D853	required	review	-	bash	10 Core/Bash Testing Strategy.md	Testing target	975df1fe25d20c0e
+V-1ABD1E14CF06	preference	review	-	bash	10 Core/Bash Testing Strategy.md	Preferred entry points	e87a9d8e4904a0ea
+V-FD3215FD84D3	preference	review	-	bash	10 Core/Bash Testing Strategy.md	Preferred entry points	9614dbe962fe22b6
+V-8F14070228B6	preference	review	-	bash	10 Core/Bash Testing Strategy.md	Preferred entry points	657edfd6173cc1c3
+V-4319D4EC5B5B	preference	review	-	bash	10 Core/Bash Testing Strategy.md	Preferred entry points	6b3ced58a265ac96
+V-68A33E3CF514	required	review	-	bash	10 Core/Bash Testing Strategy.md	Preferred entry points	687e3e3d717a2271
+V-975B5B2D3B59	required	review	-	bash	10 Core/Bash Testing Strategy.md	Required assertions	974805cfea06cf31
+V-7F8DD194AA4B	required	review	-	bash	10 Core/Bash Testing Strategy.md	Required assertions	8f3cfc6893714d5b
+V-5D9BA25C4572	required	review	-	bash	10 Core/Bash Testing Strategy.md	Required assertions	b50fbb1f6b0b5ece
+V-D23B38E5F78A	required	review	-	bash	10 Core/Bash Testing Strategy.md	Required assertions	cf8fe9288c33f7db
+V-C4373D3A6830	required	review	-	bash	10 Core/Bash Testing Strategy.md	Required assertions	16b85a54fb2dd5a0
+V-FF2D7A727E1C	required	review	-	bash	10 Core/Bash Testing Strategy.md	Required assertions	c73c4c53ce793331
+V-3A41C7A921A4	required	review	-	bash	10 Core/Bash Testing Strategy.md	Scenario requirements	abc2c1a38709693d
+V-F2CD6C06B282	required	review	-	bash	10 Core/Bash Testing Strategy.md	Scenario requirements	bc7dac7f83fd088f
+V-D248C64E4139	required	review	-	bash	10 Core/Bash Testing Strategy.md	Scenario requirements	6b32973ae48fc9da
+V-A9AF417E5F34	required	review	-	bash	10 Core/Bash Testing Strategy.md	Scenario requirements	3cbfe4b4f68d2418
+V-7DE7321F6CEC	required	review	-	bash	10 Core/Bash Testing Strategy.md	Scenario requirements	cb5d6ca9caff5eff
+V-AEFACEEAD1D9	required	review	-	bash	10 Core/Bash Testing Strategy.md	Scenario requirements	17dafe4928467489
+V-AE4C33887738	required	review	-	bash	10 Core/Bash Testing Strategy.md	Scenario requirements	91f112f2472d10d3
+V-2FDC53A9F956	required	review	-	bash	10 Core/Bash Testing Strategy.md	Scenario requirements	0148240091181213
+V-482E30A8AE17	required	review	-	bash	10 Core/Bash Testing Strategy.md	Scenario requirements	cfe648313f4fb9f6
+V-7963BB9958E8	required	review	-	bash	10 Core/Bash Testing Strategy.md	Scenario requirements	d1a7344c25074f25
+V-9BE3C39213AB	required	review	-	bash	10 Core/Bash Testing Strategy.md	External commands and fakes	468120735f148e35
+V-8BB9AC6DFE39	required	review	-	bash	10 Core/Bash Testing Strategy.md	External commands and fakes	543298f242aafe57
+V-C15DAC3E59B0	required	review	-	bash	10 Core/Bash Testing Strategy.md	External commands and fakes	cf07a318a92518f3
+V-89FCB841FF95	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	External commands and fakes	7730ebbd459aa3bc
+V-4481B0259F60	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	External commands and fakes	e9058a42ab612bb1
+V-624C56384A61	required	review	-	bash	10 Core/Bash Testing Strategy.md	Bats guidance	d30025dcc139dc03
+V-3C7C5C15053F	required	review	-	bash	10 Core/Bash Testing Strategy.md	Bats guidance	d816115ad5b50182
+V-5E7512B677F6	required	review	-	bash	10 Core/Bash Testing Strategy.md	Bats guidance	65ac64c61d036096
+V-77E780B39217	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	Bats guidance	646c695b6aa51e6c
+V-FF8884451EA5	required	review	-	bash	10 Core/Bash Testing Strategy.md	Bats guidance	71bee2825ae64016
+V-C52E6C350718	required	review	-	bash	10 Core/Bash Testing Strategy.md	Sensitivity evidence	99c9053410ea922d
+V-E8454C972DE5	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	Anti-patterns	0391f2ac49d6d7f5
+V-1A005F2324AF	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	Anti-patterns	aceaae72dab30273
+V-ECC77512E2CB	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	Anti-patterns	d0c4a027fee85d41
+V-8B5E0A5D5373	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	Anti-patterns	6c3e6074c6e8debb
+V-35358EF7BF81	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	Anti-patterns	fd1bf81503fe5a4d
+V-65E974809759	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	Anti-patterns	c3ee870412bbcb59
+V-1A662E1F84D2	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	Anti-patterns	81b4f54321ab5717
+V-2084CB7518CB	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	Anti-patterns	f8b94813cc64194e
+V-73DD229B694B	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	ef33efeff583d6ef
+V-13015ACFF1C3	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	99aed17cb557caf5
+V-67EF09B4525C	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	4f9ce64570c6c1ff
+V-94052F607E06	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	4718fc67acda9ff1
+V-BBABC9D17011	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	6ccdeaa58b5dec8d
+V-F9DADFD368F3	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	0f3f1868b8ab1692
+V-66BED8024D4D	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	dae7299a2069437b
+V-F06359D5DA92	forbidden	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	9a4799a789692ce6
+V-D2EF54EE1ED6	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	dde4c7a5bf4921bc
+V-3404822B4E1F	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Before editing	6613a67b41ffafe8
+V-AB09F2243F0F	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Before editing	93b53845d43edbf8
+V-D112E5C2F6FC	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Before editing	8727caed9378ea02
+V-9EECFADAAE4A	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Before editing	6d02ba926df1da32
+V-B5F9F3646138	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Before editing	cfd8c93483aa7098
+V-74BD6AEF1AB2	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Before editing	0ebed62fdf0aa869
+V-16204FA40395	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	During editing	17a4d00204adf72b
+V-D459C5759FE3	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	During editing	efb160a27d2e0f44
+V-A98A6B07FEF5	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	During editing	107332dadb14a1f6
+V-1FD237DEA451	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	During editing	6e3dae8fb20f4a21
+V-C51C239E826A	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	During editing	8e3e207f99b22704
+V-269A3F4A9853	forbidden	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	During editing	ce5bd68f8bc56537
+V-0B81A23C9CC0	forbidden	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	During editing	c77f2027a232cd7d
+V-23EA7AFDE878	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Verification ladder	03031e6d07d19614
+V-E1F581FB0ADD	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Verification ladder	f5424401bce0d6cc
+V-8ED0A0B3E90E	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Verification ladder	8200a071049ed869
+V-9F20BB7DB9AC	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Verification ladder	58793452d4e88970
+V-500A9E7F9DFF	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Verification ladder	2a299c61e705b482
+V-A5D557BA99E4	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Verification ladder	11a3770de11223f6
+V-FF16784976EF	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Verification ladder	80da6bf4b9e70311
+V-FD4F340EC3AD	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Verification ladder	ae85544682943ef2
+V-9693AF1E7E55	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Verification ladder	a8eece7fc384a7dc
+V-865958083209	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Verification ladder	77430e9fb0acfc9f
+V-22A143DAA53C	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Verification ladder	098b564d39205837
+V-DCB449EF05D5	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Verification ladder	1b8cdea2b2b579a1
+V-BA29D8D1196D	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Done criteria	56ecda769d4900e1
+V-1CA80E087931	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Done criteria	05e5e8bef50bbbda
+V-574E41C625A3	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Done criteria	7c46653ba8b9f75f
+V-F1B430E16579	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Done criteria	6de735f58b184c68
+V-8563040B1CE7	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Done criteria	ea2b74b9f1e71f0a
+V-DCC343D1E9EA	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Done criteria	e50c7db4b9e91ccc
+V-5CEEDFDA604B	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Done criteria	9e6b196ad2219172
+V-42978B7DD4C1	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Done criteria	e94ea1f71aa54b56
+V-939DCD829571	forbidden	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Done criteria	ae41c003f9bdfce4
+V-79293717A3CB	preference	review	-	python	10 Core/Clean Code and Architecture.md	Design target	6fffb6ca11dc71c2
+V-FB412D8DCDC8	preference	review	-	python	10 Core/Clean Code and Architecture.md	Required	b17133a0af3abf5a
+V-1F31DEA129ED	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	1c6fabd127eb8354
+V-60D3F82F632D	preference	review	-	python	10 Core/Clean Code and Architecture.md	Required	b630cdaaa370766a
+V-DACA3374CAAE	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	f1c0a90da6bccd98
+V-9A2C11A2B840	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	af7b62f8f30f1199
+V-F39A2E9EF641	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	bc07a40887504dc4
+V-8FE618E07613	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	87d03909707c3f78
+V-A350EC2215EA	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	e8886bed61ad1fc7
+V-C2DF8554768C	preference	review	-	python	10 Core/Clean Code and Architecture.md	Required	f4c2dcd890322b3f
+V-EF89CDBE5069	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	ca25c9ceeac8af24
+V-098365FDE89F	required	validator+review	PY-ERROR-001	python	10 Core/Clean Code and Architecture.md	Required	69846cc81501da2e
+V-A01C67CCF4DA	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	e63cc1a5b706cc5c
+V-D6E5B92605CF	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	659cd54bcc377255
+V-C81491A055B7	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	70d4f455f15fd920
+V-D7EFC1D43BB8	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	8b22931a98c05301
+V-92ED2C6A8B2C	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	f7a14095c99bf219
+V-67C9D1DF9A2B	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	f3f521f42c406907
+V-4B9892C5A0EA	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	0b049b97e11e7cf6
+V-9C60E3DD438F	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	0be399ac020501bf
+V-05D09B7D3719	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	de4c01fc8efc8683
+V-BCAFEE06B977	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	138508c4ec2aab4a
+V-985CAE8719E2	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	dad178a456b4c137
+V-8B94DC983781	forbidden	validator+review	PY-ERROR-001	python	10 Core/Clean Code and Architecture.md	Forbidden	d95b22542c3c15ee
+V-20CAF673A0FE	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	588b73f2998716b8
+V-30B20791A402	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	e8982071e15d3f41
+V-9F3DF2600D8A	forbidden	validator+review	PY-IGNORE-001	python	10 Core/Clean Code and Architecture.md	Forbidden	1cbcedda58434375
+V-B40E23ADEEDA	forbidden	validator+review	PY-CAST-001	python	10 Core/Clean Code and Architecture.md	Forbidden	f4be623a41a9956a
+V-A503AFBCD0C6	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	c3ffd25705d0f473
+V-B32497C81CD0	forbidden	validator+review	PY-CAST-001	python	10 Core/Clean Code and Architecture.md	Forbidden	8663fd84f95b6dd1
+V-91D44B8AC97F	reference	reference	-	python	10 Core/Clean Code and Architecture.md	Forbidden	f979065245c5c779
+V-829BD8811AE0	reference	reference	-	python	10 Core/Clean Code and Architecture.md	Forbidden	82c14a08b99aa7ff
+V-284B604DB7E3	required	review	-	python	10 Core/Clean Code and Architecture.md	Shared exception translation	fd1bf1a919b0499b
+V-6273DE661469	reference	reference	-	python	10 Core/Clean Code and Architecture.md	Shared exception translation	ad17525a6f968293
+V-0A66EEDA8EE4	reference	reference	-	python	10 Core/Clean Code and Architecture.md	Shared exception translation	6b554a82eeb79104
+V-9A931378D731	required	review	-	python	10 Core/Clean Code and Architecture.md	Shared exception translation	dd863f6eb00587af
+V-0F2B47A461D8	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	76b365050834e59f
+V-52F3BB91F199	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	439f62270055a27d
+V-C1E60B2FF1D2	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	23ef1ade03e896dd
+V-CFA1D7CC3B12	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	e466cc72317d7a7d
+V-50602F3C16D2	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	70670658510ce0d6
+V-688254A37F96	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	12bbfc08c54f7d38
+V-D8556D0DBA1B	required	review	-	python	10 Core/Distributed Tracing.md	Scope and authority	872455798de3701e
+V-C67133E6B6EB	required	review	-	python	10 Core/Distributed Tracing.md	Scope and authority	4578b535045675b9
+V-42B1305C2CE0	reference	reference	-	python	10 Core/Distributed Tracing.md	Ownership and propagation	5de693b9430ff261
+V-BBF7DAC75D74	required	review	-	python	10 Core/Distributed Tracing.md	Ownership and propagation	89af8370ff589391
+V-3782C2AC3D4B	required	review	-	python	10 Core/Distributed Tracing.md	Ownership and propagation	f5983f5d0366a3f0
+V-6BE48C65D301	required	review	-	python	10 Core/Distributed Tracing.md	Ownership and propagation	03bba1a5f788e92c
+V-1F7013D7FD94	required	review	-	python	10 Core/Distributed Tracing.md	Ownership and propagation	1581484e000909a7
+V-02DB5870EA51	required	review	-	python	10 Core/Distributed Tracing.md	Ownership and propagation	1d5616e8153bf9fa
+V-CA525391AF07	required	review	-	python	10 Core/Distributed Tracing.md	Ownership and propagation	73b66e2e79e05a7d
+V-0BB1D631BBAD	forbidden	review	-	python	10 Core/Distributed Tracing.md	Ownership and propagation	247b41e99ff27544
+V-C386873B1885	forbidden	review	-	python	10 Core/Distributed Tracing.md	Ownership and propagation	d53f8b43a918be2f
+V-3296C170B476	forbidden	review	-	python	10 Core/Distributed Tracing.md	Ownership and propagation	fd6e52fc08046cf8
+V-A30CEE484723	forbidden	review	-	python	10 Core/Distributed Tracing.md	Ownership and propagation	6a41a803cef14689
+V-AF6E3454674B	forbidden	review	-	python	10 Core/Distributed Tracing.md	Ownership and propagation	2d9f78d6e3bae727
+V-FAC6AD7AD14F	reference	reference	-	python	10 Core/Distributed Tracing.md	Application execution context	5de693b9430ff261
+V-CB1D607AF954	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context	174cee1dcd4111bc
+V-298F6FDEFBAE	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context	7766d710f37b7e04
+V-44058F976D43	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context	eacf04dbff5e0939
+V-4D54133862A7	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context	6af35179d7b654fb
+V-EA1BB1AD722E	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context	7af6592ae6226972
+V-08081D0479FD	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context	230ffb8aa8ac3ff4
+V-BFA23574BC4B	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context	587968ccb63c9e64
+V-FD0B70942328	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context / Concurrency and lifetime	d84ad027d7ca04da
+V-A22A0A600CC5	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context / Concurrency and lifetime	3e26f574ae034f92
+V-2E3CBCC9EA50	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context / Concurrency and lifetime	44fe065c28939b5c
+V-61BC494958ED	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context / Concurrency and lifetime	034e7bb6a5e2ae45
+V-1A76DF09628F	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context / Concurrency and lifetime	1f24a9388e1aa258
+V-17EABABF6B0D	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context / Concurrency and lifetime	873809fbbaf7d18e
+V-43966F7BDDF9	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context / Concurrency and lifetime	86eb7bc378a96ea0
+V-4E4B79EC7124	required	review	-	python	10 Core/Distributed Tracing.md	Application execution context / Concurrency and lifetime	2cef48ed3252c9f5
+V-6CBB909C9A0C	forbidden	review	-	python	10 Core/Distributed Tracing.md	Application execution context / Concurrency and lifetime	a80ca171ee4f5d7f
+V-B409CC3B5CA8	required	review	-	python	10 Core/Distributed Tracing.md	Asynchronous causality and reliability	d17fe966f10f97c9
+V-4459F7A52A1D	required	review	-	python	10 Core/Distributed Tracing.md	Asynchronous causality and reliability	d30b9eae54add78c
+V-C19BC5326213	required	review	-	python	10 Core/Distributed Tracing.md	Asynchronous causality and reliability	246629957ce27914
+V-B492896D8F47	required	review	-	python	10 Core/Distributed Tracing.md	Asynchronous causality and reliability	fc5ec02299f3036a
+V-11CD5BB25080	required	review	-	python	10 Core/Distributed Tracing.md	Asynchronous causality and reliability	0f5e9e8d4bdbc530
+V-3CFB1E1BC393	required	review	-	python	10 Core/Distributed Tracing.md	Asynchronous causality and reliability	65e4ce48654c6a27
+V-BEE0892ED66C	required	review	-	python	10 Core/Distributed Tracing.md	Asynchronous causality and reliability	a57a591fd0c5f676
+V-4AE695C60CDD	reference	reference	-	python	10 Core/Distributed Tracing.md	Asynchronous causality and reliability	5de693b9430ff261
+V-61E22E81FC49	required	review	-	python	10 Core/Distributed Tracing.md	Asynchronous causality and reliability	415bdc54e44171d0
+V-C31242FC30D6	required	review	-	python	10 Core/Distributed Tracing.md	Asynchronous causality and reliability	5b73e17244bed3ba
+V-A1BDF9BE63D5	required	review	-	python	10 Core/Distributed Tracing.md	Asynchronous causality and reliability	fcdb00a6631c0e81
+V-BB6B3616529E	forbidden	review	-	python	10 Core/Distributed Tracing.md	Asynchronous causality and reliability	1300243311ad2e67
+V-3FA22D678CED	required	review	-	python	10 Core/Distributed Tracing.md	Asynchronous causality and reliability	97b5265c8f28e077
+V-DDDC9F31779D	required	review	-	python	10 Core/Distributed Tracing.md	Asynchronous causality and reliability	6feca561a1729bf3
+V-D3C705157E1B	preference	review	-	python	10 Core/Distributed Tracing.md	Attributes, sampling, and trust	2d3c85d26e7c3061
+V-6A9489A75707	required	review	-	python	10 Core/Distributed Tracing.md	Attributes, sampling, and trust	8451ff4fc4bd57af
+V-55F6B2509867	required	review	-	python	10 Core/Distributed Tracing.md	Attributes, sampling, and trust	b8fa34309801ca99
+V-36C7944E0C8F	required	review	-	python	10 Core/Distributed Tracing.md	Attributes, sampling, and trust	2cab60dc81760507
+V-0B452228F836	required	review	-	python	10 Core/Distributed Tracing.md	Attributes, sampling, and trust	ac99dd4a8d1d9c40
+V-C7A11FCFC2FF	required	review	-	python	10 Core/Distributed Tracing.md	Attributes, sampling, and trust	f768f72b8c90d0c4
+V-77C68CF8FECE	required	review	-	python	10 Core/Distributed Tracing.md	Attributes, sampling, and trust	31ab676f10e0e7fc
+V-B45F81ABCAD8	required	review	-	python	10 Core/Distributed Tracing.md	Attributes, sampling, and trust	979b64bb8256ccdc
+V-9C2E4548D198	required	review	-	python	10 Core/Distributed Tracing.md	Attributes, sampling, and trust	e72afdf2b9086141
+V-4BB5ECB25F30	reference	reference	-	python	10 Core/Distributed Tracing.md	Outcomes and cancellation	58899d9d21fdc9f9
+V-78576BF52471	required	review	-	python	10 Core/Distributed Tracing.md	Outcomes and cancellation	227976fe48612f94
+V-767FE6132ED9	required	review	-	python	10 Core/Distributed Tracing.md	Outcomes and cancellation	1ac5d79e424b0dae
+V-E286344CB93F	required	review	-	python	10 Core/Distributed Tracing.md	Outcomes and cancellation	d0e38ad3a54ec4a6
+V-7A6A96CC8E8A	required	review	-	python	10 Core/Distributed Tracing.md	Outcomes and cancellation	30642b4fddde8341
+V-F6CE854150F7	required	review	-	python	10 Core/Distributed Tracing.md	Outcomes and cancellation	afb5fc9a7cbb9f13
+V-D14F629E595A	required	review	-	python	10 Core/Distributed Tracing.md	Outcomes and cancellation	5a336aa4cd31db2f
+V-0C915078B9CE	required	review	-	python	10 Core/Distributed Tracing.md	Outcomes and cancellation	a3629769c2d1a65b
+V-BFAAE6B58048	required	review	-	python	10 Core/Distributed Tracing.md	Outcomes and cancellation	28430345e6c4f101
+V-C3BBD31BEAA8	required	review	-	delivery	10 Core/Git and Review.md	Required	0fa6be7df5112ef4
+V-CAA3E98F8679	required	review	-	delivery	10 Core/Git and Review.md	Required	7cc832d9ad204439
+V-6D0018D726CE	required	review	-	delivery	10 Core/Git and Review.md	Required	27594ca144616011
+V-E39AB979DFCF	required	validator+review	HUMAN-MERGE-001	delivery	10 Core/Git and Review.md	Required	33a4e999e3e402f7
+V-A19E3CBE8A37	forbidden	validator+review	HUMAN-MERGE-001	delivery	10 Core/Git and Review.md	Forbidden	d278f5c24f4d8dfd
+V-EFE32C56E47D	forbidden	validator+review	HUMAN-MERGE-001	delivery	10 Core/Git and Review.md	Forbidden	76b348e818c7d4b5
+V-3076D84C565C	preference	review	-	python	10 Core/Integration Boundaries.md	Design target	fb77ef5c1222b8b9
+V-43B0EA526A9B	routing	route	-	python	10 Core/Integration Boundaries.md	Design target	f20ca5f84764a900
+V-C9DDE7DF25AD	required	review	-	python	10 Core/Integration Boundaries.md	Required	635deec94fca4272
+V-A3F257DD330F	required	review	-	python	10 Core/Integration Boundaries.md	Required	d09d32ff5831b70b
+V-B814F9078813	required	review	-	python	10 Core/Integration Boundaries.md	Required	4b039e241c765124
+V-16B0AE051F6E	required	review	-	python	10 Core/Integration Boundaries.md	Required	4260fb562b3d245e
+V-1A49CA6D2F90	required	review	-	python	10 Core/Integration Boundaries.md	Required	93a88aafe3672e31
+V-E8FB4A58E662	required	review	-	python	10 Core/Integration Boundaries.md	Required	8109e48b5db1e9c4
+V-E5231DAEDD70	forbidden	review	-	python	10 Core/Integration Boundaries.md	Required	ca945b27b387fade
+V-6F34118E8A53	required	review	-	python	10 Core/Integration Boundaries.md	Required	c9a35c81b06dbcf4
+V-A701AE7B90E7	required	review	-	python	10 Core/Integration Boundaries.md	Required	7c6336da57f420fe
+V-D6F8E804E6C5	required	review	-	python	10 Core/Integration Boundaries.md	Required	bb9241f06f86b748
+V-CDA7355A47B4	required	review	-	python	10 Core/Integration Boundaries.md	Required	f7a3161fc05d5551
+V-E0302A868CFD	required	review	-	python	10 Core/Integration Boundaries.md	Required	a8e24849cd64e59d
+V-33212A3853FB	required	review	-	python	10 Core/Integration Boundaries.md	Required	72d12e43edff7b8a
+V-E858DE1142AB	forbidden	review	-	python	10 Core/Integration Boundaries.md	Forbidden	204a752f18dfcbd6
+V-27BF877FA8E8	forbidden	review	-	python	10 Core/Integration Boundaries.md	Forbidden	a5e18e6061f27b2c
+V-E75D96755B97	forbidden	review	-	python	10 Core/Integration Boundaries.md	Forbidden	9844e3859e7049fc
+V-85496795056B	forbidden	review	-	python	10 Core/Integration Boundaries.md	Forbidden	8714ec1fb8d4d60b
+V-2460FCCF5BC0	forbidden	review	-	python	10 Core/Integration Boundaries.md	Forbidden	a5e196dc129ed98c
+V-296F1E69F78F	workflow	review	-	python	10 Core/Integration Boundaries.md	Review checklist	7c89b36ea6c623df
+V-6FA7376A6921	workflow	review	-	python	10 Core/Integration Boundaries.md	Review checklist	cc6e322cb942275b
+V-1BE6E09CEC69	workflow	review	-	python	10 Core/Integration Boundaries.md	Review checklist	fa0c20033308f8df
+V-53AA1487A8CC	workflow	review	-	python	10 Core/Integration Boundaries.md	Review checklist	fbfa6176954f7124
+V-B6E33B29A73D	workflow	review	-	python	10 Core/Integration Boundaries.md	Review checklist	b2708d81ed88783e
+V-4F4A7018A5E9	workflow	review	-	python	10 Core/Integration Boundaries.md	Review checklist	9db0871f579691a6
+V-B3FA26475AC6	workflow	review	-	python	10 Core/Integration Boundaries.md	Review checklist	c77adc84d33250d4
+V-D972A038926C	workflow	review	-	python	10 Core/Integration Boundaries.md	Review checklist	4a9a96c68e5ea1eb
+V-B92DCFF494B7	workflow	review	-	python	10 Core/Integration Boundaries.md	Review checklist	7928b79606476c5b
+V-63A260061935	workflow	review	-	python	10 Core/Integration Boundaries.md	Review checklist	7be3d8d0d63236d7
+V-01F2974FB7D6	workflow	review	-	python	10 Core/Integration Boundaries.md	Review checklist	0a4b4c000b657c8d
+V-1FA39BA0F3BE	workflow	review	-	python	10 Core/Integration Boundaries.md	Review checklist	0384bd307cbdc130
+V-04CC5E6C1759	required	evidence+review	PY-CHECKS-001	python	10 Core/Linting and Type Checking.md	Required policy	877585778b6038ff
+V-62B8CFB57104	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	26f9ebf53cbc5818
+V-6134310C61E5	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	f99d251bc86e9bf6
+V-DEC9CDC9941A	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	20b677808a401a73
+V-32C7C6805297	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	e439e5d503a0ad0b
+V-1B77A21DFB71	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	f1d44f1afb53a908
+V-67CCB21961CB	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	d8140ad20069bd9d
+V-5D08C0B03584	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	9dae0fbb293aa2c1
+V-7F8C4E4A6096	workflow	review	-	python	10 Core/Linting and Type Checking.md	Commands	e9cea7b416ed7d54
+V-0D8C65932BCD	workflow	review	-	python	10 Core/Linting and Type Checking.md	Commands	3aa68f53300a4d68
+V-BAA0A1D9787D	reference	reference	-	python	10 Core/Linting and Type Checking.md	Commands	da1238bfacd05cbb
+V-261B86F4EBCE	workflow	review	-	python	10 Core/Linting and Type Checking.md	Commands	6fe5e1fb7ef115e1
+V-D2AD0EF5646A	reference	reference	-	python	10 Core/Linting and Type Checking.md	Commands	fcf030668774b7ff
+V-74B148EFE305	required	review	-	python	10 Core/Linting and Type Checking.md	Minimum tooling dependencies	ffb93b19be5c4ca6
+V-1A5BF871FBBA	required	review	-	python	10 Core/Linting and Type Checking.md	Minimum tooling dependencies	97099783e3cf544f
+V-FE4BE3EF1721	required	review	-	python	10 Core/Linting and Type Checking.md	Minimum Ruff configuration	7fc6d91120a2292f
+V-CE4B2F6EF7C5	required	review	-	python	10 Core/Linting and Type Checking.md	Minimum Ruff configuration	3f07b278edcd1af5
+V-CCEDE5602821	required	review	-	python	10 Core/Linting and Type Checking.md	Minimum mypy configuration	98fdf2a795e5a4a5
+V-40321E5DD9B2	required	review	-	python	10 Core/Linting and Type Checking.md	Minimum mypy configuration	05e4213462bba297
+V-8057EED0CF29	required	review	-	python	10 Core/Linting and Type Checking.md	Minimum BasedPyright configuration	1c8f8dcf3df5944d
+V-EE30E6495E99	required	review	-	python	10 Core/Linting and Type Checking.md	Minimum BasedPyright configuration	f08ffff00c5e6f4c
+V-C30B4DAD8F93	required	review	-	python	10 Core/Linting and Type Checking.md	Minimum BasedPyright configuration	ed12b0751b93b615
+V-D3C0593489EB	required	review	-	python	10 Core/Linting and Type Checking.md	Minimum BasedPyright configuration	08dec1d6d339b232
+V-3B3D8436272A	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	decf77b823156c19
+V-2AA65895D6AB	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	e0c75cca1be13c03
+V-E96892EA74E5	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	0043d1dc79736fb8
+V-4D7A16338086	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	2e9f8a651846573c
+V-5B64D94C1D7B	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	8d091964d009c1be
+V-F0A843574EBA	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	7171c6f3ec725f00
+V-4F56AAB42C2E	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	354bfc12905134de
+V-85CC2972C81E	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	2b8a15eb7286635c
+V-825B2C53498C	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	05bea1fad5d090c5
+V-F9059E909845	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	84fdba31f3cff7e9
+V-B1C71758700C	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	95d5112a29557b04
+V-07E04D5260DB	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	ea35cc27e7700533
+V-BF1A4FD010E3	preference	review	-	python	10 Core/Observability and Logging.md	Design target	43235f87db96e745
+V-3710A679A0BA	routing	route	-	python	10 Core/Observability and Logging.md	Design target	9a001e80ecd29e68
+V-58F736636E8D	workflow	review	-	python	10 Core/Observability and Logging.md	Before editing	3405686613d45cdf
+V-73F077632863	workflow	review	-	python	10 Core/Observability and Logging.md	Before editing	db4941795fd7cd05
+V-122D12CAFA36	workflow	review	-	python	10 Core/Observability and Logging.md	Before editing	2b2c5f670ee1a131
+V-CA0875859B25	workflow	review	-	python	10 Core/Observability and Logging.md	Before editing	a82aab8f4d422c08
+V-DA22F1F361D3	workflow	review	-	python	10 Core/Observability and Logging.md	Before editing	ec3e37dbdc1318cc
+V-8529EC8C8594	workflow	review	-	python	10 Core/Observability and Logging.md	Before editing	2058d43a4d8bf421
+V-DDECF5301930	workflow	review	-	python	10 Core/Observability and Logging.md	Before editing	afdc8d4e1a02f399
+V-B93CC2D74312	preference	review	-	python	10 Core/Observability and Logging.md	Required	dd22d03da9a5661c
+V-C94DF341B61B	required	review	-	python	10 Core/Observability and Logging.md	Required	e45b5f5b3fd3a832
+V-0FBDC985C779	required	review	-	python	10 Core/Observability and Logging.md	Required	97418a6f2e8aadda
+V-2D13F20F25A7	required	review	-	python	10 Core/Observability and Logging.md	Required	d625402fb04eb131
+V-3297B429BB01	required	review	-	python	10 Core/Observability and Logging.md	Required	c248787c5e913b5e
+V-28795FBB5C46	required	review	-	python	10 Core/Observability and Logging.md	Required	a02d926f6c977d60
+V-A04995264D72	forbidden	review	-	python	10 Core/Observability and Logging.md	Forbidden	12f398d9de7801ad
+V-D1F70798E12D	forbidden	review	-	python	10 Core/Observability and Logging.md	Forbidden	98f49554c41cfc50
+V-57C79A017DE8	forbidden	review	-	python	10 Core/Observability and Logging.md	Forbidden	7fd425da1b2f336b
+V-A5BD41AFC75D	forbidden	review	-	python	10 Core/Observability and Logging.md	Forbidden	66887e87cdd8f757
+V-81D202CCDECA	workflow	review	-	python	10 Core/Observability and Logging.md	Review checklist	d1e3f61c16c5588b
+V-430D9A893EE8	workflow	review	-	python	10 Core/Observability and Logging.md	Review checklist	438877f9da6d3055
+V-CB56AAC11592	workflow	review	-	python	10 Core/Observability and Logging.md	Review checklist	571b13bdc15c970e
+V-4B44721985C0	workflow	review	-	python	10 Core/Observability and Logging.md	Review checklist	6b8a7a3ed9ededd7
+V-F7539844E52D	workflow	review	-	python	10 Core/Observability and Logging.md	Review checklist	82e18d061dc1f5ec
+V-E085D7CDCD0A	workflow	review	-	python	10 Core/Observability and Logging.md	Review checklist	4c3ab7b79217bd37
+V-0649F8EF6F7E	preference	review	-	python	10 Core/Python Module Organization.md	Design target	fd9071f93599eca1
+V-D7604BF211C0	preference	review	-	python	10 Core/Python Module Organization.md	Default order	da1f2c90094dd683
+V-744F8D4DF3D6	preference	review	-	python	10 Core/Python Module Organization.md	Default order	21219404901027e1
+V-F99C4C371B1F	preference	review	-	python	10 Core/Python Module Organization.md	Default order	a8b4087fbf428bc9
+V-1C91DE4A1A8B	preference	review	-	python	10 Core/Python Module Organization.md	Default order	fdd0bf16460a6e94
+V-3B0848EA3490	preference	review	-	python	10 Core/Python Module Organization.md	Default order	f400d67248608c7e
+V-C52B9BCD543F	preference	review	-	python	10 Core/Python Module Organization.md	Default order	cd1984d756225f47
+V-8504355D4035	preference	review	-	python	10 Core/Python Module Organization.md	Default order	fb2ba8a9c0fea5f2
+V-7A1AAA3CA164	preference	review	-	python	10 Core/Python Module Organization.md	Default order	024e47245ca834aa
+V-A9D64E0BB8A8	preference	review	-	python	10 Core/Python Module Organization.md	Default order	91fbefbd091ebcda
+V-FCDD93813C68	preference	review	-	python	10 Core/Python Module Organization.md	Default order	d485a042db4e1554
+V-61731A7B08A7	preference	review	-	python	10 Core/Python Module Organization.md	Default order	51e35f3d9924237c
+V-B1A26B696C19	required	review	-	python	10 Core/Python Module Organization.md	Required	b6bd669ed5b9c2e3
+V-0C4CD77595E1	required	review	-	python	10 Core/Python Module Organization.md	Required	d89bd908606f9f78
+V-4B21FD5559C0	required	validator+review	PY-IMPORT-001	python	10 Core/Python Module Organization.md	Required	add39ae41712ac8d
+V-C9290A3A16E4	required	review	-	python	10 Core/Python Module Organization.md	Required	90c4362dd00dfd05
+V-3D669D98B4B6	preference	review	-	python	10 Core/Python Module Organization.md	Required	801382dbdf14fd66
+V-DBFC354F916D	required	review	-	python	10 Core/Python Module Organization.md	Required	56a454d331fd2819
+V-DE333D3EBA33	required	review	-	python	10 Core/Python Module Organization.md	Required	22a94e21308f3131
+V-7D4ED57520CA	forbidden	review	-	python	10 Core/Python Module Organization.md	When to split the module	e31a45eba41df5d6
+V-62027697FA33	workflow	review	-	python	10 Core/Python Module Organization.md	Review checklist	f221b12424d5e304
+V-F77E6F4D0593	workflow	review	-	python	10 Core/Python Module Organization.md	Review checklist	3481dc02e02639dd
+V-78A045CDD5EF	workflow	review	-	python	10 Core/Python Module Organization.md	Review checklist	92b7a70a60a0ef2f
+V-C9FEEDD2DBE6	workflow	review	-	python	10 Core/Python Module Organization.md	Review checklist	091bb9f9155d0e9f
+V-57C730F1CE07	workflow	review	-	python	10 Core/Python Module Organization.md	Review checklist	4d3e40c5c82e5934
+V-63C4B27D3BE4	required	review	-	code	10 Core/Test Quality Rubric.md	Test Quality Rubric	5426cda696508f8c
+V-4E1A1A37C25D	workflow	review	-	code	10 Core/Test Quality Rubric.md	Scoring method	9a7bb8cdf6e25a96
+V-CB69D9463C3F	workflow	review	-	code	10 Core/Test Quality Rubric.md	Scoring method	74f053d0986df16b
+V-C11ABAD35135	workflow	review	-	code	10 Core/Test Quality Rubric.md	Scoring method	5538dbdfeef05617
+V-484DE729C04D	workflow	review	-	code	10 Core/Test Quality Rubric.md	Scoring method	5364caa352127476
+V-C2447BA18489	workflow	review	-	code	10 Core/Test Quality Rubric.md	Scoring method	fdfd441f57230957
+V-B757C1C99D6A	workflow	review	-	code	10 Core/Test Quality Rubric.md	Scoring method	a9ca0c0cb4b537d2
+V-553F89C6FCBD	workflow	review	-	code	10 Core/Test Quality Rubric.md	Scoring method	19646794a942ee55
+V-6C05CC805882	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria	45004a3c15182773
+V-2A0F32140E9D	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria	d475105cc7b573b8
+V-EA633DE19E90	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria	7308353a39be2e5a
+V-42C967ED9FB1	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria	59fcdd0105c3e39c
+V-BBA45BD032E5	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria	db0c63cfe697a340
+V-1ED86C10B3A5	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria	e4e33d18f1786fd1
+V-C8D69F4733D3	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria	39649a614e3173a9
+V-640B7126AE39	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria	2d01c411d6aa2417
+V-954F2E6E3CE0	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria	1236f8f8f580047d
+V-93243A091E45	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria	63d003177178756c
+V-E71CC3ED27A0	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria	c1652497c61d75a4
+V-F1497E9583A1	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria	d1ce83c84420c307
+V-5F9850B28603	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria / Complete API response	3f846356f1da2849
+V-6A475CE6FBAE	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria / Side effects	dc3b45fedaa60306
+V-9814D94C6EB0	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria / Side effects	fd31cf1f1fd86f34
+V-C5BA7E1751A3	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria / Side effects	1faafd3ae9c364a4
+V-C74F4F0AEBE0	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria / Side effects	d8f8dc2b39321879
+V-236021BFF39F	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria / Side effects	9250ab9b011f8992
+V-D3C1DAD88B5E	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria / Side effects	f946a487f734393c
+V-FA3FD8BC0D4E	required	review	-	code	10 Core/Test Quality Rubric.md	Criteria / Side effects	b8ac2e7328df9c7c
+V-D34E76F81FAC	workflow	review	-	code	10 Core/Test Quality Rubric.md	Interpretation	e0a382c2748f9a13
+V-0FDBB806B51E	workflow	review	-	code	10 Core/Test Quality Rubric.md	Interpretation	1bcee011ee27ad30
+V-BEF59AB72704	workflow	review	-	code	10 Core/Test Quality Rubric.md	Interpretation	8e7c57215873cf3e
+V-CB060D614322	workflow	review	-	code	10 Core/Test Quality Rubric.md	Interpretation	e2e9393a2a269ff8
+V-FEEB6CE555E6	workflow	review	-	code	10 Core/Test Quality Rubric.md	Interpretation	34c8a8f5c28d53b2
+V-D9E3B0071799	workflow	review	-	code	10 Core/Test Quality Rubric.md	Evidence and review workflow	feaa4af40a59193a
+V-240D96561C0C	workflow	review	-	code	10 Core/Test Quality Rubric.md	Evidence and review workflow	69933227714c9755
+V-72A956D746B8	workflow	review	-	code	10 Core/Test Quality Rubric.md	Evidence and review workflow	aa1f83b658bba02a
+V-4AB50B141C3F	workflow	review	-	code	10 Core/Test Quality Rubric.md	Evidence and review workflow	4aae3c410e9ef18d
+V-B44A9173D2F0	workflow	review	-	code	10 Core/Test Quality Rubric.md	Evidence and review workflow	6de3e6a3309ef326
+V-A184B5174456	forbidden	review	-	code	10 Core/Test Quality Rubric.md	Evidence and review workflow	c28e7ef89f1768e2
+V-711321B3D3D2	workflow	evidence+review	FEATURE-MUT-001	code	10 Core/Test Quality Rubric.md	Post-implementation mutation protocol	2af60019f4575354
+V-CB3C14B6963C	workflow	evidence+review	FEATURE-MUT-001	code	10 Core/Test Quality Rubric.md	Post-implementation mutation protocol	ca0c23a0c8e16657
+V-E648CDE907F9	workflow	review	-	code	10 Core/Test Quality Rubric.md	Post-implementation mutation protocol	4ac4624d5e304c29
+V-E43B5FB65D3E	workflow	review	-	code	10 Core/Test Quality Rubric.md	Post-implementation mutation protocol	333ef39a2f6438a7
+V-69D8D2B44A50	workflow	review	-	code	10 Core/Test Quality Rubric.md	Post-implementation mutation protocol	692bd465938155ad
+V-54893C79FEF4	workflow	review	-	code	10 Core/Test Quality Rubric.md	Post-implementation mutation protocol	298ae3a1a0e37b8f
+V-F06B9E3C3926	workflow	review	-	code	10 Core/Test Quality Rubric.md	Post-implementation mutation protocol	e006c44d5b73be90
+V-66D8A19E44D3	workflow	review	-	code	10 Core/Test Quality Rubric.md	Post-implementation mutation protocol	f963aa19deafd8c2
+V-16B02F0FFB47	workflow	review	-	code	10 Core/Test Quality Rubric.md	Post-implementation mutation protocol	9cce61c8e3ab3add
+V-2CC547C41061	preference	review	-	python	10 Core/Testing Strategy.md	Testing target	66be78432254c56d
+V-3672A1708E3E	required	review	-	python	10 Core/Testing Strategy.md	Testing target	b020315aaa92e9b5
+V-0299C730225E	preference	review	-	python	10 Core/Testing Strategy.md	Preferred entry points	125f6286eaed88d1
+V-8B724ACC5624	preference	review	-	python	10 Core/Testing Strategy.md	Preferred entry points	f5200debc3ca52af
+V-D3CD56229DA0	preference	review	-	python	10 Core/Testing Strategy.md	Preferred entry points	85ea8cd6d94731c8
+V-3A05B5E2C538	preference	review	-	python	10 Core/Testing Strategy.md	Preferred entry points	9bd9cb0ba68a87c5
+V-9F7618136DF6	required	review	-	python	10 Core/Testing Strategy.md	Preferred entry points	bcfa370bbf73798c
+V-7489DDAF570C	required	review	-	python	10 Core/Testing Strategy.md	Dependencies	6062dcc88b77afbc
+V-D4C66F710C92	required	review	-	python	10 Core/Testing Strategy.md	Dependencies	1e7e16339db9cd45
+V-080B10D72DDF	required	review	-	python	10 Core/Testing Strategy.md	Dependencies	e0e4f1c77bf454d7
+V-A5057B6DD713	forbidden	review	-	python	10 Core/Testing Strategy.md	Dependencies	8d981732d816d7fe
+V-BD8069FD4E9C	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	abc2c1a38709693d
+V-4058C6B2789F	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	a9fb92f724e8eea8
+V-4571BAC3925C	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	d02b08151a5a8604
+V-E9302ACFCB5A	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	f8b26bb438beaccd
+V-0D71DDEBBB90	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	e914c27178828a40
+V-537020D57EE4	preference	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	2d21ac4d5af337ba
+V-B23173BD35F0	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	742d235c13e017b1
+V-ED4685A362C2	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	b38833de0aca2ae9
+V-C13CE5ADC5FA	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	4e27ff6e1147cccf
+V-4F3D96B37E34	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	5da95779552e3409
+V-9C811E6581BB	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	55f3088f2537f63f
+V-ADCB53F2F5C6	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	b03939eadb204f76
+V-091FE71CB0EA	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	aabe54123adc43f8
+V-B62C65ADC917	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	d2fe317e747b7625
+V-4AA1A7150954	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	cc302557e3aa65cf
+V-F4A10A3CA4E6	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	7992bf19d4bf1775
+V-F10CF128577C	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	b7a9179224721d30
+V-349AECD01122	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	a2e5e7bb5ca1c148
+V-83CBCDD3949A	required	review	-	python	10 Core/Testing Strategy.md	Assertions	1909f4a51588dfc9
+V-8AC813D69A89	required	review	-	python	10 Core/Testing Strategy.md	Assertions	2fbb7c4498ad4106
+V-14C9B04ADFAC	forbidden	review	-	python	10 Core/Testing Strategy.md	Assertions	0f183f54acb3cb33
+V-F49D76EB9099	forbidden	review	-	python	10 Core/Testing Strategy.md	Anti-patterns	8f4b9964f0710f3e
+V-FB0570F5B1E7	forbidden	review	-	python	10 Core/Testing Strategy.md	Anti-patterns	39018ae4d90dd7c8
+V-161D0033BEB2	forbidden	review	-	python	10 Core/Testing Strategy.md	Anti-patterns	37b29b4d0cc73f23
+V-FE3E878261D3	forbidden	review	-	python	10 Core/Testing Strategy.md	Anti-patterns	05e185b26d5524de
+V-F15B492453D9	forbidden	review	-	python	10 Core/Testing Strategy.md	Anti-patterns	134606b4db9d8745
+V-BB932C5522B9	required	review	-	python	10 Core/Typing and DTO Contracts.md	Contract rule	54a6989c1ccbc43b
+V-94251907DCE4	required	validator+review	PY-TYPES-001	python	10 Core/Typing and DTO Contracts.md	Function signatures	81f9fe3636959769
+V-EC46ACE9863D	preference	review	-	python	10 Core/Typing and DTO Contracts.md	Function signatures	cbb59174e07dbbd6
+V-1D982374C17E	required	review	-	python	10 Core/Typing and DTO Contracts.md	Function signatures	52b0169d2999eec7
+V-A2F72FFB55FB	required	review	-	python	10 Core/Typing and DTO Contracts.md	Function signatures	d20810b630e4904a
+V-D2643BC1FA6D	required	review	-	python	10 Core/Typing and DTO Contracts.md	Function signatures	4238c97a14561ddf
+V-6FE56CDDC808	required	review	-	python	10 Core/Typing and DTO Contracts.md	DTOs	daa9e71fe5a79007
+V-A412E043D378	preference	review	-	python	10 Core/Typing and DTO Contracts.md	DTOs	65f18da13b1676c6
+V-85C69A293EF5	required	review	-	python	10 Core/Typing and DTO Contracts.md	DTOs	0caf15203a273f32
+V-617CA5C5CFB4	required	review	-	python	10 Core/Typing and DTO Contracts.md	DTOs	6f4946be88c749fa
+V-0DE978AD4501	required	review	-	python	10 Core/Typing and DTO Contracts.md	DTOs	284060ec209606b6
+V-F61746B0CE32	required	review	-	python	10 Core/Typing and DTO Contracts.md	DTOs	e686a4daf6ae115b
+V-D9ECED124437	forbidden	review	-	python	10 Core/Typing and DTO Contracts.md	DTOs	e5d621b162bd5414
+V-D3DD0FE4B816	required	review	-	python	10 Core/Typing and DTO Contracts.md	`Any` boundary	74802e274b46d2d8
+V-A9EB6D5361ED	required	review	-	python	10 Core/Typing and DTO Contracts.md	Protocol conformance	ae1df998b5531c85
+V-73F49908335A	required	review	-	python	10 Core/Typing and DTO Contracts.md	Protocol conformance	e91a19d175dfbfef
+V-22269336D28E	forbidden	review	-	python	10 Core/Typing and DTO Contracts.md	Protocol conformance	a0b50c044d3e1a3d
+V-9EB430A20EE1	required	review	-	python	10 Core/Typing and DTO Contracts.md	ORM query filters	93704b25bbecbd35
+V-087BBE13347F	required	review	-	python	10 Core/Typing and DTO Contracts.md	ORM query filters	23be2ec8395bdecb
+V-D7A987CE7890	required	review	-	python	10 Core/Typing and DTO Contracts.md	ORM query filters	9d0bf9d5f1be3b90
+V-17C5E47526C3	required	review	-	python	10 Core/Typing and DTO Contracts.md	ORM query filters	60764edf9f4f4a0c
+V-5DE7D7B835E1	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Review checklist	4053f8151d035559
+V-4812066D84C7	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Review checklist	26242e33e0da0127
+V-50CB7D812919	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Review checklist	b56f1af1574e2706
+V-75C0D601FAB7	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Review checklist	4a73bd39edc08b0f
+V-9769ABA5C9ED	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Review checklist	8384d406545e2f92
+V-A642517491CB	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Review checklist	23520ecb2e55128c
+V-1483AD5C327D	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Review checklist	355967995c967e44
+V-DE76DE91CCCF	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Review checklist	8a7ee88c97b55d95
+V-69A95389B5B6	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Review checklist	6e473c9c53f3062d
+V-CC76D261F7AD	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	ef33efeff583d6ef
+V-5715BE802EB5	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	99aed17cb557caf5
+V-3924F43B7E31	workflow	evidence+review	FIX-RED-001	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	4f9ce64570c6c1ff
+V-E189473ABE7E	workflow	evidence+review	FEATURE-MUT-001	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	4718fc67acda9ff1
+V-E3C4FC5832CE	required	evidence+review	PY-CHECKS-001	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	2fa3a4e61c551475
+V-38A32F156D88	forbidden	review	-	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	9a4799a789692ce6
+V-488E046C7BED	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	b42dc0813c1144e4
+V-1C9908AF7FF9	workflow	review	-	code	10 Core/Workflow and Quality Gates.md	Before starting codebase work	a45b2462bcd8c706
+V-E0EB4A1B903A	workflow	review	-	code	10 Core/Workflow and Quality Gates.md	Before starting codebase work	288af41430757c0d
+V-1E8AF100B0D7	workflow	review	-	code	10 Core/Workflow and Quality Gates.md	Before starting codebase work	e4fa50dcd37da303
+V-2D2620582AE8	workflow	review	-	code	10 Core/Workflow and Quality Gates.md	Before starting codebase work	f07f10f57c89273a
+V-60812569B066	workflow	review	-	code	10 Core/Workflow and Quality Gates.md	Before starting codebase work	adf13b2951639d0b
+V-63AFAF77AB24	workflow	review	-	code	10 Core/Workflow and Quality Gates.md	Before starting codebase work	4749543eb24b3e65
+V-6EACBD830612	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Before editing	ab344df14cafc4dc
+V-F50724B44ACA	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Before editing	8727caed9378ea02
+V-1C5C2B3B6295	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Before editing	4ef9f58e096ad07e
+V-832E3E925181	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Before editing	37e4e8393b4bb915
+V-0892B32DB9E3	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Before editing	3985f8ab454f6c5d
+V-9964F0892ABC	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	17a4d00204adf72b
+V-5BA10172FE23	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	efb160a27d2e0f44
+V-7D160F508F7D	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	107332dadb14a1f6
+V-622AD7802206	forbidden	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	ce5bd68f8bc56537
+V-5A59B28461D3	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	5f0cfb4e9e5be280
+V-CF3C8167690C	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	03031e6d07d19614
+V-5711906DDFF3	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	425805d5a1f5cb10
+V-C972C59ACD88	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	8200a071049ed869
+V-DD3DB7918376	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	edf24f111b27dc94
+V-945FBF569A5F	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	d04beca6970f9c48
+V-455076CFFD52	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	f6f377ad92f9466a
+V-C335642BB007	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	45e50b22f1fbf75e
+V-00FF39CFA1BA	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	992c22d42aa10db7
+V-4D10C8E02DE8	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	db591c9ce920438c
+V-9B9907A5DB49	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	7096a82fa3ef6308
+V-F0056AAA55CA	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification provenance	b51c329ade3accb3
+V-4CF23DC2A28C	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification provenance	f91f05ff32ee2e53
+V-4E0A34827908	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification provenance	8583c15d67ffeec8
+V-C8D2BEF34179	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification provenance	6d569de7694c17c6
+V-8EF257F38824	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	829675f7be521432
+V-832DD134E032	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	2cc2f11b4044e876
+V-6DC92FFF0252	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	7c46653ba8b9f75f
+V-355F494E193C	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	6de735f58b184c68
+V-DB588C75B519	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	83792f3724101a13
+V-D34492246D07	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	eff203803385e9a4
+V-57EF623BADEC	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	e94ea1f71aa54b56
+V-D7BF3684FF77	forbidden	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	ae41c003f9bdfce4
+V-4ABEE5E6C745	routing	route	-	django	20 Frameworks/Django and DRF Guidelines.md	Django and DRF Guidelines	338fcf7d1c16f01e
+V-3B44BEE09864	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	Settings	e5ae610bd4fe7c47
+V-E2BE524E798F	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	Settings	ffb4776f76f73f4e
+V-3FEC2CEFC28E	forbidden	review	-	django	20 Frameworks/Django and DRF Guidelines.md	Settings	74176f517279ab09
+V-64F49515B1C6	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	Settings	02d4c13e9803f25e
+V-B81C57835DA8	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	Settings	f17566cc5319d4d7
+V-DF6E0EC3110B	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	Settings	e18ece291d841131
+V-EF440E4268C1	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	Settings	cb3c71ca33712162
+V-47CC88888490	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	Settings	beeec5d517ddc24c
+V-CE8F3AC1EDB4	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	Settings	6b935bca9b1b1ce8
+V-71B8192C06AA	forbidden	review	-	django	20 Frameworks/Django and DRF Guidelines.md	Settings	bd73435b55576205
+V-47157D1D2316	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF error handling	09a0bc030d65acba
+V-09C81400F933	reference	reference	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF error handling	7ed4c5c6b55bf423
+V-C468F9F4CFB4	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF error handling	dbabef90d064b8bd
+V-8E4D190A7B56	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF error handling	48fd430364125903
+V-C4276338BD79	preference	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF error handling	09f5a7edada00914
+V-03504F1C6F74	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF error handling	d233e86e38da5bd0
+V-7A6B1B348662	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF error handling	2d9cff93f16a4540
+V-084A9261E720	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF error handling	060e2458c455054a
+V-5EB06AD60971	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF error handling	c2a22e15710d4e11
+V-C72D53531FE8	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF error handling	26a6753d73f30858
+V-A000C8780540	forbidden	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF error handling	208287ea8c1a16bc
+V-75C7DC0FADC6	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF error handling / Handling multiple lookup failures	dd4d6a14ef321967
+V-BC10D0E358B5	reference	reference	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF error handling / Handling multiple lookup failures	6ccf2f3264ae2d5f
+V-FCB2FD60C3EA	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF error handling / Handling multiple lookup failures	0d4700ec356fb968
+V-FBA6AF63AE37	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF test gate	d2f1ce3c00159915
+V-C31846D1C04C	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF test gate	f24f13bf330837bd
+V-7F724FC4CB5C	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF test gate	74b99300c5fa2aa3
+V-D138DF79B15A	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF test gate	61d89fd795eb93c3
+V-3FE223CA6F6E	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	DRF test gate	71a42a7ed3b3377a
+V-7E0F8A388036	routing	route	-	fastapi	20 Frameworks/FastAPI Guidelines.md	FastAPI Guidelines	338fcf7d1c16f01e
+V-BA3CDBFB7ABC	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Settings	a32cc6097ae43bfe
+V-08E85F3E8505	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Settings	68d0edbe1da88049
+V-07BF8D672F43	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Settings	ac5237db03f9b54d
+V-ED168BA78830	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Settings	10737408a5b99d92
+V-4BE00613B639	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Settings	7af8368c97962a0b
+V-F49D7B8D08CC	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Settings	102ae38c7c9fd35b
+V-D139F374C474	forbidden	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Settings	e2c6fe3797a1b6b4
+V-1209671B533B	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Settings / Settings gate	82d19723ab41943f
+V-5637CD8C90FE	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Settings / Settings gate	115c1422f3544b8c
+V-3192D16908AC	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Settings / Settings gate	c0b50d8104c4af1d
+V-F3BDC9B65DA4	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Settings / Settings gate	0fda403d0a28c8c8
+V-E475F788AED9	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	82804ff4a4bdd643
+V-A9F8084C8B3A	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	edd3219be5c15b36
+V-07A03C74E813	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	6540205b171f07f2
+V-EB28BC40769C	reference	reference	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	7ed4c5c6b55bf423
+V-71967A96163A	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	3f68fdeb24596a9e
+V-B17F8B07EFC9	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	e43ef5e48c403e1e
+V-765294300066	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	b97f7227ba494ce9
+V-11C646E14D71	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	5316088d681cf6c6
+V-C03E0A7A1D51	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	a12b5e09a6cf03d0
+V-0BCF0A754EAD	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	587f66ac6d0bd055
+V-F1782CA2ED98	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	3dd5335f59f40654
+V-6B4519F18505	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	5c472647e92c0148
+V-0D6E688DA868	forbidden	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	208287ea8c1a16bc
+V-0260F9DF5958	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling / Error test gate	f77b419c36966164
+V-8D0C2FBE3BF1	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Python OpenTelemetry Integration	22f9cbeba5cbf8c3
+V-00DB4612CE3B	reference	reference	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Bootstrap and resources	5de693b9430ff261
+V-96D2911794B3	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Bootstrap and resources	5dc8e72340da79c3
+V-DFBF9B9325AB	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Bootstrap and resources	4982b9b13115be12
+V-7BE210CE36C5	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Bootstrap and resources	d77fb5ed91c27763
+V-7F8E647D1719	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Bootstrap and resources	ffd9ad649cc2b208
+V-05883825A142	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Bootstrap and resources	da1320c4b43693de
+V-8BB388D80A85	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Bootstrap and resources	f5f7494a1e90538d
+V-325873ECF409	preference	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Bootstrap and resources	9e7262bf42632989
+V-B28EE6760B92	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Bootstrap and resources	63b75518bc88fd90
+V-C0BC163B330E	reference	reference	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastAPI ingress and application scope	5de693b9430ff261
+V-3D393419E5F5	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastAPI ingress and application scope	b9e9650d5527e23d
+V-45A80D1B5350	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastAPI ingress and application scope	370ab24681780c06
+V-712637A5399B	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastAPI ingress and application scope	7631eff198a6fbc7
+V-972BE6DA3D37	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastAPI ingress and application scope	89e2af4c963658fc
+V-5422A5A87E48	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastAPI ingress and application scope	5c31ac957823874b
+V-203495E86206	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastAPI ingress and application scope	56fbd2d554ae572c
+V-785B7CF4CB42	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastAPI ingress and application scope	0bf165f3dc4fde69
+V-9A23BF20D908	reference	reference	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	HTTPX egress and redirects	5de693b9430ff261
+V-55E70057B185	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	HTTPX egress and redirects	7e50801658832f3e
+V-D8B6DA66FF33	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	HTTPX egress and redirects	a29e23c3e762d9b4
+V-130D2F37F3E1	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	HTTPX egress and redirects	794fa5e745aecc76
+V-3E34ED2884F0	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	HTTPX egress and redirects	0dbb077e49ea56d6
+V-297537C22199	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	HTTPX egress and redirects	f675aa2f8600278d
+V-CD0574E4581E	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	HTTPX egress and redirects	836641e2e1522487
+V-EC8C92F7AB80	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	HTTPX egress and redirects	92dc8e2e739e39b8
+V-B2E69DB57829	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	HTTPX egress and redirects	0d0de391e550dd6e
+V-F2C2BB169385	preference	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	HTTPX egress and redirects	f016b3cb249c16a6
+V-F91AF4E52C4F	preference	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	HTTPX egress and redirects	3862c3f66fbe7a5f
+V-D06AC24B48B4	reference	reference	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastStream and NATS boundaries	5de693b9430ff261
+V-1C8CF86AF010	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastStream and NATS boundaries	ffc5138508bd8042
+V-8219FA6A0AC4	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastStream and NATS boundaries	3233c1429012944f
+V-B41DFF49714C	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastStream and NATS boundaries	72aa7415058a1dd3
+V-D5AF19B081D0	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastStream and NATS boundaries	6a6ccbebdde1a84d
+V-0981E6FE2217	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastStream and NATS boundaries	9f217fb0968684d0
+V-D1EDA25BA619	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastStream and NATS boundaries	e94cad2aeba97cbc
+V-980D5D75AD58	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastStream and NATS boundaries	eed00b020ec85180
+V-19BE079E21BD	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastStream and NATS boundaries	f24f293068b7e34b
+V-789F5AB98F47	reference	reference	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	FastStream and NATS boundaries	e3e12c76a01f2379
+V-17C9106D0615	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	SQLAlchemy and database spans	3111626ccacc1d77
+V-594435B2008A	preference	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	SQLAlchemy and database spans	482002a0e301ca0e
+V-01412E744891	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	SQLAlchemy and database spans	0478dab7e0f64ccd
+V-8069AECC63D0	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	SQLAlchemy and database spans	6467fc15e4d24b8d
+V-E6407D80B4DB	reference	reference	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Native logging and context enrichment	5de693b9430ff261
+V-3AD33FBED5D4	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Native logging and context enrichment	13326acc5e3014e9
+V-1A43E1B0C090	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Native logging and context enrichment	b10147aa6d9efcca
+V-D3EBF748C426	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Native logging and context enrichment	8eb3c1ad8153b3b2
+V-5CA71975B75F	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Native logging and context enrichment	7a744b9cc240f75d
+V-6404F1661D64	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Native logging and context enrichment	d5b7c95276088829
+V-D96D08361449	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Native logging and context enrichment	557cbd2f7733cde3
+V-207BD4516432	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Native logging and context enrichment	2edcb4dcda5ae7a2
+V-0B2603DB4645	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Native logging and context enrichment	188199ab7d6b1879
+V-49B23236AF11	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Native logging and context enrichment	1c55aa359773915d
+V-5BE9A735A6DB	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Native logging and context enrichment	edddce9059f1f2db
+V-4D3E337687BC	reference	reference	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Collector delivery and shutdown	5de693b9430ff261
+V-5DC763EE6BE2	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Collector delivery and shutdown	d78f747cdbd603d5
+V-D779BBA93EC1	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Collector delivery and shutdown	b6bc225e3df3b3b9
+V-DFD3D55CFFE6	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Collector delivery and shutdown	4e1499a336e13cc9
+V-A708BBB2F513	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Collector delivery and shutdown	84428237b22c39e3
+V-1EFF536D4C4D	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Collector delivery and shutdown	191e5761f1b55b2b
+V-0E15096D7B23	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Collector delivery and shutdown	abe0a2a69d42c5aa
+V-CF2987C15BB3	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Collector delivery and shutdown	d2894d32ae0b8259
+V-02010816CFCA	preference	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Collector delivery and shutdown	25c60bb628a4ca03
+V-F641D04317E9	reference	reference	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Dependencies and semantic conventions	5de693b9430ff261
+V-00B25B7BECC1	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Dependencies and semantic conventions	ac27ae1550536b7f
+V-AE77EAF8F6EA	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Dependencies and semantic conventions	703146bb6cdf8f1e
+V-9F8A49940A5E	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Dependencies and semantic conventions	3213b529b39bea16
+V-DC6A4D99B6DF	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Dependencies and semantic conventions	3295dbfef3386d92
+V-7727B3673AEB	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Dependencies and semantic conventions	d3bf9f8829d61e91
+V-AE79EFCD7379	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Dependencies and semantic conventions	1e81f69ab87cee49
+V-AC9123BED35D	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	1. Frame the change	c58ff01f39f6e515
+V-1BC6F3DE909A	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	1. Frame the change	5205cc206bc12168
+V-AD786B42DEC6	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	1. Frame the change	8680eadd6b8bb313
+V-A450D219BF7D	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	1. Frame the change	cfd8c93483aa7098
+V-404A8D5AF7C9	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	1. Frame the change	ec3986c7f9ef9ea3
+V-0C1B97746A53	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	2. Inspect locally	58f62ecf2ca49c81
+V-27458C46DAD8	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	2. Inspect locally	d8e051214bd45723
+V-F6681568092E	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	2. Inspect locally	8495223beb4057c7
+V-7418B100641F	preference	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	2. Inspect locally	2ab61b3c33213f4e
+V-9D028E7BAE9D	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	2. Inspect locally	33b1d208c59818a6
+V-615ED813FFCD	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	3. Establish evidence	c1785fc3b356e95b
+V-565CCD09BCEF	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	3. Establish evidence	a96756751044c9b1
+V-76E87198C17C	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	3. Establish evidence	b490b4e207e16da0
+V-19EC9D3111EB	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	3. Establish evidence	5aaa893296bc64b6
+V-E63BFB47CBF9	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	4. Implement minimally	4d13fad3d5b990f0
+V-416C1ECE5BB3	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	4. Implement minimally	b18adb4198bf0afb
+V-5B9C9145E89D	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	4. Implement minimally	92dcc044c136a38a
+V-F1340E839E6D	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	4. Implement minimally	531e2a18eb8bd08b
+V-AA75882F7A7C	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	4. Implement minimally	de29f65cabb1db35
+V-28AF19400630	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	4. Implement minimally	77e40f05168a0f4d
+V-0A5A12F90CB8	forbidden	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	4. Implement minimally	135af48bc4ead3e5
+V-432A812A5797	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	5. Verify progressively	0396a6f049c21fb3
+V-573CBD09ACCC	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	5. Verify progressively	566c62a59df05ec6
+V-1DC4B97BF68F	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	5. Verify progressively	af5a02e751131430
+V-8885949AC1D9	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	5. Verify progressively	32298935fe942b39
+V-64D6968A80A2	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	5. Verify progressively	3edc404240110e75
+V-03C5344EFB2F	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	5. Verify progressively	1920d4af500b0793
+V-0E4231C70B14	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	5. Verify progressively	41cb0307e27a9de1
+V-8F04772BBA00	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	6. Hand off	0a90864de9a6575f
+V-0CEA09782363	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	6. Hand off	b158f00d32867935
+V-3C7A75C58E01	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	6. Hand off	a068fcca7ce04744
+V-7DEB5CA3549A	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	6. Hand off	9e87bdf3da789467
+V-7E096581C0A3	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	6. Hand off	551ca758a5f794a3
+V-C6AE99682BD4	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	6. Hand off	c35185209910defb
+V-D83C55AD4B9B	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	6. Hand off	a199b9f9d295ef7d
+V-5C7EA97F7791	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	6. Hand off	5da7c450b25a4fc5
+V-D5BD0C305D6E	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Bash Review Checklist	2b561f92253efbf0
+V-F3B092E10940	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Interpreter and interface	0fc3e27e93266491
+V-2DC119E03CAF	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Interpreter and interface	27bb608f8ba78696
+V-55BD4D4A1B44	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Interpreter and interface	a69da2375f2f536a
+V-000C23D4700A	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Interpreter and interface	cfd1a1a82716b0dd
+V-6822199410D1	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Interpreter and interface	5393d32b0741499e
+V-B4AC8EFE8455	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Words and commands	bb899ab43de55f55
+V-27C5CF31F074	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Words and commands	0bb7c67eae3ea0df
+V-F694C7E95BC6	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Words and commands	dccadfc89412f104
+V-833D56D86303	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Words and commands	64c52d708e943a6d
+V-25CFBCD33B64	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Words and commands	10bf4539b6ee82da
+V-28A8002954D2	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Words and commands	6c4c46d1ff385710
+V-60A9B95BFE10	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Failures and side effects	06455b9b21b244e7
+V-DE228CEF3A63	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Failures and side effects	42fd2e030f284548
+V-09808B733CC6	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Failures and side effects	aa5bd21f9fdf46b1
+V-E6D97E166982	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Failures and side effects	40841aea8877a47e
+V-E703EBD6C793	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Failures and side effects	28784ec175e58cce
+V-CCF5A943EB3D	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Failures and side effects	3dfdae410d4bab7c
+V-FC1D611380BA	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Security and environment	f2a15088f5b3df0f
+V-4C48DBF9BA73	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Security and environment	601ac4570d997c38
+V-A1C0D432E56D	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Security and environment	76cf9e56df64a10e
+V-294295AF3411	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Security and environment	ca7873d1f6b06d96
+V-C208887A74D8	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Security and environment	dc2cbb036f8e4790
+V-219227562B46	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Tests	be6db6a0767fa82d
+V-12639A7E9B63	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Tests	bdb86e791ec5527f
+V-E47E02850A63	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Tests	88c6deade9e9aee0
+V-93CFD5911124	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Tests	bf79dd83ecc904cf
+V-146AECFC68AC	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Tests	9182e1b7d4cf528a
+V-CB2B6B590B19	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Tests	c356ce33d5899157
+V-6E7F44609AC9	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Tests	a91e978e29453e04
+V-632ED97E4138	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	6fc560902370e7d2
+V-B56C82ADB7F7	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	9a6fc0ac8bad7fb5
+V-573B522259DA	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	0ddf0eafa6ff9585
+V-AE9DADAF8A2F	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	443e955819a839ff
+V-51FD6CAF495A	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	028ffc187b34d6f4
+V-65398BA8188B	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	d2f13f53e4d87a8a
+V-28F42BBBF908	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Codex Context Continuity	e46a180f9b0c4a26
+V-0E1EC7D91F10	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Codex Context Continuity	247ba9ee4bebb60b
+V-4749DFCCFD6B	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Codex Context Continuity	714b636044c1b70d
+V-220B152EBF40	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Codex Context Continuity	8ad57b3ba104ca83
+V-225D9A47B9EA	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Codex Context Continuity	21622bbb269451b3
+V-85C6C382F96B	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Codex Context Continuity	f9766eebf76b5b9c
+V-CCE5011F67AE	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Codex Context Continuity	3e41086235d00113
+V-F2EEAE0336E8	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Decision checkpoint	ebb89af613247308
+V-3A5C6E39A86A	reference	reference	-	codex	30 Playbooks/Codex Context Continuity.md	Decision checkpoint	10e4174d19b3f0a2
+V-F539A07C56CB	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Decision checkpoint	ca545be50c24d166
+V-7D1ACAE30B81	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Compact handoff	02804f7e8568c018
+V-4438D39A9A12	reference	reference	-	codex	30 Playbooks/Codex Context Continuity.md	Compact handoff	f0330b1200bedf95
+V-8D1E48A8F58E	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Compact handoff	9d90d395a55e4dfd
+V-D2B08F9BE0E2	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Compact handoff	09998d47670e768b
+V-97006D49710F	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Retrospective	fb8ec364c707f78a
+V-8E18854128B3	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Retrospective	78cd23f014a831c3
+V-A6384A0C2630	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Retrospective	eff5cea36d4b5a27
+V-285A1CDC9BD0	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Retrospective	407310aa5453229f
+V-7E9A43579555	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Retrospective	5038c7837a24c702
+V-B7CDA8113B22	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Retrospective	e67ce5b65e3a9232
+V-F98552BC9F22	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Retrospective	719376017a3961ef
+V-D789B9BE5151	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Codex Instruction Strategy	c429ae64982b6d4f
+V-FCDD48EF321B	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Personalization	207498ed29507f19
+V-8505A214DC86	reference	reference	-	codex	30 Playbooks/Codex Instruction Strategy.md	Personalization	a652217fe8f59ba7
+V-AC0D9586FB03	reference	reference	-	codex	30 Playbooks/Codex Instruction Strategy.md	Repository contract	dd13fdf066d05161
+V-C885F10AE6CA	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Repository contract	9b1affbdaa478fe6
+V-661B17EAF1F8	reference	reference	-	codex	30 Playbooks/Codex Instruction Strategy.md	Task and plan	2c1f042c637b559f
+V-8F55A240E799	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Task and plan	c228a6aa4f0a47a3
+V-91F4CBE68882	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Merge-request descriptions	b11a1e31abcc0e00
+V-564ADE4DE81A	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Merge-request descriptions	ac7db0e78be0182c
+V-67919262B313	reference	reference	-	codex	30 Playbooks/Codex Instruction Strategy.md	Merge-request descriptions	bfedce00f33ef5fe
+V-BE919B69622E	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Merge-request descriptions	38b5da4826c28942
+V-685AA837FBC0	forbidden	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Merge-request descriptions	61c888abbd8b7eeb
+V-ECB0610381E3	forbidden	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Merge-request descriptions	936ea75d67b753d4
+V-D92FED3B6485	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Merge-request descriptions	3ad5ea79ade5bc35
+V-5CFF9AFC04CD	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Merge-request descriptions	30042691905b0ff2
+V-7E668931B0FF	workflow	review	-	delivery	30 Playbooks/Delivery and Acceptance.md	Before changing a target	e3586b48ac20a2c5
+V-1F2569E42FE1	workflow	review	-	delivery	30 Playbooks/Delivery and Acceptance.md	Before changing a target	d78bb0005ad7d83f
+V-557D82FD7B57	workflow	review	-	delivery	30 Playbooks/Delivery and Acceptance.md	Before changing a target	5a7eb328c9b32637
+V-92DB344E5AC8	workflow	review	-	delivery	30 Playbooks/Delivery and Acceptance.md	Before changing a target	f529b128fd693669
+V-7B319590B860	workflow	review	-	delivery	30 Playbooks/Delivery and Acceptance.md	Verify delivery and acceptance	f0081a28c0bd957f
+V-4149104608D1	workflow	review	-	delivery	30 Playbooks/Delivery and Acceptance.md	Verify delivery and acceptance	2b9469630141f1bd
+V-B9A6C16B9802	workflow	review	-	delivery	30 Playbooks/Delivery and Acceptance.md	Verify delivery and acceptance	9fa07f01c6a399ce
+V-EC6052A42983	workflow	review	-	hyperdrive	30 Playbooks/Hyperdrive Delivery and Acceptance.md	Hyperdrive Delivery and Acceptance	cd760d7069277d0c
+V-CBDA7DA3894D	workflow	review	-	hyperdrive	30 Playbooks/Hyperdrive Delivery and Acceptance.md	Hyperdrive Delivery and Acceptance	b725618a2a017005
+V-8860DD32D8C3	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	1. Frame the change	6d43c77906509109
+V-762A08E2DB3D	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	1. Frame the change	5ab56739fbeebe6d
+V-EC4485A87764	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	1. Frame the change	23d1ec854a5ae0c9
+V-75F83E7685A3	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	1. Frame the change	d3360527e77a8c6f
+V-0048F0C05B75	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	1. Frame the change	0f6ad1d905740385
+V-061A9E822D0E	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	2. Inspect locally	97e958be80c233c5
+V-60D6A105EC61	preference	review	-	python	30 Playbooks/Implementation Playbook.md	2. Inspect locally	c55c20ed88692cfb
+V-24F3B573B8E2	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	2. Inspect locally	33b1d208c59818a6
+V-695802D77C4E	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	3. Establish evidence	afef3fb75b9a730c
+V-83A1507FD0FD	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	3. Establish evidence	82e7cd1dc70ffa9b
+V-4588B4A2AD21	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	3. Establish evidence	f328798e0ff15066
+V-09F334A0122C	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	cab32c39d643b7b6
+V-AD1C3DBD82A4	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	85e3479f7d0c0c89
+V-630A4352CD21	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	e3c4390aa7527c65
+V-775A1A56438B	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	18e9d1463e63966f
+V-3277E0A35820	forbidden	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	22ae6f2ee1739bba
+V-C1C96A46374F	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	a258f305672c30ed
+V-A9563DFEA2B6	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	0396a6f049c21fb3
+V-9282FA4B96F4	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	2fe8362373b37fe1
+V-997C1CC8022C	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	3b89504a10662206
+V-1B942D7ED3C3	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	600ecdb4fd79ad6c
+V-1F61C0D7E53D	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	11cda68dcf0bf8b7
+V-3F3903A290A6	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	0a90864de9a6575f
+V-236D8B3ADD56	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	fdb3311113b2e13c
+V-594926CAAF08	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	a068fcca7ce04744
+V-E0D3D7F67DEE	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	551ca758a5f794a3
+V-C2E8444C20C7	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	c35185209910defb
+V-B6D392FA46DF	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	ebb32d299c40cbb1
+V-11708B85916C	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	5da7c450b25a4fc5
+V-67C49AC1666A	workflow	review	-	python	30 Playbooks/Review Checklist.md	Review Checklist	a808251da7ead5c4
+V-7719A1651D9A	workflow	review	-	python	30 Playbooks/Review Checklist.md	Behavior and contracts	99d97cd7919b1c0e
+V-B093A17D59DD	workflow	review	-	python	30 Playbooks/Review Checklist.md	Behavior and contracts	823f4219526fb6a5
+V-41EEDB266293	workflow	review	-	python	30 Playbooks/Review Checklist.md	Behavior and contracts	5e5f08fcf085537a
+V-25EC0889A22F	workflow	review	-	python	30 Playbooks/Review Checklist.md	Behavior and contracts	3ead15fa25ab214d
+V-863FC8118699	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	32cc1c36c1827f0a
+V-893F8E4AC310	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	7fef3584a93adace
+V-D7DEB1E1DC2C	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	2226eed381a35243
+V-7A462543DD75	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	e6c21f45530fd704
+V-DEDCA95B6972	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	d58523319e6e0068
+V-4118B479ACD5	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	3af278d5990993c9
+V-165227DDBF14	workflow	review	-	python	30 Playbooks/Review Checklist.md	Tests	f1d111c770c1846a
+V-FF83459DDC18	workflow	review	-	python	30 Playbooks/Review Checklist.md	Tests	73a1f8686657e172
+V-616E89E48C68	workflow	review	-	python	30 Playbooks/Review Checklist.md	Tests	d6632c887b9bcd56
+V-E52D952CDA50	workflow	review	-	python	30 Playbooks/Review Checklist.md	Tests	a121117c6f9be6e3
+V-FEBF5D17E756	workflow	review	-	python	30 Playbooks/Review Checklist.md	Tests	db16e49d4b452378
+V-DA1B190466D1	workflow	review	-	python	30 Playbooks/Review Checklist.md	Tests	f2cbaa264d991d4b
+V-6C017C653308	workflow	review	-	python	30 Playbooks/Review Checklist.md	Framework-specific	95678905356551e5
+V-33CCA79DF2C0	workflow	review	-	python	30 Playbooks/Review Checklist.md	Framework-specific	5794778ed1f2965b
+V-06C1BC3F1502	workflow	review	-	python	30 Playbooks/Review Checklist.md	Framework-specific	5c10ebad0380e50a
+V-7B5D197D5582	workflow	review	-	python	30 Playbooks/Review Checklist.md	Integration boundaries	b3113b9f9f5b2b8b
+V-61CC56219BEF	workflow	review	-	python	30 Playbooks/Review Checklist.md	Integration boundaries	6f56b4d9dc989829
+V-70F637756CDC	workflow	review	-	python	30 Playbooks/Review Checklist.md	Integration boundaries	d9dae897acc75209
+V-68A413603206	workflow	review	-	python	30 Playbooks/Review Checklist.md	Integration boundaries	15a2a650787dd91c
+V-D7B9D4FDB27B	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	74ece87a83059c2e
+V-1CB493DC2C8C	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	6fc560902370e7d2
+V-DE00BA4FD203	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	1e0d8354e7e71881
+V-B77F052B0809	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	d002618c33885ee4
+V-8E465AD43231	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	62ccd44a336d7e12
+V-423C2F53A885	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	41c8ed9a36a0dded
+V-C6BED37690B7	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	d2f13f53e4d87a8a
+V-6C430E66161E	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	7f56f48de33f82d2
+V-5F1683F0B970	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	96684ff6723b1b63
+V-5927A5EEDC01	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	99ae827288f55acb
+V-3701ECD82554	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	a54d3af5f9c539c7
+V-88D06428B8FC	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	2ad7255d3c24e471
+V-AE1F11E0AB6D	reference	reference	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark record	c4177ad99a4ea248
+V-C543E9E872A7	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Scope	c9825c3d49b44ddd
+V-EAEF4BC7C482	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Scope	fce5bb30e7508fa9
+V-D9690B922356	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Conformance and evidence states	a079da535c51bf92
+V-97CF1F347FAC	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Conformance and evidence states	2262d031f5153838
+V-9F3A559F70AD	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Conformance and evidence states	dc6056e102b8ba16
+V-53B905883E01	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Conformance and evidence states	51aecf7cd957e4a2
+V-77D0803ED279	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Conformance and evidence states	504aea1380259fd9
+V-16CA14A637AE	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Conformance and evidence states	325dece6aa96b7df
+V-A2EB3E3A87F1	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Conformance and evidence states	1bc80e697ef58fc0
+V-FFB472C6CED5	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Conformance and evidence states	16a7a5ee76a818f8
+V-77C860D68962	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Conformance and evidence states	b38e9e1698477ae6
+V-448B11700F0E	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Conformance and evidence states	afe10b3d106d7b49
+V-3580453D82D3	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Compatibility manifest	e646248cdd48d1a1
+V-7B6966C44C9C	reference	reference	-	python	30 Playbooks/Tracing Acceptance.md	Compatibility manifest	6aaae49c4f2395bd
+V-DFB8CC277E6B	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Compatibility manifest	c28bf349da63ed0e
+V-4235FAECA235	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Compatibility manifest	cae63f25183646f8
+V-BFDC8F0E6787	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Observation points and test tiers	6ea311bc3bf012fc
+V-E6A6CC9B130A	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Observation points and test tiers	b7872e45c42a87df
+V-19906DAFD09A	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Observation points and test tiers	6fd3a7f3c6ecf0a9
+V-4D2FECB40C0B	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Observation points and test tiers	fbd825d5f4437c92
+V-497AB8F2C9A9	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Observation points and test tiers	c653c1300b8bdc45
+V-1673E6F57950	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Observation points and test tiers	78bda6fbe8d4c47b
+V-EA893DA649B1	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Observation points and test tiers	86a7232ea718de57
+V-C37BFC0C6E90	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Observation points and test tiers	1aa1cdfbea3325b0
+V-44978185F4B5	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	2142fd4c85e40e27
+V-E196D0434AEA	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	c3c34d529705a45c
+V-D6255F44B18A	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	f24103b79d49f104
+V-C2BDF82CEBED	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	6b80437eb87947b7
+V-4A14B44DE120	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	920e151d5994bba2
+V-5F06BE47E60D	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	a33cc803c2fb1613
+V-05BE7766A398	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	8b29200f3a8fb3cf
+V-A5EA75725C9A	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	fa9df9dac11aa653
+V-B2B30755F1CF	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	cb6ba908656ad30f
+V-1BA8A1C11526	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	bb26b0f1df570514
+V-F126E494F08C	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	e864875695f9f160
+V-06598368298A	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	dfb18297a7a0dd3c
+V-48029834B884	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	1a82b9c858efd7f6
+V-C280D2DFAD5A	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	b8195f9466f41f1e
+V-015FB142E425	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	6c48cecaa79d044c
+V-ED7929925E63	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	c6509903c3eabf14
+V-3AF548D43C06	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	2220d5a955dc5a73
+V-D3971026ED7A	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	9dde3761649ad06e
+V-2E0F9F1EEF29	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	0be04a2f9ab68023
+V-DE317AD2FB5B	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	87e7f570f6245447
+V-269069FDBAEC	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	16fc8cc1fafcaa87
+V-5DDCDA6BB180	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	bc7b866768ae92bd
+V-13C866A14FAF	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	76f5a99060eba760
+V-4317F98C696B	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	4117001a7ad17471
+V-79D95CA6CD9B	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	42bb64ba1aa4b8d2
+V-BC68ADF922C2	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	2be1b8464e1ddcee
+V-48C21A6ECA36	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Transport and boundary matrix	dd2535bedb95cde9
+V-474F9DCA4C03	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Context isolation matrix	50059948631ff686
+V-13B70EE09FEA	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Context isolation matrix	e6579cd8bbd5f833
+V-F685CA397E17	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Context isolation matrix	469e9d1e05edd29f
+V-09EB43026E34	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Context isolation matrix	dd9aab9430d5ae12
+V-C4349434BCF8	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Context isolation matrix	3f2ffb826c96cb68
+V-E309E658C3DE	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Context isolation matrix	5b51fd2727274aa9
+V-9EEBCE59F826	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Context isolation matrix	a11f7fe71eebe5df
+V-22547B020B2A	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Context isolation matrix	8d89d6e6342dc964
+V-31D73BD1F0FA	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Context isolation matrix	167b69c1761f4fd5
+V-E3CDCC4F324E	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Context isolation matrix	a055e489565d5009
+V-F52CFAE6629B	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Context isolation matrix	b950c64f0bb5df2a
+V-9B8840A1581C	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Context isolation matrix	5293b186ecb2497a
+V-387CC204349B	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Context isolation matrix	716795d4447b390b
+V-BD90BB97BD68	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Native logging matrix	bd7ba8793b6f6704
+V-FEE3D45329D6	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Native logging matrix	8bd58a342ee027b4
+V-0903B5E8C732	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Native logging matrix	19144b09fa681b01
+V-EB58272A63AB	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Native logging matrix	68d0633408b8c661
+V-9F277649A410	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Native logging matrix	9c90500d3d3b9bce
+V-840AD0C19598	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Native logging matrix	1ad1ce6edc9324c9
+V-FD1DAFB142C0	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Native logging matrix	9918ece87195e979
+V-37287CDBA313	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Native logging matrix	d880f1191d59b47d
+V-8099C572E3C5	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Native logging matrix	8a1b677f343fae1d
+V-B135EB1DE265	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Native logging matrix	47ba9a9b6bed0288
+V-DAE4DBC09D0A	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Native logging matrix	1e883d2c476644e5
+V-EC9B8E342960	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Failure, shutdown, and reference rollout	5de693b9430ff261
+V-843BA006AEE1	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Failure, shutdown, and reference rollout	92eef4421f1eaa72
+V-F2B635B2A1C6	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Failure, shutdown, and reference rollout	ce760d2a766c9083
+V-9DEABE09CDE8	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Failure, shutdown, and reference rollout	cf6dd417f394627f
+V-7ADD0242C43B	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Failure, shutdown, and reference rollout	04a7d12fcc01cc74
+V-A07C2F73D87E	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Failure, shutdown, and reference rollout	af39acf463829cdc
+V-C4F9B8C58F81	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Failure, shutdown, and reference rollout	0ccd1ccc722176dd
+V-98AAE65009B2	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Failure, shutdown, and reference rollout	9e8e2015ac1471cf
+V-7F276C33B085	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Evidence handoff	72fc45b00c6a735b
+V-72F0C101248A	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Evidence handoff	c239c227b55eb60c
+V-AD2B13A16F03	reference	reference	-	bash	90 Sources/Bash Sources.md	Bash Sources	3ff1d5f468a507c4
+V-60A84A7C9710	reference	reference	-	bash	90 Sources/Bash Sources.md	Language semantics	f67f22b0d3879b80
+V-4A550177A2EE	reference	reference	-	bash	90 Sources/Bash Sources.md	Language semantics	d6526c1f74570a67
+V-8B25B5DAA8F6	reference	reference	-	bash	90 Sources/Bash Sources.md	Language semantics	f0fe3570e30b8c9e
+V-7417E113AD67	reference	reference	-	bash	90 Sources/Bash Sources.md	Language semantics	8684fdbf54e05d77
+V-67770CD86E65	reference	reference	-	bash	90 Sources/Bash Sources.md	Language semantics	0e687aed28fc9a96
+V-ADF95280872F	reference	reference	-	bash	90 Sources/Bash Sources.md	Static analysis and formatting	a06904c54789024c
+V-538F29B6286A	reference	reference	-	bash	90 Sources/Bash Sources.md	Static analysis and formatting	aa7b042acaeebf8a
+V-96BC450E4D02	reference	reference	-	bash	90 Sources/Bash Sources.md	Static analysis and formatting	5a92c2b434925463
+V-ACAD0374A517	reference	reference	-	bash	90 Sources/Bash Sources.md	Testing and security	f66aa53ad315badc
+V-DC28E1D24081	reference	reference	-	bash	90 Sources/Bash Sources.md	Testing and security	ba6ae5e5c0d74995
+V-D5D8EFA65DAA	reference	reference	-	bash	90 Sources/Bash Sources.md	Testing and security	6bb06015fcf6dc09
+V-F9F64FCD95F7	workflow	review	-	bash	90 Sources/Bash Sources.md	Local interpretations / RED-before-GREEN checkpoints	13a9582e7fecb802
+V-B70B97CE694A	workflow	review	-	bash	90 Sources/Bash Sources.md	Local interpretations / Post-implementation mutation checks	aff410c09babfd32
+V-4ADAC6E96C02	workflow	review	-	bash	90 Sources/Bash Sources.md	Local interpretations / Bash versus POSIX `sh`	baaeb48542de9e1a
+V-9289382E03E7	workflow	review	-	bash	90 Sources/Bash Sources.md	Local interpretations / Shell suitability	48279cc7c4939b20
+V-88F14516F241	workflow	review	-	bash	90 Sources/Bash Sources.md	Local interpretations / Error options are not error handling	7206a77007f5360b
+V-DE0C3228A0D6	workflow	review	-	bash	90 Sources/Bash Sources.md	Local interpretations / Formatting baseline	62684d8dfcbb4697
+V-BC2BEA935D7E	workflow	review	-	bash	90 Sources/Bash Sources.md	Local interpretations / Quoting and `--`	1ea9fc1a076760cf
+V-7E1B6525705F	workflow	review	-	bash	90 Sources/Bash Sources.md	Maintenance	9bdf387fc1596f0c
+V-F2B85D992501	workflow	review	-	bash	90 Sources/Bash Sources.md	Maintenance	42ef8fec7f4affd1
+V-97D76AD009B4	workflow	review	-	bash	90 Sources/Bash Sources.md	Maintenance	70e72ea1c57a54ee
+V-D02078E50879	workflow	review	-	bash	90 Sources/Bash Sources.md	Maintenance	450884a13ee4e3f3
+V-9662386A6FB0	workflow	review	-	bash	90 Sources/Bash Sources.md	Maintenance	94ffb071c23ec917
+V-47393867FD7C	workflow	review	-	bash	90 Sources/Bash Sources.md	Maintenance	81a9befd569d51ce
+V-DA7831E7A970	reference	reference	-	codex	90 Sources/Codex Product Sources.md	Codex Product Sources	d4bab736fefd0b37
+V-5675ADAECD9B	reference	reference	-	codex	90 Sources/Codex Product Sources.md	Codex Product Sources	7f3e51901a809b35
+V-D3D24D675C9B	reference	reference	-	codex	90 Sources/Codex Product Sources.md	Codex Product Sources	1264e0eac29349d5
+V-BE7C833B40E7	reference	reference	-	codex	90 Sources/Codex Product Sources.md	Codex Product Sources	2ebabc2d840f5f6c
+V-208B749B8B3B	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Interpretation Notes	7183ff7b68f25dc4
+V-5EA2A84DE557	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Local retrospective extensions	acbc14fb6eb24d77
+V-8B3010EA0305	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Local retrospective extensions	80f9cfdb5c02e204
+V-D323150DCD51	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Local retrospective extensions	d4af632c6cffcae5
+V-447D2F01E753	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Local retrospective extensions	422acb00f2e0a422
+V-F651617B9BAA	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	1e1774849bb6675b
+V-DD1FCBFA80E9	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	aec0df2201db221a
+V-C160156663A5	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	a617ac2984995059
+V-E52BF6021010	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	ed4875245ddefafa
+V-1DCF4A00BDE2	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	ccc82e2e40da1596
+V-F3D4C0D58AB7	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	82d0cd5b132d62dc
+V-BEF934EBCD76	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	43fc5a9f7f30eaf0
+V-50DBD6C6110A	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	aaee427eba9f3152
+V-6DC5D4486696	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	ae042278b5eaab34
+V-973023F3BE3A	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Python module organization	c6d7d268b9296412
+V-023FD27C05B0	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Python module organization	0f780279af9dea9d
+V-7A843AA8352C	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Casts through `object`	24a1c10ecd5ebc41
+V-8843D637D230	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Linting and type-checking configuration	7c3d2ec69fc80595
+V-530F142888C2	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Linting and type-checking configuration	8ce018d08a508acc
+V-1D90EFF2B994	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	e3c7bd23f64be4f2
+V-DFF64082F22C	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	1c1b80ba5e10d022
+V-FA22CDA35715	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	cd84b906d1751813
+V-6730DF30CF87	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	d8c6634f3aafec3e
+V-121989965F35	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	7432c8666c13d5ca
+V-26E2DAB40D99	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Exception handling examples	d9453647a57ca3b7
+V-641CA0FA410F	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Framework precedence	5cb3c72c6d6b545c
+V-041DC8E544DE	forbidden	review	-	vault	90 Sources/Interpretation Notes.md	Framework precedence	17c6bf2e9788cdea
+V-19E5EBA92D82	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Framework precedence	105091373ef97154
+V-BBF7DF8194DA	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Summary boundary	05e7cb033f9a6093
+V-62BD3D1A73F3	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Git execution boundary	d270cdf2183aee27
+V-EB25E870A416	reference	reference	-	python	90 Sources/Tracing Sources.md	Pinned supplied standard	eab2b48f05e40e32
+V-0ED125DB6E2B	reference	reference	-	python	90 Sources/Tracing Sources.md	Pinned supplied standard	5222078cc6b6caba
+V-BBB44618CF5E	reference	reference	-	python	90 Sources/Tracing Sources.md	Pinned supplied standard	1dd28af2686d9e98
+V-B8AB231C5842	reference	reference	-	python	90 Sources/Tracing Sources.md	Pinned supplied standard	18c6e88cec4e06a7
+V-2D295DF326D8	reference	reference	-	python	90 Sources/Tracing Sources.md	Pinned supplied standard	4795fb136528e319
+V-CE25957508EC	reference	reference	-	python	90 Sources/Tracing Sources.md	Pinned supplied standard	a46ebd025c5f8e9f
+V-7522E9C8F9F9	reference	reference	-	python	90 Sources/Tracing Sources.md	Pinned supplied standard	e9d345c4f9705770
+V-CF7E371C1997	reference	reference	-	python	90 Sources/Tracing Sources.md	Pinned supplied standard	c897c51b95cdeb39
+V-E8A449ADA39C	reference	reference	-	python	90 Sources/Tracing Sources.md	Pinned supplied standard	a36194b3a6cb69e2
+V-7ED1DFBA692B	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	f3810eea9b4a71e3
+V-1FDF91AC983B	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	4855ac2e88a1ae6c
+V-17EEE1407275	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	947f7a22b4ed556e
+V-28372BA8DF5F	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	9cb2e21adf3f527b
+V-7822B380853F	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	fe3da1d996616435
+V-9C840A0F7E3E	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	8a8ee81ca2cf5bc5
+V-B7C9E643A72D	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	0ecfbfde9391cd6f
+V-297AC28F3136	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	c14995716267a803
+V-1185F828C650	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	270b2648e524c4d6
+V-6C6E4295C208	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	551f8b85c252ae3e
+V-100AC1F7633F	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	4dfdbe70e03e0e7f
+V-F5F0530663E4	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	56b423918f25b60f
+V-CC2413C9A10A	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	4804f922d77254e5
+V-CCE2BBEA770B	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	3312a4d68edaea74
+V-329D0CD55A35	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	83edda927eb8c6c5
+V-0A6446170272	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	decab22f5cc5d8e5
+V-1E84428E9D2B	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	00b737a7fbdaafd1
+V-9A5413EA0631	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	36a0f35d904bb6b9
+V-85D7547EDB0E	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	9d5ebe4fff6f3ac5
+V-709C74B0493F	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	5e8b0a62e910e296
+V-E84981CB92AE	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	a43054a7a5003779
+V-02DDDE265C77	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	d8a5dabbd613f1f4
+V-8336DFF808A8	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	76d11f49d440998a
+V-1D396D652DEF	reference	reference	-	python	90 Sources/Tracing Sources.md	Section coverage	58f3c75807697981
+V-DE8B0B41553C	reference	reference	-	python	90 Sources/Tracing Sources.md	Verification boundary	f5f16bc688f58bc7
+V-825284251B32	reference	reference	-	python	90 Sources/Tracing Sources.md	Verification boundary	5002d8072da16e44
+V-57A3160D38E4	workflow	review	-	python	90 Sources/Tracing Sources.md	Maintenance	645c163d9e23604f
+V-010136DD09E4	workflow	review	-	python	90 Sources/Tracing Sources.md	Maintenance	fb6bd8cc04163ca3
+V-5F237750DACC	workflow	review	-	python	90 Sources/Tracing Sources.md	Maintenance	49ef1a7d8c37dc46
+V-75F244A6BB3B	workflow	review	-	python	90 Sources/Tracing Sources.md	Maintenance	fefd31d7f16fcbb7
+V-1564C5B8D4CD	workflow	review	-	python	90 Sources/Tracing Sources.md	Maintenance	3d3fb8e320372edf
+V-D9197B2B6027	reference	reference	-	vault	90 Sources/Upstream Sources.md	Upstream Sources	3b7f9857e54ce10d
+V-82F9B2657583	reference	reference	-	vault	90 Sources/Upstream Sources.md	Common	82282063a066b18c
+V-11E5B5435871	reference	reference	-	vault	90 Sources/Upstream Sources.md	Common	01687210b9534c1c
+V-E0B8918A464A	reference	reference	-	vault	90 Sources/Upstream Sources.md	Common	f4cde3f1f6785663
+V-331313567768	reference	reference	-	vault	90 Sources/Upstream Sources.md	Common	f81ead7a00fb5c1b
+V-B95E19238304	reference	reference	-	vault	90 Sources/Upstream Sources.md	FastAPI	54eddfc457173348
+V-50372EF45636	reference	reference	-	vault	90 Sources/Upstream Sources.md	FastAPI	949c0e99bdf62ac8
+V-E4E6DD80D238	reference	reference	-	vault	90 Sources/Upstream Sources.md	Django and DRF	3a26f6896aabf879
+V-91730B0EC2FE	reference	reference	-	vault	90 Sources/Upstream Sources.md	Django and DRF	d11073b7169c55d9
+V-82ABB92BC834	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental official Python style sources	d80b3cd302c42a99
+V-EAB8AC27E7BE	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental official Python style sources	8b8ff8d670b33dd2
+V-CC291E512F46	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental official Python style sources	1a11bba073018591
+V-BA81FA155BD5	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental official Python style sources	680d5cd9a270ecc6
+V-60E01FB0D98E	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental supplied tracing standard	95508155f13d0c8a
+V-EE3E4170474E	workflow	review	-	vault	90 Sources/Upstream Sources.md	Maintenance	dd703f8d3cab4470
+V-0571A2EC136E	workflow	review	-	vault	90 Sources/Upstream Sources.md	Maintenance	4efe41c394bcc248
+V-ADDDE6DFC338	workflow	review	-	vault	90 Sources/Upstream Sources.md	Maintenance	b3d85f245982d68d
+V-445AE1525390	workflow	review	-	vault	90 Sources/Upstream Sources.md	Maintenance	0672ef4936005a3c
+V-C25C4D124524	workflow	review	-	vault	90 Sources/Upstream Sources.md	Maintenance	b33950e7aba54555
+V-C4B65CD219F3	workflow	review	-	vault	90 Sources/Upstream Sources.md	Maintenance	6582a7b4d941c52e
