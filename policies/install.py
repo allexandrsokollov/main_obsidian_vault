@@ -6,11 +6,11 @@ import argparse
 import hashlib
 import json
 import os
+from pathlib import Path
 import shlex
 import shutil
 import sys
 import tempfile
-from pathlib import Path
 from typing import TypedDict
 
 VAULT = Path(__file__).resolve().parents[1]
@@ -68,14 +68,10 @@ def _digest(directory: Path) -> str:
 def _snapshot(target: Path) -> Snapshot:
     marker = target / MANIFEST
     if not marker.is_file():
-        raise ValueError(
-            f"Unmanaged skill at {target}. Move it aside before installing."
-        )
+        raise ValueError(f"Unmanaged skill at {target}. Move it aside before installing.")
     saved = _read(marker)
     if saved.get("digest") != _digest(target):
-        raise ValueError(
-            f"Local changes in {target}. Preserve and reconcile them first."
-        )
+        raise ValueError(f"Local changes in {target}. Preserve and reconcile them first.")
     command = saved.get("command")
     if not isinstance(command, str) or shlex.quote(str(target / ENTRY)) not in command:
         raise ValueError(f"Unrecognized hook manifest at {marker}")
@@ -98,11 +94,7 @@ def _stage(directory: Path) -> str:
     files = [source / "SKILL.md", source / "agents/openai.yaml"]
     files.extend((source / "scripts").glob("*.py"))
     for path in files:
-        if (
-            path.is_symlink()
-            or not path.is_file()
-            or not path.resolve().is_relative_to(source)
-        ):
+        if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(source):
             raise ValueError(f"Unexpected skill source at {path}")
         destination = directory / path.relative_to(source)
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -128,9 +120,7 @@ def _command(target: Path, scopes: list[Path], digest: str) -> str:
 
 
 def _group(event: str, command: str) -> dict[str, object]:
-    group: dict[str, object] = {
-        "hooks": [{"type": "command", "command": command, "timeout": 10}]
-    }
+    group: dict[str, object] = {"hooks": [{"type": "command", "command": command, "timeout": 10}]}
     if event in ("PreToolUse", "PostToolUse"):
         group["matcher"] = "^(Bash|apply_patch)$"
     return group
@@ -152,9 +142,7 @@ def _update(
         if prior:
             owned = _group(event, prior["command"])
             if groups.count(owned) != 1:
-                raise ValueError(
-                    f"Missing, duplicated or edited vault hook for {event}"
-                )
+                raise ValueError(f"Missing, duplicated or edited vault hook for {event}")
             position = groups.index(owned)
             groups.pop(position)
         if command:
@@ -169,9 +157,7 @@ def _configure(home: Path, scopes: list[Path]) -> None:
     target = home / SKILL
     config = home / "hooks.json"
     if target.is_symlink() or target.parent.is_symlink() or config.is_symlink():
-        raise ValueError(
-            "Refusing to replace symlinked Codex files or skill directories"
-        )
+        raise ValueError("Refusing to replace symlinked Codex files or skill directories")
     prior = _snapshot(target) if target.exists() else None
     if not scopes and not prior:
         return
@@ -245,9 +231,9 @@ def main() -> None:
     except (OSError, ValueError, TypeError, KeyError) as exc:
         parser.error(str(exc))
     if options.uninstall:
-        print("Vault policy hooks and managed skill removed.")
+        sys.stdout.write("Vault policy hooks and managed skill removed." + "\n")
     else:
-        print("Installed. Review the hooks in Codex and start a fresh session.")
+        sys.stdout.write("Installed. Review the hooks in Codex and start a fresh session." + "\n")
 
 
 if __name__ == "__main__":

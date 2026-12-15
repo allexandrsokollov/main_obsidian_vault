@@ -3,25 +3,25 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import shlex
 import subprocess
 import sys
-from dataclasses import dataclass
-from pathlib import Path
 
 if __name__ == "__main__" and sys.flags.isolated:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import vault_check
 from auto_route import context
 from patch_preview import preview
 from policy_catalog import sync
 from policy_diff import findings, git
 from python_rules import violations
+import vault_check
 from vault_core import VaultError
 
 CHECK = Path(__file__).resolve().with_name("vault_check.py")
@@ -108,7 +108,10 @@ def human_only(argv: list[str]) -> bool:
         and "push" in argv
         and any(
             re.fullmatch(
-                r"(?:--push-option=|-o)?merge_request\.(?:auto_merge|merge_when_pipeline_succeeds)(?:=true)?",
+                (
+                    r"(?:--push-option=|-o)?merge_request\.(?:auto_merge|"
+                    r"merge_when_pipeline_succeeds)(?:=true)?"
+                ),
                 arg,
             )
             for arg in argv
@@ -117,11 +120,7 @@ def human_only(argv: list[str]) -> bool:
 
 
 def _test_path(path: Path) -> bool:
-    return (
-        "tests" in path.parts
-        or path.name.startswith("test_")
-        or path.name.endswith("_test.py")
-    )
+    return "tests" in path.parts or path.name.startswith("test_") or path.name.endswith("_test.py")
 
 
 def pre_patch(hook: Hook, command: str) -> Response:
@@ -136,11 +135,13 @@ def pre_patch(hook: Hook, command: str) -> Response:
                 return deny(BEGIN)
             if "verification unavailable" in missing:
                 return deny(
-                    "PY-CHECKS-001: Verification unavailable. Inspect checkout state and report the blocker."
+                    "PY-CHECKS-001: Verification unavailable. Inspect "
+                    "checkout state and report the blocker."
                 )
             if "red" in missing and not _test_path(path.relative_to(root)):
                 return deny(
-                    "FIX-RED-001: Run red on the failing focused node, verify the test-only delta and report it before production edits."
+                    "FIX-RED-001: Run red on the failing focused node, "
+                    "verify the test-only delta and report it before production edits."
                 )
         if after is not None:
             issues = violations(before, after)
@@ -151,9 +152,7 @@ def pre_patch(hook: Hook, command: str) -> Response:
 
 def _issues(root: Path, paths: list[Path]) -> list[str]:
     return (
-        findings(
-            root, paths, vault_check.base(root), vault_check.baseline_findings(root)
-        )
+        findings(root, paths, vault_check.base(root), vault_check.baseline_findings(root))
         if paths
         else []
     )
@@ -220,7 +219,8 @@ def observe(hook: Hook, roots: set[Path], call: str) -> Response:
                 hook.remember(root)
                 if not vault_check.token(root):
                     issues.append(
-                        "Missing pre-edit baseline. Inspect the actual diff with policy_diff.py. Do not reconstruct a RED claim after implementation."
+                        "Missing pre-edit baseline. Inspect the actual diff "
+                        "with policy_diff.py. Do not claim an earlier RED."
                     )
                     continue
         paths = vault_check.changed(root)
@@ -258,13 +258,15 @@ def finish(hook: Hook, message: dict[str, object]) -> Response:
         "decision": "block",
         "reason": "PY-CHECKS-001: "
         + "\n".join(gaps)[:1800]
-        + "\nResolve these checks for the current edits, review required results or explicitly report Blocked with cause and risk. Respect read-only limits and user pauses.",
+        + (
+            "\nResolve these checks for the current edits, review "
+            "required results or explicitly report Blocked with cause and risk. "
+            "Respect read-only limits and user pauses."
+        ),
     }
 
 
-def dispatch(
-    message: dict[str, object], vault: Path, scopes: tuple[Path, ...]
-) -> Response:
+def dispatch(message: dict[str, object], vault: Path, scopes: tuple[Path, ...]) -> Response:
     cwd = Path(str(message["cwd"])).resolve()
     event = str(message["hook_event_name"])
     identity = json.dumps([message["session_id"], message.get("turn_id", "")]).encode()
@@ -280,7 +282,9 @@ def dispatch(
     if event in {"SessionStart", "SubagentStart", "UserPromptSubmit"}:
         if not (vault / "00 Maps/Codex Instruction Map.md").is_file():
             return {
-                "systemMessage": "Vault unavailable. Report the missing source before relying on memory."
+                "systemMessage": (
+                    "Vault unavailable. Report the missing source before relying on memory."
+                )
             }
         if event == "UserPromptSubmit":
             guidance = context(vault, str(message.get("prompt", "")))
@@ -293,7 +297,7 @@ def dispatch(
         else:
             guidance = (
                 "Before codebase work read 10 Core/Workflow and Quality Gates.md, "
-                "verify graph readiness for the checkout and use route-vault-context for the assigned scope. "
+                "verify the graph and use route-vault-context for this scope. "
                 "Children inherit task boundaries. Approval and merge remain human-only."
             )
         if event in {"SubagentStart", "SessionStart"} and hook.session.is_file():
@@ -303,9 +307,9 @@ def dispatch(
                 sync(vault, False, None)
             except VaultError:
                 guidance = (
-                    "Catalog drift. Review source notes directly and reconcile policies/catalog.tsv.\n"
-                    + guidance
-                )
+                    "Catalog drift. Review source notes directly and "
+                    "reconcile policies/catalog.tsv.\n"
+                ) + guidance
         return hook.additional(f"Vault {vault}\n{guidance}\n{BEGIN}")
     if event in {"Stop", "SubagentStop"}:
         return finish(hook, message)
@@ -351,10 +355,8 @@ def main() -> None:
         VaultError,
         subprocess.SubprocessError,
     ) as exc:
-        reply = {
-            "systemMessage": f"Vault policy check unavailable ({type(exc).__name__}). Verify manually and report the gap."
-        }
-    print(json.dumps(reply))
+        reply = {"systemMessage": f"Policy unavailable ({type(exc).__name__}). Report the gap."}
+    sys.stdout.write(json.dumps(reply) + "\n")
 
 
 if __name__ == "__main__":

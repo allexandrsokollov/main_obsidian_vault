@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
-import re
-import sys
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+import hashlib
 from pathlib import Path
+import re
+import sys
 
 from vault_core import FENCE_RE, Note, VaultError, parse_note
 
@@ -45,9 +45,7 @@ class Passage:
             language = "code"
         elif self.note.relative_path == "skills/route-vault-context/SKILL.md":
             language = "codex"
-        normalized = (
-            self.text if FENCE_RE.match(self.text) else " ".join(self.text.split())
-        )
+        normalized = self.text if FENCE_RE.match(self.text) else " ".join(self.text.split())
         digest = hashlib.sha256(normalized.encode()).hexdigest()[:16]
         return f"{language}\t{self.note.relative_path}\t{self.section}\t{digest}"
 
@@ -64,9 +62,7 @@ def passages(note: Note) -> Iterator[Passage]:
         index += 1
         if index in headings:
             heading = headings[index]
-            trail = {
-                depth: title for depth, title in trail.items() if depth < heading.level
-            }
+            trail = {depth: title for depth, title in trail.items() if depth < heading.level}
             if heading.level > 1:
                 trail[heading.level] = heading.title
             continue
@@ -118,9 +114,7 @@ def sources(root: Path) -> Iterator[Passage]:
     for path in paths:
         if not path.is_file():
             continue
-        note = parse_note(
-            path.relative_to(root).as_posix(), path.read_text(encoding="utf-8")
-        )
+        note = parse_note(path.relative_to(root).as_posix(), path.read_text(encoding="utf-8"))
         if note.frontmatter_errors:
             raise VaultError(f"{path.name}: {note.frontmatter_errors}")
         if path in paths[:2] or note.metadata.get("status") == ("active",):
@@ -147,9 +141,9 @@ def metadata(current: str) -> dict[str, str]:
             control != "-" and CONTROL_MODES.get(control) != mode
         ):
             raise VaultError(f"Missing or misplaced control for {rule}")
-        if (priority == "reference") != (mode == "reference") or (
-            priority == "routing"
-        ) != (mode == "route"):
+        if (priority == "reference") != (mode == "reference") or (priority == "routing") != (
+            mode == "route"
+        ):
             raise VaultError(f"Priority disagrees with enforcement for {rule}")
         result[key] = f"{rule}\t{priority}\t{mode}\t{control}"
         seen.add(rule)
@@ -168,11 +162,7 @@ def sync(root: Path, write: bool, show: str | None) -> int:
         prefix = existing.get(key)
         if prefix is None:
             identifier = "V-" + hashlib.sha256(key.encode()).hexdigest()[:12].upper()
-            labels = (
-                "reference\treference"
-                if FENCE_RE.match(entry.text)
-                else "classify\treview"
-            )
+            labels = "reference\treference" if FENCE_RE.match(entry.text) else "classify\treview"
             prefix = f"{identifier}\t{labels}\t-"
         rule, priority, _, control = prefix.split("\t")
         if priority == "classify":
@@ -187,24 +177,24 @@ def sync(root: Path, write: bool, show: str | None) -> int:
     if write:
         target.parent.mkdir(exist_ok=True)
         _ = target.write_text(rendered, encoding="utf-8")
-        print(
+        sys.stdout.write(
             f"Updated {target}. Review {len(pending)} unclassified passages before committing."
+            + "\n"
         )
     elif original != rendered:
         raise VaultError(
-            "Stale catalog. Run with --write, then review the diff and restore IDs for equivalent rules."
+            "Stale catalog. Run with --write, then review the diff "
+            "and restore IDs for equivalent rules."
         )
     elif show:
         if not selected:
             raise VaultError(f"Unknown ID {show}")
         for source in selected:
-            print(
-                f"{source.note.relative_path}:{source.line}  {source.section}\n{source.text}"
+            sys.stdout.write(
+                f"{source.note.relative_path}:{source.line}  {source.section}\n{source.text}" + "\n"
             )
     elif pending:
-        raise VaultError(
-            f"Classify {len(pending)} passages, starting with {pending[0]}"
-        )
+        raise VaultError(f"Classify {len(pending)} passages, starting with {pending[0]}")
     return 0
 
 
@@ -230,7 +220,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         return sync(args.vault, args.write, args.show)
     except (VaultError, OSError) as error:
-        print(error, file=sys.stderr)
+        sys.stderr.write(str(error) + "\n")
         return 1
 
 

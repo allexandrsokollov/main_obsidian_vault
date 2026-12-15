@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
+import re
 
 from vault_core import MAP_FILES, VaultIndex, get_section, route_context
 
@@ -44,14 +44,13 @@ def _signals(prompt: str) -> dict[str, list[str]]:
     project = mentions(r"hyperdrive(?:-\d+)?")
     tracing = mentions(TRACING)
     integration = mentions(
-        r"shared[- ]librar(?:y|ies)|cross[- ]service|compatibility|transport|consumer update|shared[- ]contract"
+        r"shared[- ]librar(?:y|ies)|cross[- "
+        r"]service|compatibility|transport|consumer update|shared[- ]contract"
     )
     delivery = mentions(
         r"git|github|gitlab|commit|push|worktree|(?:pull|merge)[- ]requests?|pr|mr|auto[- ]?merge"
     )
-    rollout = mentions(
-        r"deploy(?:ment|ing)?s?|argocd|rollout|live (?:acceptance|testing)"
-    )
+    rollout = mentions(r"deploy(?:ment|ing)?s?|argocd|rollout|live (?:acceptance|testing)")
     handoff = mentions(r"hand[- ]?off")
     if python:
         select("python", "Any Python change")
@@ -68,9 +67,7 @@ def _signals(prompt: str) -> dict[str, list[str]]:
         if integration or mentions(
             r"logging|observability|canonical factory|dependency integration"
         ):
-            select(
-                "python", "Shared library, canonical factory, dependency integration"
-            )
+            select("python", "Shared library, canonical factory, dependency integration")
         if integration:
             select("python", "Cross-service transport or compatibility")
         if tracing:
@@ -106,7 +103,10 @@ def _signals(prompt: str) -> dict[str, list[str]]:
         if integration or tracing:
             select(
                 "hyperdrive",
-                "Shared library, contract, cross-service, compatibility, transport, or consumer update",
+                (
+                    "Shared library, contract, cross-service, "
+                    "compatibility, transport, or consumer update"
+                ),
             )
         if delivery:
             select("hyperdrive", "Branch, worktree, push, or merge-request work")
@@ -190,8 +190,7 @@ def context(vault: Path, prompt: str) -> str:
                     continue
                 if (
                     source.path.endswith("Python Module Organization.md")
-                    and "New module, one-file organization, module refactor"
-                    not in signals
+                    and "New module, one-file organization, module refactor" not in signals
                 ):
                     continue
             if source.heading is None:
@@ -202,7 +201,10 @@ def context(vault: Path, prompt: str) -> str:
                     headings.append(source.heading)
 
     lines = [
-        "Vault guidance. Read applicable sources below. Confirm scope before acting. Routing grants no permission."
+        (
+            "Vault guidance. Read applicable sources below. Confirm "
+            "scope before acting. Routing grants no permission."
+        )
     ]
     for source_path, headings in targets.items():
         lines.append(source_path + (" #" + " / ".join(headings) if headings else ""))
@@ -211,16 +213,11 @@ def context(vault: Path, prompt: str) -> str:
         if not path or (targets[path] and heading not in targets[path]):
             continue
         section = get_section(index.find_note(path), heading)
-        for match in re.finditer(
-            r"^- [^\n]+(?:\n +[^\n]+)*", section.content, re.MULTILINE
-        ):
+        for match in re.finditer(r"^- [^\n]+(?:\n +[^\n]+)*", section.content, re.MULTILINE):
             bullet = match.group()
             if bullet.startswith("- " + prefix):
                 excerpt = f"{heading} — {' '.join(bullet[2:].split())}"
-                if (
-                    excerpt not in lines
-                    and len("\n".join([*lines, excerpt])) <= MAX_CONTEXT
-                ):
+                if excerpt not in lines and len("\n".join([*lines, excerpt])) <= MAX_CONTEXT:
                     lines.append(excerpt)
                 break
     return "\n".join(lines)[:MAX_CONTEXT]

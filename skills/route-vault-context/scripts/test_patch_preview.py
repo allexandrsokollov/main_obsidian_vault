@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from patch_preview import preview
 
@@ -28,19 +28,12 @@ class PatchPreviewTests(unittest.TestCase):
 *** Add File: notes.md
 +ordinary notes
 *** End Patch"""
-        self.assertEqual(
-            preview(root, patch),
-            [
-                (
-                    root / "src/new module.py",
-                    "",
-                    "def double(n):\n    return 2 * n\n",
-                ),
-                (original, "n = 1\n", ""),
-            ],
-        )
-        self.assertEqual(original.read_text(encoding="utf-8"), "n = 1\n")
-        self.assertEqual(list(root.iterdir()), [original])
+        assert preview(root, patch) == [
+            (root / "src/new module.py", "", "def double(n):\n    return 2 * n\n"),
+            (original, "n = 1\n", ""),
+        ]
+        assert original.read_text(encoding="utf-8") == "n = 1\n"
+        assert list(root.iterdir()) == [original]
 
     def test_sections_context_multiple_hunks_and_eof(self) -> None:
         root = self.checkout()
@@ -59,7 +52,7 @@ class PatchPreviewTests(unittest.TestCase):
 *** End of File
 *** End Patch"""
         after = "def first():\n    pass\n\ndef last():\n    return 1\n\nx = 0\nx = 1\n"
-        self.assertEqual(preview(root, patch), [(target, before, after)])
+        assert preview(root, patch) == [(target, before, after)]
 
     def test_move_previews_both_paths_and_keeps_original_baseline(self) -> None:
         root = self.checkout()
@@ -72,11 +65,8 @@ class PatchPreviewTests(unittest.TestCase):
 -a = 1
 +b = 2
 *** End Patch"""
-        self.assertEqual(
-            preview(root, patch),
-            [(source, "a = 1\n", ""), (dest, "a = 1\n", "b = 2\n")],
-        )
-        self.assertFalse(dest.exists())
+        assert preview(root, patch) == [(source, "a = 1\n", ""), (dest, "a = 1\n", "b = 2\n")]
+        assert not dest.exists()
 
     def test_ambiguous_or_unknown_edits_do_not_invent_proposed_content(self) -> None:
         root = self.checkout()
@@ -86,7 +76,7 @@ class PatchPreviewTests(unittest.TestCase):
         for hunk in ("-pass\n+exit()", "-missing\n+exit()", "broken"):
             with self.subTest(hunk=hunk):
                 patch = f"*** Begin Patch\n*** Update File: src.py\n@@\n{hunk}\n*** End Patch"
-                self.assertEqual(preview(root, patch), [(target, before, None)])
+                assert preview(root, patch) == [(target, before, None)]
 
     def test_unsafe_paths_do_not_read_external_content(self) -> None:
         root = self.checkout()
@@ -105,15 +95,15 @@ class PatchPreviewTests(unittest.TestCase):
             with self.subTest(name=name):
                 patch = f"*** Begin Patch\n*** Delete File: {name}\n*** End Patch"
                 [(target, before, after)] = preview(root, patch)
-                self.assertTrue(target.is_absolute())
-                self.assertEqual((before, after), ("", None))
+                assert target.is_absolute()
+                assert (before, after) == ("", None)
 
     def test_add_does_not_assume_an_existing_path_is_new(self) -> None:
         root = self.checkout()
         target = root / "src.py"
         _ = target.write_text("n = 1\n", encoding="utf-8")
         patch = "*** Begin Patch\n*** Add File: src.py\n+n = 2\n*** End Patch"
-        self.assertIsNone(preview(root, patch)[0][2])
+        assert preview(root, patch)[0][2] is None
 
     def test_moving_a_non_python_file_into_python_checks_every_line(self) -> None:
         root = self.checkout()
@@ -125,10 +115,9 @@ class PatchPreviewTests(unittest.TestCase):
  def example(): pass
 +example()
 *** End Patch"""
-        self.assertEqual(
-            preview(root, patch),
-            [(root / "example.py", "", "def example(): pass\nexample()\n")],
-        )
+        assert preview(root, patch) == [
+            (root / "example.py", "", "def example(): pass\nexample()\n")
+        ]
 
     def test_inline_hunk_without_header_preserves_unedited_tail(self) -> None:
         root = self.checkout()
@@ -139,7 +128,4 @@ class PatchPreviewTests(unittest.TestCase):
 -n = 1
 +n = 2
 *** End Patch"""
-        self.assertEqual(
-            preview(root, patch),
-            [(target, "n = 1\nprint(n)\n", "n = 2\nprint(n)\n")],
-        )
+        assert preview(root, patch) == [(target, "n = 1\nprint(n)\n", "n = 2\nprint(n)\n")]

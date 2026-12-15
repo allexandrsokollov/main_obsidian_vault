@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import asdict, dataclass, field
 import fcntl
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import secrets
 import subprocess
 import sys
 import tempfile
-from dataclasses import asdict, dataclass, field
-from pathlib import Path
 
 if __name__ == "__main__" and sys.flags.isolated:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -107,9 +107,7 @@ def _git(root: Path, *args: str) -> str:
     if not (root / ".git").exists():
         raise ValueError("Run at the root of a Git checkout")
     cmd = ["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", *args]
-    return subprocess.check_output(
-        cmd, cwd=root, stderr=subprocess.DEVNULL, timeout=4
-    ).decode()
+    return subprocess.check_output(cmd, cwd=root, stderr=subprocess.DEVNULL, timeout=4).decode()
 
 
 def _head(root: Path) -> str:
@@ -153,9 +151,7 @@ def _digest(files: dict[str, str]) -> str:
 
 def _delta(state: Record, files: dict[str, str]) -> list[str]:
     return sorted(
-        key
-        for key in state.files.keys() | files.keys()
-        if state.files.get(key) != files.get(key)
+        key for key in state.files.keys() | files.keys() if state.files.get(key) != files.get(key)
     )
 
 
@@ -182,20 +178,14 @@ def changed(root: Path) -> list[Path]:
         if not state:
             return []
         root = root.resolve()
-        return [
-            root / n
-            for n in _delta(state, _snapshot(root))
-            if n.endswith((".py", ".pyi"))
-        ]
+        return [root / n for n in _delta(state, _snapshot(root)) if n.endswith((".py", ".pyi"))]
     except READ_ERRORS:
         return []
 
 
 def _remaining(state: Record, files: dict[str, str]) -> list[str]:
     key = _digest(files)
-    missing = [
-        gate for gate in REQUIRED if state.receipts.get(gate, {}).get("digest") != key
-    ]
+    missing = [gate for gate in REQUIRED if state.receipts.get(gate, {}).get("digest") != key]
     if state.kind == "fix":
         if not state.node:
             missing.insert(0, "red")
@@ -228,17 +218,11 @@ def _tool(gate: str, argv: list[str]) -> list[str]:
         parts = parts[2:]
         while parts and parts[0] in {"--frozen", "--locked"}:
             parts.pop(0)
-    if (
-        len(parts) >= 2
-        and re.fullmatch(r"python(?:3(?:\.\d+)?)?", parts[0])
-        and parts[1] == "-m"
-    ):
+    if len(parts) >= 2 and re.fullmatch(r"python(?:3(?:\.\d+)?)?", parts[0]) and parts[1] == "-m":
         parts = parts[2:]
     elif parts[:1] == ["unittest"]:
         raise ValueError("Use python -m unittest")
-    if not any(
-        parts[: len(prefix.split())] == prefix.split() for prefix in COMMANDS[gate]
-    ):
+    if not any(parts[: len(prefix.split())] == prefix.split() for prefix in COMMANDS[gate]):
         raise ValueError(f"Expected one of {COMMANDS[gate]}")
     excluded = {
         "-h",
@@ -274,11 +258,7 @@ def _tool(gate: str, argv: list[str]) -> list[str]:
         raise ValueError("Expected a non-mutating verification command")
     if parts[:2] == ["make", "mutation"] and len(parts) != 2:
         raise ValueError("Expected make mutation")
-    if (
-        parts[0] == "ruff"
-        and "--config" in parts
-        and any("=" in item for item in parts)
-    ):
+    if parts[0] == "ruff" and "--config" in parts and any("=" in item for item in parts):
         raise ValueError("Verify with the project's effective Ruff policy")
     if gate == "format" and "--check" not in parts:
         raise ValueError("Use ruff format --check")
@@ -297,15 +277,11 @@ def _red_target(state: Record, files: dict[str, str], parts: list[str]) -> str:
         name not in files
         or path.suffix != ".py"
         or not (
-            "tests" in path.parts
-            or path.name.startswith("test_")
-            or path.name.endswith("_test.py")
+            "tests" in path.parts or path.name.startswith("test_") or path.name.endswith("_test.py")
         )
         or _delta(state, files) != [name]
     ):
-        raise ValueError(
-            "RED requires only the targeted test file to change since begin fix"
-        )
+        raise ValueError("RED requires only the targeted test file to change since begin fix")
     return nodes[0]
 
 
@@ -318,15 +294,14 @@ def _run_tool(argv: list[str]) -> tuple[int, str]:
         text=True,
         errors="replace",
     )
-    print(result.stdout, end="")
+    sys.stdout.write(result.stdout)
     return result.returncode, re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
 
 
 def _passed(parts: list[str], output: str) -> bool:
     if parts[0] == "unittest":
         return bool(
-            re.search(r"Ran [1-9]\d* tests?\b", output)
-            and re.search(r"^OK$", output, re.MULTILINE)
+            re.search(r"Ran [1-9]\d* tests?\b", output) and re.search(r"^OK$", output, re.MULTILINE)
         )
     return bool(re.search(r"\b[1-9]\d* passed\b", output))
 
@@ -344,9 +319,7 @@ def _verify(root: Path, state: Record, gate: str, argv: list[str]) -> int:
     files = _snapshot(root)
     missing = _remaining(state, files)
     if gate != "red" and "red" in missing:
-        raise ValueError(
-            "Missing RED or changed RED test. Review the test-only baseline."
-        )
+        raise ValueError("Missing RED or changed RED test. Review the test-only baseline.")
     if gate == "mutation" and "test" in missing:
         raise ValueError("Run tests first")
     if gate == "red" and state.node:
@@ -388,8 +361,9 @@ def _verify(root: Path, state: Record, gate: str, argv: list[str]) -> int:
             raise ValueError("Expected pytest assertion failure for the edited node")
         state.node = node
         state.red_hash = files[node.split("::")[0]]
-        print(
-            "Confirm the failure reason and report the test-only diff before implementation."
+        sys.stdout.write(
+            ("Confirm the failure reason and report the test-only diff before implementation.")
+            + "\n"
         )
     elif code or (gate == "test" and not _passed(parts, output)):
         raise ValueError(f"{gate} did not pass (exit {code})")
@@ -402,17 +376,13 @@ def _verify(root: Path, state: Record, gate: str, argv: list[str]) -> int:
     }
     _save(root, state)
     if gate == "mutation":
-        print("Review mutation results and survivor dispositions separately.")
+        sys.stdout.write("Review mutation results and survivor dispositions separately." + "\n")
     return 0
 
 
 def _review(root: Path, state: Record, subject: str, reason: str) -> int:
     files = _snapshot(root)
-    label = (
-        "review mutation results"
-        if subject == "mutation"
-        else "review changed RED test"
-    )
+    label = "review mutation results" if subject == "mutation" else "review changed RED test"
     if label not in _remaining(state, files) or not reason.strip():
         raise ValueError("A pending review and a specific reason are required")
     if subject == "red-test" and state.node.split("::")[0] not in files:
@@ -441,16 +411,14 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.action == "status":
             remaining = pending(root)
-            print(json.dumps({"pending": remaining}))
+            sys.stdout.write(json.dumps({"pending": remaining}) + "\n")
             return int(bool(remaining))
         path = _record_path(root)
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with path.with_suffix(".lock").open("a", encoding="utf-8") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             if args.action == "begin":
-                state = Record(
-                    args.kind, secrets.token_hex(16), _head(root), _snapshot(root)
-                )
+                state = Record(args.kind, secrets.token_hex(16), _head(root), _snapshot(root))
                 state.baseline_findings = debt(root, state.base)
                 _save(root, state)
                 return 0
@@ -461,13 +429,10 @@ def main(argv: list[str] | None = None) -> int:
                 return _review(root, current, args.subject, args.reason)
             return _verify(root, current, args.gate, args.command)
     except BlockingIOError:
-        print(
-            "A verification command is in progress. Run commands serially.",
-            file=sys.stderr,
-        )
+        sys.stderr.write("A verification command is in progress. Run commands serially." + "\n")
         return 1
     except READ_ERRORS as error:
-        print(f"Verification unavailable: {error}", file=sys.stderr)
+        sys.stderr.write(f"Verification unavailable: {error}" + "\n")
         return 1
 
 

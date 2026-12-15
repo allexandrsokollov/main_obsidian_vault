@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path, PurePosixPath
+import re
 
 MAP_FILES = {
     "bash": "00 Maps/Bash Guidelines Context Map.md",
@@ -230,9 +230,7 @@ class VaultIndex:
             path_without_suffix = str(PurePosixPath(note.relative_path).with_suffix(""))
             for key in {note.relative_path.casefold(), path_without_suffix.casefold()}:
                 by_path.setdefault(key, []).append(note)
-            by_stem.setdefault(Path(note.relative_path).stem.casefold(), []).append(
-                note
-            )
+            by_stem.setdefault(Path(note.relative_path).stem.casefold(), []).append(note)
             by_title.setdefault(note.title.casefold(), []).append(note)
 
         return cls(
@@ -345,9 +343,7 @@ def get_section(note: Note, heading_name: str) -> SectionResult:
     )
 
 
-def resolve_link(
-    index: VaultIndex, source_note: Note, link: WikiLink
-) -> LinkResolution:
+def resolve_link(index: VaultIndex, source_note: Note, link: WikiLink) -> LinkResolution:
     candidates = index.note_candidates(link.target, source_note)
     if not candidates:
         return LinkResolution(
@@ -379,9 +375,7 @@ def resolve_link(
             return LinkResolution(
                 raw=link.raw,
                 line=link.line,
-                status="missing_heading"
-                if not heading_matches
-                else "ambiguous_heading",
+                status="missing_heading" if not heading_matches else "ambiguous_heading",
                 path=target_note.relative_path,
                 heading=link.heading,
                 candidates=tuple(str(heading.line) for heading in heading_matches),
@@ -419,9 +413,7 @@ def list_signals(index: VaultIndex, map_name: str) -> SignalsResult:
     return SignalsResult(map=map_note.relative_path, signals=descriptions)
 
 
-def route_context(
-    index: VaultIndex, map_name: str, signals: tuple[str, ...]
-) -> RouteResult:
+def route_context(index: VaultIndex, map_name: str, signals: tuple[str, ...]) -> RouteResult:
     if not signals:
         raise VaultError("At least one --signal is required")
     map_note = _get_map_note(index, map_name)
@@ -435,13 +427,9 @@ def route_context(
         matches = rows_by_signal.get(signal.casefold(), [])
         if not matches:
             available = ", ".join(row["task signal"] for row in rows)
-            raise VaultError(
-                f"Unknown signal {signal!r}. Available signals: {available}"
-            )
+            raise VaultError(f"Unknown signal {signal!r}. Available signals: {available}")
         if len(matches) > 1:
-            raise VaultError(
-                f"Signal is duplicated in {map_note.relative_path}: {signal}"
-            )
+            raise VaultError(f"Signal is duplicated in {map_note.relative_path}: {signal}")
         selected_rows.append((matches[0]["task signal"], matches[0]))
 
     sources: list[RouteSource] = [
@@ -533,9 +521,7 @@ def search_vault(
         )
 
     matches.sort(key=lambda match: (-match.score, match.path.casefold()))
-    return SearchResult(
-        query=query, filters=filters, matches=tuple(matches[:max_results])
-    )
+    return SearchResult(query=query, filters=filters, matches=tuple(matches[:max_results]))
 
 
 def audit_vault(index: VaultIndex, as_of: date, stale_after_days: int) -> AuditResult:
@@ -552,20 +538,15 @@ def audit_vault(index: VaultIndex, as_of: date, stale_after_days: int) -> AuditR
     frontmatter_errors: list[AuditIssue] = []
 
     for note in index.notes:
-        for error in note.frontmatter_errors:
-            frontmatter_errors.append(
-                AuditIssue(note.relative_path, None, "frontmatter", error)
-            )
-        for field_name in note.metadata.names:
-            if field_name not in KNOWN_FRONTMATTER_FIELDS:
-                unknown_fields.append(
-                    AuditIssue(
-                        note.relative_path,
-                        None,
-                        field_name,
-                        "Unknown frontmatter field",
-                    )
-                )
+        frontmatter_errors.extend(
+            AuditIssue(note.relative_path, None, "frontmatter", error)
+            for error in note.frontmatter_errors
+        )
+        unknown_fields.extend(
+            AuditIssue(note.relative_path, None, field_name, "Unknown frontmatter field")
+            for field_name in note.metadata.names
+            if field_name not in KNOWN_FRONTMATTER_FIELDS
+        )
 
         for link in note.links:
             resolution = resolve_link(index, note, link)
@@ -605,13 +586,9 @@ def audit_vault(index: VaultIndex, as_of: date, stale_after_days: int) -> AuditR
                     continue
                 age_days = (as_of - parsed_date).days
                 if age_days > stale_after_days:
-                    stale_notes.append(
-                        StaleNote(note.relative_path, field_name, value, age_days)
-                    )
+                    stale_notes.append(StaleNote(note.relative_path, field_name, value, age_days))
 
-        is_active = "active" in {
-            value.casefold() for value in note.metadata.get("status")
-        }
+        is_active = "active" in {value.casefold() for value in note.metadata.get("status")}
         has_revision = bool(note.metadata.get("source_revision"))
         if is_active and not has_verification_date and not has_revision:
             unverified_notes.append(note.relative_path)
@@ -621,9 +598,7 @@ def audit_vault(index: VaultIndex, as_of: date, stale_after_days: int) -> AuditR
         ambiguous_links=tuple(sorted(ambiguous_links, key=_issue_sort_key)),
         missing_headings=tuple(sorted(missing_headings, key=_issue_sort_key)),
         invalid_dates=tuple(sorted(invalid_dates, key=_issue_sort_key)),
-        stale_notes=tuple(
-            sorted(stale_notes, key=lambda item: (item.path.casefold(), item.field))
-        ),
+        stale_notes=tuple(sorted(stale_notes, key=lambda item: (item.path.casefold(), item.field))),
         unverified_notes=tuple(sorted(unverified_notes, key=str.casefold)),
         unknown_frontmatter_fields=tuple(sorted(unknown_fields, key=_issue_sort_key)),
         frontmatter_errors=tuple(sorted(frontmatter_errors, key=_issue_sort_key)),
@@ -637,11 +612,7 @@ def _parse_frontmatter(
         return NoteMetadata(fields=()), 0, ()
 
     closing_index = next(
-        (
-            index
-            for index, line in enumerate(lines[1:], start=1)
-            if line.strip() == "---"
-        ),
+        (index for index, line in enumerate(lines[1:], start=1) if line.strip() == "---"),
         None,
     )
     if closing_index is None:
@@ -682,17 +653,13 @@ def _parse_frontmatter(
         if value.startswith("[") and value.endswith("]"):
             inline_items = value[1:-1].split(",")
             values[current_key].extend(
-                cleaned
-                for item in inline_items
-                if (cleaned := _clean_scalar(item.strip()))
+                cleaned for item in inline_items if (cleaned := _clean_scalar(item.strip()))
             )
         elif value:
             values[current_key].append(_clean_scalar(value))
 
     metadata = NoteMetadata(
-        fields=tuple(
-            (name, tuple(field_values)) for name, field_values in values.items()
-        )
+        fields=tuple((name, tuple(field_values)) for name, field_values in values.items())
     )
     return metadata, closing_index + 1, tuple(errors)
 
@@ -728,9 +695,7 @@ def _visible_lines(
     return tuple(visible)
 
 
-def _parse_headings(
-    lines: tuple[str, ...], frontmatter_end_line: int
-) -> tuple[Heading, ...]:
+def _parse_headings(lines: tuple[str, ...], frontmatter_end_line: int) -> tuple[Heading, ...]:
     headings: list[Heading] = []
     for line_number, line in _visible_lines(lines, frontmatter_end_line):
         match = HEADING_RE.match(line)
@@ -753,15 +718,14 @@ def _parse_wikilinks(
     for line_number, line in _visible_lines(lines, frontmatter_end_line):
         # Inline shell conditions use the same brackets as Obsidian links.
         prose = re.sub(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", "", line)
-        for match in WIKILINK_RE.finditer(prose):
-            links.append(_wikilink_from_raw(match.group(1), line_number))
+        links.extend(
+            _wikilink_from_raw(match.group(1), line_number) for match in WIKILINK_RE.finditer(prose)
+        )
     return tuple(links)
 
 
 def _parse_inline_wikilinks(value: str) -> tuple[WikiLink, ...]:
-    return tuple(
-        _wikilink_from_raw(match.group(1), 0) for match in WIKILINK_RE.finditer(value)
-    )
+    return tuple(_wikilink_from_raw(match.group(1), 0) for match in WIKILINK_RE.finditer(value))
 
 
 def _wikilink_from_raw(raw: str, line: int) -> WikiLink:
@@ -792,14 +756,10 @@ def _normalize_heading(heading: str) -> str:
 def _find_heading(note: Note, heading_name: str) -> Heading | None:
     normalized = _normalize_heading(heading_name)
     matches = [
-        heading
-        for heading in note.headings
-        if _normalize_heading(heading.title) == normalized
+        heading for heading in note.headings if _normalize_heading(heading.title) == normalized
     ]
     if len(matches) > 1:
-        raise VaultError(
-            f"Heading {heading_name!r} is duplicated in {note.relative_path}"
-        )
+        raise VaultError(f"Heading {heading_name!r} is duplicated in {note.relative_path}")
     return matches[0] if matches else None
 
 
@@ -813,7 +773,7 @@ def _get_map_note(index: VaultIndex, map_name: str) -> Note:
 
 def _routing_rows(map_note: Note) -> tuple[dict[str, str], ...]:
     visible_lines = _visible_lines(map_note.lines, map_note.frontmatter_end_line)
-    visible_by_number = {line_number: line for line_number, line in visible_lines}
+    visible_by_number = dict(visible_lines)
     line_numbers = sorted(visible_by_number)
     for position, line_number in enumerate(line_numbers[:-1]):
         header_line = visible_by_number[line_number].strip()
@@ -839,9 +799,7 @@ def _routing_rows(map_note: Note) -> tuple[dict[str, str], ...]:
                 break
             cells = _table_cells(row_line)
             if len(cells) != len(normalized_headers):
-                raise VaultError(
-                    f"Malformed routing row at {map_note.relative_path}:{row_number}"
-                )
+                raise VaultError(f"Malformed routing row at {map_note.relative_path}:{row_number}")
             rows.append(dict(zip(normalized_headers, cells, strict=True)))
         if rows:
             return tuple(rows)
@@ -935,9 +893,7 @@ def _score_note(
     headings = tuple(heading.title.casefold() for heading in note.headings)
     body = "\n".join(note.lines[note.frontmatter_end_line :]).casefold()
     metadata_values = {
-        f"{field}:{value}".casefold()
-        for field, values in note.metadata.fields
-        for value in values
+        f"{field}:{value}".casefold() for field, values in note.metadata.fields for value in values
     }
     plain_metadata_values = {
         value.casefold() for _, values in note.metadata.fields for value in values

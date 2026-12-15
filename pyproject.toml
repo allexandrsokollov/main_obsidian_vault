@@ -1,0 +1,35 @@
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.ruff.lint]
+select = [
+  "E","W","F","I","B","C4","UP","ARG","SIM","Q","N","RUF","T20","RET",
+  "PERF","PIE","PT","FLY","FURB","LOG","G004"
+]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+combine-as-imports = true
+
+[tool.ruff.lint.flake8-pytest-style]
+fixture-parentheses = true
+mark-parentheses = true
+
+[tool.mypy]
+python_version = "3.11"
+files = ["skills/route-vault-context/scripts","policies"]
+strict = true
+warn_unreachable = true
+strict_equality_for_none = true
+local_partial_types = true
+
+[tool.basedpyright]
+include = ["skills/route-vault-context/scripts","policies"]
+extraPaths = ["skills/route-vault-context/scripts","policies"]
+pythonVersion = "3.11"
+typeCheckingMode = "basic"
+reportInvalidCast = "error"

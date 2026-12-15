@@ -1,10 +1,10 @@
 from __future__ import annotations
 
+from contextlib import redirect_stderr, redirect_stdout
 import io
+from pathlib import Path
 import tempfile
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
-from pathlib import Path
 
 from policy_catalog import CONTROL_MODES, SCRIPTS, main
 
@@ -37,31 +37,28 @@ class CatalogTests(unittest.TestCase):
 
     def test_drift_and_review(self) -> None:
         self.make_vault()
-        self.assertEqual(self.invoke("--write")[0], 0)
+        assert self.invoke("--write")[0] == 0
         rows = self.registry.read_text(encoding="utf-8").splitlines()
-        self.assertEqual(len(rows), 5)
-        self.assertIn("Required / More", rows[3])
-        self.assertIn("reference", rows[4])
-        self.assertNotEqual(self.invoke()[0], 0)
+        assert len(rows) == 5
+        assert "Required / More" in rows[3]
+        assert "reference" in rows[4]
+        assert self.invoke()[0] != 0
         _ = self.registry.write_text(
             "\n".join(rows).replace("classify", "required") + "\n",
             encoding="utf-8",
         )
-        self.assertEqual(self.invoke()[0], 0)
+        assert self.invoke()[0] == 0
         first_id = rows[1].split("\t")[0]
-        self.assertIn("One long", self.invoke("--show", first_id)[1])
-        self.assertNotEqual(self.invoke("--show", "wrong")[0], 0)
+        assert "One long" in self.invoke("--show", first_id)[1]
+        assert self.invoke("--show", "wrong")[0] != 0
         original = self.source.read_text(encoding="utf-8")
         _ = self.source.write_text(
             original.replace("One long", "New\n- One long"), encoding="utf-8"
         )
-        self.assertIn("Stale catalog", self.invoke()[1])
-        self.assertEqual(self.invoke("--write")[0], 0)
-        self.assertIn(
-            rows[1].replace("classify", "required"),
-            self.registry.read_text(encoding="utf-8"),
-        )
-        self.assertNotEqual(self.invoke()[0], 0)
+        assert "Stale catalog" in self.invoke()[1]
+        assert self.invoke("--write")[0] == 0
+        assert rows[1].replace("classify", "required") in self.registry.read_text(encoding="utf-8")
+        assert self.invoke()[0] != 0
 
     def test_excludes_archives_references_and_private_settings(self) -> None:
         self.make_vault()
@@ -78,34 +75,28 @@ class CatalogTests(unittest.TestCase):
                 else "---\nstatus: active\n---\n# Secret\nPrivate\n",
                 encoding="utf-8",
             )
-        self.assertEqual(self.invoke("--write")[0], 0)
-        self.assertEqual(len(self.registry.read_text(encoding="utf-8").splitlines()), 5)
+        assert self.invoke("--write")[0] == 0
+        assert len(self.registry.read_text(encoding="utf-8").splitlines()) == 5
 
     def test_reject_duplicate_or_unknown_control(self) -> None:
         self.make_vault()
-        self.assertEqual(self.invoke("--write")[0], 0)
+        assert self.invoke("--write")[0] == 0
         rows = self.registry.read_text(encoding="utf-8").replace("classify", "required")
-        _ = self.registry.write_text(
-            rows + rows.splitlines()[1] + "\n", encoding="utf-8"
-        )
-        self.assertIn("duplicate", self.invoke()[1])
+        _ = self.registry.write_text(rows + rows.splitlines()[1] + "\n", encoding="utf-8")
+        assert "duplicate" in self.invoke()[1]
         _ = self.registry.write_text(
             rows.replace("review\t-", "validator+review\tUNKNOWN"), encoding="utf-8"
         )
-        self.assertIn("control", self.invoke()[1])
+        assert "control" in self.invoke()[1]
 
     def test_vault_catalog_maps_all_controls_to_sources(self) -> None:
         self.root = SCRIPTS.parents[2]
-        self.assertEqual(self.invoke(), (0, ""))
-        table = (
-            (self.root / "policies/catalog.tsv")
-            .read_text(encoding="utf-8")
-            .splitlines()
-        )
+        assert self.invoke() == (0, "")
+        table = (self.root / "policies/catalog.tsv").read_text(encoding="utf-8").splitlines()
         controls = {row.split("\t")[3] for row in table[1:]}
-        self.assertEqual(controls - {"-"}, set(CONTROL_MODES))
+        assert controls - {"-"} == set(CONTROL_MODES)
         status, excerpt = self.invoke("--show", "PY-ERROR-001")
-        self.assertEqual(status, 0)
-        self.assertIn("Clean Code and Architecture.md", excerpt)
-        self.assertIn("sole handler", excerpt)
-        self.assertIn("**last**", excerpt)
+        assert status == 0
+        assert "Clean Code and Architecture.md" in excerpt
+        assert "sole handler" in excerpt
+        assert "**last**" in excerpt

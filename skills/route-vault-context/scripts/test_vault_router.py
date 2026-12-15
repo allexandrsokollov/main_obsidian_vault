@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-import io
-import json
-import tempfile
-import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import date
+import io
+import json
 from pathlib import Path
+import tempfile
+import unittest
 
 from vault_core import (
     SearchFilters,
@@ -56,27 +56,20 @@ scope: python
 | Bug fix | [[Testing Strategy]] + [[Implementation Playbook]] | Verified fix |
 """,
         )
-        self.write_note(
-            "10 Core/Workflow and Quality Gates.md", "# Workflow and Quality Gates\n"
-        )
+        self.write_note("10 Core/Workflow and Quality Gates.md", "# Workflow and Quality Gates\n")
         self.write_note("10 Core/Testing Strategy.md", "# Testing Strategy\n")
-        self.write_note(
-            "30 Playbooks/Implementation Playbook.md", "# Implementation Playbook\n"
-        )
+        self.write_note("30 Playbooks/Implementation Playbook.md", "# Implementation Playbook\n")
 
         result = route_context(self.build_index(), "python", ("Bug fix",))
 
-        self.assertEqual(
-            [source.path for source in result.sources],
-            [
-                "00 Maps/Python Guidelines Context Map.md",
-                "10 Core/Workflow and Quality Gates.md",
-                "10 Core/Testing Strategy.md",
-                "30 Playbooks/Implementation Playbook.md",
-            ],
-        )
-        self.assertEqual(result.sources[1].reason, "Always load")
-        self.assertEqual(result.sources[2].reason, "Bug fix")
+        assert [source.path for source in result.sources] == [
+            "00 Maps/Python Guidelines Context Map.md",
+            "10 Core/Workflow and Quality Gates.md",
+            "10 Core/Testing Strategy.md",
+            "30 Playbooks/Implementation Playbook.md",
+        ]
+        assert result.sources[1].reason == "Always load"
+        assert result.sources[2].reason == "Bug fix"
 
     def test_route_rejects_unknown_signal_and_lists_available_values(self) -> None:
         self.write_note(
@@ -92,8 +85,13 @@ scope: python
         )
         self.write_note("Planning Guide.md", "# Planning Guide\n")
 
-        with self.assertRaisesRegex(VaultError, "Available signals: Planning"):
+        try:
             route_context(self.build_index(), "codex", ("Missing",))
+        except VaultError as error:
+            message = str(error)
+        else:
+            self.fail("Unknown task signal was accepted")
+        assert "Available signals: Planning" in message
 
     def test_route_resolves_heading_fragments_with_line_ranges(self) -> None:
         self.write_note(
@@ -124,9 +122,9 @@ Not selected.
         result = route_context(self.build_index(), "codex", ("Planning",))
 
         selected = result.sources[1]
-        self.assertEqual(selected.path, "Strategy.md")
-        self.assertEqual(selected.heading, "Task and plan")
-        self.assertEqual((selected.start_line, selected.end_line), (3, 5))
+        assert selected.path == "Strategy.md"
+        assert selected.heading == "Task and plan"
+        assert (selected.start_line, selected.end_line) == (3, 5)
 
     def test_search_filters_frontmatter_and_returns_a_bounded_snippet(self) -> None:
         self.write_note(
@@ -160,18 +158,15 @@ Transport compatibility is mentioned here too.
         result = search_vault(
             self.build_index(),
             "transport compatibility",
-            SearchFilters(
-                scopes=("python",), statuses=("active",), tags=("integration",)
-            ),
+            SearchFilters(scopes=("python",), statuses=("active",), tags=("integration",)),
             max_results=5,
             context_lines=0,
         )
 
-        self.assertEqual(len(result.matches), 1)
-        self.assertEqual(result.matches[0].path, "Integration.md")
-        self.assertEqual(
-            result.matches[0].snippet,
-            "Preserve transport compatibility at service boundaries.",
+        assert len(result.matches) == 1
+        assert result.matches[0].path == "Integration.md"
+        assert (
+            result.matches[0].snippet == "Preserve transport compatibility at service boundaries."
         )
 
     def test_section_ignores_heading_like_text_inside_code_fences(self) -> None:
@@ -195,16 +190,16 @@ Other body.
 
         result = get_section(self.build_index().find_note("Guide"), "Selected")
 
-        self.assertIn("## Not a real heading", result.content)
-        self.assertIn("Selected body.", result.content)
-        self.assertNotIn("Other body.", result.content)
-        self.assertEqual(result.end_line, 9)
+        assert "## Not a real heading" in result.content
+        assert "Selected body." in result.content
+        assert "Other body." not in result.content
+        assert result.end_line == 9
 
     def test_inline_bash_does_not_become_a_wiki_link(self) -> None:
         self.write_note("Source.md", "Use `[[ ... ]]` then see [[Target]].")
         self.write_note("Target.md", "# Target")
         result = resolve_note_links(self.build_index(), "Source")
-        self.assertEqual([link.status for link in result.links], ["resolved"])
+        assert [link.status for link in result.links] == ["resolved"]
 
     def test_links_report_resolved_broken_and_missing_heading_separately(self) -> None:
         self.write_note(
@@ -220,10 +215,11 @@ Other body.
 
         result = resolve_note_links(self.build_index(), "Source")
 
-        self.assertEqual(
-            [resolution.status for resolution in result.links],
-            ["resolved", "missing_heading", "broken"],
-        )
+        assert [resolution.status for resolution in result.links] == [
+            "resolved",
+            "missing_heading",
+            "broken",
+        ]
 
     def test_links_do_not_silently_choose_duplicate_note_names(self) -> None:
         self.write_note("Source.md", "# Source\n\n[[Duplicate]]\n")
@@ -232,10 +228,8 @@ Other body.
 
         result = resolve_note_links(self.build_index(), "Source")
 
-        self.assertEqual(result.links[0].status, "ambiguous")
-        self.assertEqual(
-            result.links[0].candidates, ("A/Duplicate.md", "B/Duplicate.md")
-        )
+        assert result.links[0].status == "ambiguous"
+        assert result.links[0].candidates == ("A/Duplicate.md", "B/Duplicate.md")
 
     def test_audit_separates_stale_invalid_and_unverified_notes(self) -> None:
         self.write_note(
@@ -280,9 +274,9 @@ source_revision: abc123
 
         result = audit_vault(self.build_index(), date(2026, 1, 1), 180)
 
-        self.assertEqual([item.path for item in result.stale_notes], ["Stale.md"])
-        self.assertEqual([item.path for item in result.invalid_dates], ["Invalid.md"])
-        self.assertEqual(result.unverified_notes, ("Unverified.md",))
+        assert [item.path for item in result.stale_notes] == ["Stale.md"]
+        assert [item.path for item in result.invalid_dates] == ["Invalid.md"]
+        assert result.unverified_notes == ("Unverified.md",)
 
     def test_audit_reports_unknown_frontmatter_and_parse_errors(self) -> None:
         self.write_note(
@@ -298,8 +292,8 @@ custom: value
 
         result = audit_vault(self.build_index(), date(2026, 1, 1), 180)
 
-        self.assertEqual(result.unknown_frontmatter_fields[0].value, "custom")
-        self.assertIn("unsupported nested", result.frontmatter_errors[0].message)
+        assert result.unknown_frontmatter_fields[0].value == "custom"
+        assert "unsupported nested" in result.frontmatter_errors[0].message
 
     def test_skills_directory_is_excluded_from_vault_index(self) -> None:
         self.write_note("Guide.md", "# Guide\n")
@@ -307,7 +301,7 @@ custom: value
 
         index = self.build_index()
 
-        self.assertEqual([note.relative_path for note in index.notes], ["Guide.md"])
+        assert [note.relative_path for note in index.notes] == ["Guide.md"]
 
     def test_cli_returns_json_from_public_entry_point(self) -> None:
         self.write_note("Guide.md", "# Guide\n\n## Selected\n\nBody.\n")
@@ -327,11 +321,11 @@ custom: value
                 )
             )
 
-        self.assertEqual(exit_code, 0)
-        self.assertEqual(stderr.getvalue(), "")
+        assert exit_code == 0
+        assert stderr.getvalue() == ""
         result = json.loads(stdout.getvalue())
-        self.assertEqual(result["path"], "Guide.md")
-        self.assertEqual(result["content"], "## Selected\n\nBody.")
+        assert result["path"] == "Guide.md"
+        assert result["content"] == "## Selected\n\nBody."
 
     def test_delivery_cli_lists_and_routes_task_signals(self) -> None:
         map_path = "00 Maps/Delivery and Review Context Map.md"
@@ -347,9 +341,7 @@ custom: value
 | Test performance | [[Test Performance Evidence]] | Baseline compared |
 """,
         )
-        self.write_note(
-            "10 Core/Git and Review.md", "# Git and Review\n\n## Required\n\nRules.\n"
-        )
+        self.write_note("10 Core/Git and Review.md", "# Git and Review\n\n## Required\n\nRules.\n")
         self.write_note(
             "30 Playbooks/Test Performance Evidence.md", "# Test Performance Evidence\n"
         )
@@ -358,18 +350,18 @@ custom: value
         with self.subTest(command="signals"):
             stdout = io.StringIO()
             with redirect_stdout(stdout):
-                self.assertEqual(main(("signals", *common)), 0)
+                assert main(("signals", *common)) == 0
             result = json.loads(stdout.getvalue())
-            self.assertEqual(result["map"], map_path)
-            self.assertEqual(
-                [row["signal"] for row in result["signals"]],
-                ["Git delivery", "Test performance"],
-            )
+            assert result["map"] == map_path
+            assert [row["signal"] for row in result["signals"]] == [
+                "Git delivery",
+                "Test performance",
+            ]
 
         with self.subTest(command="route"):
             stdout = io.StringIO()
             with redirect_stdout(stdout):
-                self.assertEqual(
+                assert (
                     main(
                         (
                             "route",
@@ -379,19 +371,16 @@ custom: value
                             "--signal",
                             "Test performance",
                         )
-                    ),
-                    0,
+                    )
+                    == 0
                 )
             result = json.loads(stdout.getvalue())
-            self.assertEqual(result["warnings"], [])
-            self.assertEqual(
-                [(source["path"], source["heading"]) for source in result["sources"]],
-                [
-                    (map_path, None),
-                    ("10 Core/Git and Review.md", "Required"),
-                    ("30 Playbooks/Test Performance Evidence.md", None),
-                ],
-            )
+            assert result["warnings"] == []
+            assert [(source["path"], source["heading"]) for source in result["sources"]] == [
+                (map_path, None),
+                ("10 Core/Git and Review.md", "Required"),
+                ("30 Playbooks/Test Performance Evidence.md", None),
+            ]
 
     def test_cli_returns_structured_error_for_ambiguous_note(self) -> None:
         self.write_note("A/Duplicate.md", "# First\n")
@@ -412,9 +401,9 @@ custom: value
                 )
             )
 
-        self.assertEqual(exit_code, 2)
-        self.assertEqual(stdout.getvalue(), "")
-        self.assertIn("Ambiguous note", json.loads(stderr.getvalue())["error"])
+        assert exit_code == 2
+        assert stdout.getvalue() == ""
+        assert "Ambiguous note" in json.loads(stderr.getvalue())["error"]
 
 
 if __name__ == "__main__":

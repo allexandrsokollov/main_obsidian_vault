@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+from contextlib import redirect_stdout
 import io
 import json
-import unittest
-from contextlib import redirect_stdout
 from pathlib import Path
+import unittest
 
 from auto_route import context
 from vault_router import main
@@ -38,11 +38,8 @@ class AutoRoutingTest(unittest.TestCase):
                             signal,
                         )
                     )
-                self.assertEqual(status, 0)
-                self.assertIn(
-                    note,
-                    [row["path"] for row in json.loads(output.getvalue())["sources"]],
-                )
+                assert status == 0
+                assert note in [row["path"] for row in json.loads(output.getvalue())["sources"]]
 
     def test_python_fix_retrieves_test_and_signature_rules(self) -> None:
         result = context(
@@ -58,7 +55,7 @@ class AutoRoutingTest(unittest.TestCase):
             "Test Quality Rubric",
             "except BaseException",
         ):
-            self.assertIn(expected, result)
+            assert expected in result
         for unrelated in (
             "secret_marker",
             "Git and Review.md",
@@ -66,7 +63,7 @@ class AutoRoutingTest(unittest.TestCase):
             "OpenTelemetry",
             "Django",
         ):
-            self.assertNotIn(unrelated, result)
+            assert unrelated not in result
 
     def test_cross_service_tracing_selects_only_used_transports(self) -> None:
         result = context(VAULT, "Implement Python NATS tracing in Hyperdrive")
@@ -77,8 +74,8 @@ class AutoRoutingTest(unittest.TestCase):
             "FastStream and NATS boundaries",
             "Tracing Acceptance",
         ):
-            self.assertIn(expected, result)
-        self.assertNotIn("SQLAlchemy", result)
+            assert expected in result
+        assert "SQLAlchemy" not in result
 
     def test_bash_workflow_and_delivery(self) -> None:
         result = context(VAULT, "Fix release.sh and create a pull request")
@@ -90,41 +87,38 @@ class AutoRoutingTest(unittest.TestCase):
             "Git and Review",
             "human",
         ):
-            self.assertIn(expected, result)
-        self.assertNotIn("Python Guidelines", result)
+            assert expected in result
+        assert "Python Guidelines" not in result
 
     def test_unknown_language_does_not_assume_python(self) -> None:
         for task in ("Fix HYPERDRIVE-144", "Implement NATS tracing for Hyperdrive"):
             with self.subTest(task=task):
                 result = context(VAULT, task)
-                self.assertIn("Hyperdrive Context Map", result)
-                self.assertIn("Before starting codebase work", result)
-                self.assertNotIn("Python Guidelines", result)
-        self.assertIn(
-            "Distributed Tracing",
-            context(VAULT, "Implement NATS tracing for Hyperdrive"),
-        )
+                assert "Hyperdrive Context Map" in result
+                assert "Before starting codebase work" in result
+                assert "Python Guidelines" not in result
+        assert "Distributed Tracing" in context(VAULT, "Implement NATS tracing for Hyperdrive")
 
     def test_codex_retro_targets_the_source_section(self) -> None:
         result = context(VAULT, "Codex retrospective")
-        self.assertIn("Codex Context Continuity.md #Retrospective", result)
-        self.assertNotIn("Python Guidelines", result)
+        assert "Codex Context Continuity.md #Retrospective" in result
+        assert "Python Guidelines" not in result
 
     def test_handoff_and_rollout(self) -> None:
         result = context(VAULT, "Prepare a handoff for the Hyperdrive deployment")
-        self.assertIn("Delivery and Acceptance", result)
-        self.assertIn("Compact handoff", result)
-        self.assertNotIn("Bash Guidelines", result)
+        assert "Delivery and Acceptance" in result
+        assert "Compact handoff" in result
+        assert "Bash Guidelines" not in result
 
     def test_non_code_prompt_skips_vault_access(self) -> None:
-        self.assertEqual(context(VAULT / "missing", "Help me plan my next holiday"), "")
+        assert context(VAULT / "missing", "Help me plan my next holiday") == ""
 
     def test_large_prompts_stay_bounded_and_repeatable(self) -> None:
         prompt = (
-            "Review Hyperdrive logging and tracing in FastAPI, NATS and SQLAlchemy, create a PR, update bash tests and prepare a Codex handoff. "
-            * 30
-        )
+            "Review Hyperdrive logging and tracing in FastAPI, NATS "
+            "and SQLAlchemy, create a PR, update bash tests and prepare a Codex handoff. "
+        ) * 30
         result = context(VAULT, prompt)
-        self.assertTrue(result)
-        self.assertLessEqual(len(result), 5600)
-        self.assertEqual(result, context(VAULT, prompt))
+        assert result
+        assert len(result) <= 5600
+        assert result == context(VAULT, prompt)

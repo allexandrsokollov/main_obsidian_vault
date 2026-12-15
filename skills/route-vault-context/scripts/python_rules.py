@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import ast
+from collections import Counter
+from dataclasses import dataclass, field
 import hashlib
 import io
 import re
 import tokenize
-from collections import Counter
-from dataclasses import dataclass, field
 
 _BROAD_IGNORE = re.compile(
     r"#\s*(?:(?:ruff:\s*|flake8:\s*)?noqa\b(?!\s*:\s*[a-z]+\d)"
@@ -106,13 +106,9 @@ class _Validator(ast.NodeVisitor):
                     )
                 )
             else:
-                self._aliases[alias.asname or alias.name] = (
-                    f"{node.module}.{alias.name}"
-                )
+                self._aliases[alias.asname or alias.name] = f"{node.module}.{alias.name}"
 
-    def _visit_scope(
-        self, node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
-    ) -> None:
+    def _visit_scope(self, node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         outer = self._scope, self._in_class, self._aliases
         self._scope += node.name + "."
         self._in_class = isinstance(node, ast.ClassDef)
@@ -152,7 +148,8 @@ class _Validator(ast.NodeVisitor):
             )
         self._visit_scope(node)
 
-    visit_AsyncFunctionDef = visit_FunctionDef
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+        self.visit_FunctionDef(node)
 
     def _exceptions(self, expr: ast.expr) -> set[str]:
         if isinstance(expr, ast.Tuple):
@@ -167,9 +164,7 @@ class _Validator(ast.NodeVisitor):
                 names = self._exceptions(handler.type)
                 if "BaseException" in names:
                     reason = "Catch specific failures instead of BaseException."
-                elif "Exception" in names and (
-                    index == 0 or index != len(node.handlers) - 1
-                ):
+                elif "Exception" in names and (index == 0 or index != len(node.handlers) - 1):
                     reason = "Catch Exception only as a final fallback after specific handlers."
                 else:
                     continue
@@ -183,13 +178,13 @@ class _Validator(ast.NodeVisitor):
             )
         self.generic_visit(node)
 
-    visit_TryStar = visit_Try
+    def visit_TryStar(self, node: ast.TryStar) -> None:
+        self.visit_Try(node)
 
     def _is_cast(self, expr: ast.expr) -> bool:
         return (
             isinstance(expr, ast.Call)
-            and self._symbol(expr.func)
-            in {"cast", "typing.cast", "typing_extensions.cast"}
+            and self._symbol(expr.func) in {"cast", "typing.cast", "typing_extensions.cast"}
             and len(expr.args) == 2
         )
 

@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import argparse
-import json
-import sys
 from collections.abc import Sequence
 from dataclasses import asdict
 from datetime import date
+import json
 from pathlib import Path
+import sys
 
 from vault_core import (
     MAP_FILES,
@@ -28,12 +28,7 @@ from vault_core import (
 )
 
 CommandResult = (
-    AuditResult
-    | LinksResult
-    | RouteResult
-    | SearchResult
-    | SectionResult
-    | SignalsResult
+    AuditResult | LinksResult | RouteResult | SearchResult | SectionResult | SignalsResult
 )
 
 
@@ -108,9 +103,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         index = VaultIndex.build(Path(arguments.vault))
         result = _execute(arguments, index)
     except VaultError as error:
-        print(json.dumps({"error": str(error)}, ensure_ascii=False), file=sys.stderr)
+        sys.stderr.write(json.dumps({"error": str(error)}, ensure_ascii=False) + "\n")
         return 2
-    print(json.dumps(asdict(result), ensure_ascii=False, indent=2))
+    sys.stdout.write(json.dumps(asdict(result), ensure_ascii=False, indent=2) + "\n")
     return 0
 
 
@@ -144,9 +139,7 @@ def _execute(arguments: argparse.Namespace, index: VaultIndex) -> CommandResult:
 
 
 def _add_vault_argument(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument(
-        "--vault", required=True, help="Path to the Markdown vault root."
-    )
+    parser.add_argument("--vault", required=True, help="Path to the Markdown vault root.")
 
 
 def _iso_date(value: str) -> date:

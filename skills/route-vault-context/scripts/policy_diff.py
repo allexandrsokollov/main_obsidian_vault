@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 import subprocess
 import sys
-from pathlib import Path
 
 from python_rules import fingerprints, regressions, violations
 
@@ -61,15 +61,11 @@ def findings(
         if path.suffix not in {".py", ".pyi"} or not path.exists():
             continue
         if path.resolve() != path or not path.is_file() or path.stat().st_size > 2**21:
-            errors.append(
-                f"{name}: check unavailable for link, non-regular or oversized file"
-            )
+            errors.append(f"{name}: check unavailable for link, non-regular or oversized file")
             continue
         text = path.read_text(encoding="utf-8-sig")
         if baseline is not None and name in baseline:
-            errors.extend(
-                f"{name}: {issue}" for issue in regressions(baseline[name], text)
-            )
+            errors.extend(f"{name}: {issue}" for issue in regressions(baseline[name], text))
             continue
         old = ""
         if base and git(root, "ls-tree", "-z", base, "--", f":(literal){name}"):
@@ -105,22 +101,19 @@ def main() -> int:
     parser.add_argument("--base", default="HEAD", help="Trusted baseline commit or ref")
     opts = parser.parse_args()
     try:
-        root = Path(
-            git(Path.cwd(), "rev-parse", "--show-toplevel").decode().rstrip("\n")
-        )
+        root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().rstrip("\n"))
         base = revision(root, opts.base)
         paths = diff_paths(root, base)
         errors = findings(root, paths, base)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        print(
-            f"Could not verify Python changes ({type(exc).__name__}). Check Git base, paths and encoding.",
-            file=sys.stderr,
+        sys.stderr.write(
+            f"Check unavailable ({type(exc).__name__}). Check Git base, paths and encoding." + "\n"
         )
         return 2
     for message in errors:
-        print(message)
-    print(
-        f"{len(paths)} Python files checked against {base[:12]}. {len(errors)} findings."
+        sys.stdout.write(message + "\n")
+    sys.stdout.write(
+        f"{len(paths)} Python files checked against {base[:12]}. {len(errors)} findings." + "\n"
     )
     return int(bool(errors))
 

@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import re
 import stat
-from pathlib import Path
 
 _HEADER = re.compile(r"^\*\*\* (Add|Update|Delete) File: (.+)$", re.MULTILINE)
 _MAX_BYTES = 2 * 1024 * 1024
@@ -44,10 +44,7 @@ def _source(root: Path, target: Path) -> str | None:
 def _unique_position(lines: list[str], context: list[str], start: int) -> int | None:
     found = None
     for index in range(start, len(lines) - len(context) + 1):
-        if (
-            lines[index] == context[0]
-            and lines[index : index + len(context)] == context
-        ):
+        if lines[index] == context[0] and lines[index : index + len(context)] == context:
             if found is not None:
                 return None
             found = index
@@ -105,9 +102,7 @@ def preview(cwd: Path, patch: str) -> list[tuple[Path, str, str | None]]:
     """Return (absolute path, before, after). None means preview unavailable."""
     root = cwd.absolute()
     patch = patch.replace("\r\n", "\n").strip()
-    if not patch.startswith("*** Begin Patch\n") or not patch.endswith(
-        "\n*** End Patch"
-    ):
+    if not patch.startswith("*** Begin Patch\n") or not patch.endswith("\n*** End Patch"):
         return []
     parts = _HEADER.split(patch.removesuffix("\n*** End Patch"))
     changes: list[tuple[Path, str, str | None]] = []
@@ -125,11 +120,7 @@ def preview(cwd: Path, patch: str) -> list[tuple[Path, str, str | None]]:
         try:
             source = _source(root, path)
             before = source or ""
-            if (
-                operation == "Add"
-                and source is None
-                and all(line.startswith("+") for line in body)
-            ):
+            if operation == "Add" and source is None and all(line.startswith("+") for line in body):
                 after = "".join(line[1:] + "\n" for line in body)
             elif operation == "Delete" and source is not None and not body:
                 after = ""

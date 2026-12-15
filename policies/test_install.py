@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
-from pathlib import Path
 
 
 class InstallerTests(unittest.TestCase):
@@ -37,9 +38,7 @@ class InstallerTests(unittest.TestCase):
             "import json, sys\nprint(json.dumps([sys.flags.isolated, *sys.argv[1:]]))"
         )
 
-    def run_cli(
-        self, *args: str, expected: int = 0
-    ) -> subprocess.CompletedProcess[str]:
+    def run_cli(self, *args: str, expected: int = 0) -> subprocess.CompletedProcess[str]:
         result = subprocess.run(
             [sys.executable, "-B", str(self.installer), *args],
             env={**os.environ, "CODEX_HOME": str(self.home)},
@@ -47,7 +46,7 @@ class InstallerTests(unittest.TestCase):
             text=True,
             check=False,
         )
-        self.assertEqual(result.returncode, expected, result.stderr)
+        assert result.returncode == expected, result.stderr
         return result
 
     def test_install_upgrade_and_remove_preserve_foreign_hooks(self) -> None:
@@ -60,25 +59,22 @@ class InstallerTests(unittest.TestCase):
         self.run_cli(*args)
         original = self.config.read_bytes()
         self.run_cli(*args)
-        self.assertEqual(original, self.config.read_bytes())
+        assert original == self.config.read_bytes()
         groups = json.loads(original)["hooks"]
-        self.assertEqual(
-            set(groups),
-            {
-                "SessionStart",
-                "SubagentStart",
-                "UserPromptSubmit",
-                "Stop",
-                "SubagentStop",
-                "PreToolUse",
-                "PostToolUse",
-            },
-        )
-        self.assertEqual(groups["Stop"][0], other)
+        assert set(groups) == {
+            "SessionStart",
+            "SubagentStart",
+            "UserPromptSubmit",
+            "Stop",
+            "SubagentStop",
+            "PreToolUse",
+            "PostToolUse",
+        }
+        assert groups["Stop"][0] == other
         for event, group in groups.items():
             if event in ("PreToolUse", "PostToolUse"):
-                self.assertEqual(group[-1]["matcher"], "^(Bash|apply_patch)$")
-            self.assertEqual(group[-1]["hooks"][0]["timeout"], 10)
+                assert group[-1]["matcher"] == "^(Bash|apply_patch)$"
+            assert group[-1]["hooks"][0]["timeout"] == 10
         command = groups["Stop"][-1]["hooks"][0]["command"]
         (self.source / self.hook).write_text("raise SystemExit(1)")
         result = subprocess.run(
@@ -87,42 +83,35 @@ class InstallerTests(unittest.TestCase):
             text=True,
             check=True,
         )
-        self.assertEqual(
-            json.loads(result.stdout), [1, "--vault", str(self.vault.resolve()), *args]
-        )
+        assert json.loads(result.stdout) == [1, "--vault", str(self.vault.resolve()), *args]
         self.run_cli(*args)
-        updated = json.loads(self.config.read_text())["hooks"]["Stop"][-1]["hooks"][0][
-            "command"
-        ]
-        self.assertNotEqual(command, updated)
-        self.assertRegex(updated, r"^VAULT_HOOK_REVISION=[0-9a-f]{64} ")
-        self.assertEqual((self.target / self.hook).read_text(), "raise SystemExit(1)")
+        updated = json.loads(self.config.read_text())["hooks"]["Stop"][-1]["hooks"][0]["command"]
+        assert command != updated
+        assert re.search(r"^VAULT_HOOK_REVISION=[0-9a-f]{64} ", updated)
+        assert (self.target / self.hook).read_text() == "raise SystemExit(1)"
         self.run_cli("--uninstall")
-        self.assertEqual(json.loads(self.config.read_text()), prior)
-        self.assertEqual(settings.read_text(), "# unchanged")
-        self.assertFalse(self.target.exists())
+        assert json.loads(self.config.read_text()) == prior
+        assert settings.read_text() == "# unchanged"
+        assert not self.target.exists()
 
     def test_uninstall_preserves_new_user_entries_and_refuses_local_skill_changes(
         self,
     ) -> None:
         self.run_cli("--scope", str(self.scope))
         loaded = json.loads(self.config.read_text())
-        loaded["hooks"]["Interrupt"] = [
-            {"hooks": [{"type": "command", "command": "other"}]}
-        ]
+        loaded["hooks"]["Interrupt"] = [{"hooks": [{"type": "command", "command": "other"}]}]
         self.config.write_text(json.dumps(loaded))
         local = self.target / "SKILL.md"
         local.write_text("local change")
         self.run_cli("--scope", str(self.scope), expected=2)
         self.run_cli("--uninstall", expected=2)
-        self.assertEqual(local.read_text(), "local change")
-        self.assertEqual(json.loads(self.config.read_text()), loaded)
+        assert local.read_text() == "local change"
+        assert json.loads(self.config.read_text()) == loaded
         local.write_text("skill")
         self.run_cli("--uninstall")
-        self.assertEqual(
-            json.loads(self.config.read_text()),
-            {"hooks": {"Interrupt": loaded["hooks"]["Interrupt"]}},
-        )
+        assert json.loads(self.config.read_text()) == {
+            "hooks": {"Interrupt": loaded["hooks"]["Interrupt"]}
+        }
 
     def test_upgrade_keeps_user_hook_order_and_detects_manual_edits(self) -> None:
         self.run_cli("--scope", str(self.scope))
@@ -132,26 +121,26 @@ class InstallerTests(unittest.TestCase):
         self.config.write_text(json.dumps(loaded))
         self.run_cli("--scope", str(self.vault))
         upgraded = json.loads(self.config.read_text())
-        self.assertEqual(upgraded["hooks"]["Stop"][-1], other)
+        assert upgraded["hooks"]["Stop"][-1] == other
         upgraded["hooks"]["Stop"][0]["hooks"][0]["timeout"] = 12
         self.config.write_text(json.dumps(upgraded))
         self.run_cli("--uninstall", expected=2)
-        self.assertEqual(json.loads(self.config.read_text()), upgraded)
-        self.assertTrue((self.target / self.hook).is_file())
+        assert json.loads(self.config.read_text()) == upgraded
+        assert (self.target / self.hook).is_file()
 
     def test_symlink_config_is_untouched(self) -> None:
         original = self.home / "other.json"
         original.write_text("{}")
         self.config.symlink_to(original)
         self.run_cli("--scope", str(self.scope), expected=2)
-        self.assertEqual(original.read_text(), "{}")
-        self.assertTrue(self.config.is_symlink())
-        self.assertFalse(self.target.exists())
+        assert original.read_text() == "{}"
+        assert self.config.is_symlink()
+        assert not self.target.exists()
 
     def test_fresh_uninstall_removes_owned_config(self) -> None:
         self.run_cli("--scope", str(self.scope))
         self.run_cli("--uninstall")
-        self.assertFalse(self.config.exists())
+        assert not self.config.exists()
         self.run_cli("--uninstall")
 
     def test_ambiguous_or_invalid_input_leaves_existing_files_untouched(self) -> None:
@@ -160,14 +149,14 @@ class InstallerTests(unittest.TestCase):
         for invalid in ["{", '{"hooks": {}, "hooks": {}}', '{"hooks":{"Stop":{}}}']:
             self.config.write_text(invalid)
             self.run_cli("--scope", str(self.scope), expected=2)
-            self.assertEqual(self.config.read_text(), invalid)
-            self.assertFalse(self.target.exists())
+            assert self.config.read_text() == invalid
+            assert not self.target.exists()
         self.config.write_text("{}")
         self.target.mkdir(parents=True)
         (self.target / "keep").write_text("mine")
         self.run_cli("--scope", str(self.scope), expected=2)
-        self.assertEqual((self.target / "keep").read_text(), "mine")
-        self.assertEqual(self.config.read_text(), "{}")
+        assert (self.target / "keep").read_text() == "mine"
+        assert self.config.read_text() == "{}"
 
 
 if __name__ == "__main__":
