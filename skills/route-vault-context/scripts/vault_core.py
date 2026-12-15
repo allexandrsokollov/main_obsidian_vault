@@ -751,7 +751,9 @@ def _parse_wikilinks(
 ) -> tuple[WikiLink, ...]:
     links: list[WikiLink] = []
     for line_number, line in _visible_lines(lines, frontmatter_end_line):
-        for match in WIKILINK_RE.finditer(line):
+        # Inline shell conditions use the same brackets as Obsidian links.
+        prose = re.sub(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", "", line)
+        for match in WIKILINK_RE.finditer(prose):
             links.append(_wikilink_from_raw(match.group(1), line_number))
     return tuple(links)
 

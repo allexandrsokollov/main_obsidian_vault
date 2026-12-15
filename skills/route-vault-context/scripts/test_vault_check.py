@@ -65,7 +65,12 @@ class VerificationTest(unittest.TestCase):
             contextlib.redirect_stdout(io.StringIO()),
             contextlib.redirect_stderr(io.StringIO()),
         ):
-            return checks.main(list(args))
+            try:
+                return checks.main(list(args))
+            except SystemExit as error:
+                if isinstance(error.code, int):
+                    return error.code
+                raise
 
     @unittest.skipUnless(importlib.util.find_spec("pytest"), "requires pytest")
     def test_fix_uses_actual_test_and_keeps_red_across_production_changes(self) -> None:
@@ -88,8 +93,28 @@ class VerificationTest(unittest.TestCase):
         self.assertNotIn("test", checks.pending(self.root))
         Path("uv.lock").write_text("revision = 1\n")
         self.assertIn("test", checks.pending(self.root))
-        self.test_file.write_text("def test_value() -> None:\n    assert True\n")
-        self.assertIn("red", checks.pending(self.root))
+        self.test_file.write_text(
+            self.test_file.read_text() + "# Explain the boundary.\n"
+        )
+        self.assertNotIn("red", checks.pending(self.root))
+        self.assertIn("review changed RED test", checks.pending(self.root))
+        self.assertIn("test", checks.pending(self.root))
+        review = ("review", "red-test", "--reason")
+        self.assertNotEqual(self.cli(*review, "   "), 0)
+        self.assertIn("review changed RED test", checks.pending(self.root))
+        self.assertEqual(
+            self.cli(
+                *review, "Only added a comment. The failing assertion is unchanged."
+            ),
+            0,
+        )
+        self.assertNotIn("review changed RED test", checks.pending(self.root))
+        self.assertIn("test", checks.pending(self.root))
+        self.assertEqual(self.cli("run", "test", "--", *self.pytest), 0)
+        self.assertNotIn("test", checks.pending(self.root))
+        self.test_file.write_text(self.test_file.read_text().replace("== 15", ">= 0"))
+        self.assertIn("review changed RED test", checks.pending(self.root))
+        self.assertIn("test", checks.pending(self.root))
         self.assertEqual(self.cli("begin", "change"), 0)
         self.assertNotEqual(token, checks.token(self.root))
 
@@ -162,6 +187,18 @@ class VerificationTest(unittest.TestCase):
         with patch.object(checks, "_run_tool", return_value=(0, "")):
             self.assertEqual(self.cli("run", "mutation", "--", "make", "mutation"), 0)
             self.assertIn("review mutation results", checks.pending(self.root))
+            review = ("review", "mutation", "--reason")
+            self.assertNotEqual(self.cli(*review, "   "), 0)
+            self.assertIn("review mutation results", checks.pending(self.root))
+            reason = "Reviewed counter mutations. Both were killed by test_x."
+            self.assertEqual(self.cli(*review, reason), 0)
+            self.assertNotIn("review mutation results", checks.pending(self.root))
+            self.assertNotIn("mutation", checks.pending(self.root))
+            self.assertEqual(self.cli("run", "mutation", "--", "make", "mutation"), 0)
+            self.assertIn("review mutation results", checks.pending(self.root))
+            self.source.write_text("value = 12\n")
+            self.assertNotEqual(self.cli(*review, reason), 0)
+            self.assertIn("mutation", checks.pending(self.root))
 
     def test_static_result_requires_unchanged_tree_and_successful_exit(self) -> None:
         self.cli("begin", "change")

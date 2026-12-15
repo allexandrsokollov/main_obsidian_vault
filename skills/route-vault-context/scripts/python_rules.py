@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import io
 import re
 import tokenize
@@ -25,15 +26,29 @@ class _Finding:
     line: int = field(compare=False)
 
 
+def _key(issue: _Finding) -> str:
+    identity = (issue.rule, issue.context, issue.message)
+    return hashlib.sha256(repr(identity).encode("utf8")).hexdigest()
+
+
+def fingerprints(source: str) -> list[str]:
+    return [_key(issue) for issue in _inspect(source)]
+
+
 def violations(before: str, after: str) -> list[str]:
     """Return only added findings, in source order, preserving duplicates."""
     if before == after:
         return []
-    existing = Counter(_inspect(before))
+    return regressions(fingerprints(before), after)
+
+
+def regressions(baseline: list[str], after: str) -> list[str]:
+    existing = Counter(baseline)
     reports: list[str] = []
     for finding in sorted(_inspect(after), key=lambda item: item.line):
-        if existing[finding]:
-            existing[finding] -= 1
+        key = _key(finding)
+        if existing[key]:
+            existing[key] -= 1
             continue
         reports.append(f"{finding.rule}:{finding.line}: {finding.message}")
     return reports

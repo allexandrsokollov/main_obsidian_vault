@@ -150,7 +150,13 @@ def pre_patch(hook: Hook, command: str) -> Response:
 
 
 def _issues(root: Path, paths: list[Path]) -> list[str]:
-    return findings(root, paths, vault_check.base(root)) if paths else []
+    return (
+        findings(
+            root, paths, vault_check.base(root), vault_check.baseline_findings(root)
+        )
+        if paths
+        else []
+    )
 
 
 def checkouts(hook: Hook, tool: str, command: str, workdir: str) -> set[Path]:

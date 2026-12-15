@@ -5,7 +5,7 @@ import json
 import sys
 from collections.abc import Sequence
 from dataclasses import asdict
-from datetime import date, datetime, timezone
+from datetime import date
 from pathlib import Path
 
 from vault_core import (
@@ -94,7 +94,7 @@ def build_parser() -> argparse.ArgumentParser:
     audit_parser.add_argument(
         "--as-of",
         type=_iso_date,
-        default=datetime.now(tz=timezone.utc).astimezone().date(),
+        default=date.today(),
         help="Audit date in YYYY-MM-DD format; defaults to today.",
     )
 

@@ -15,6 +15,11 @@ import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+if __name__ == "__main__" and sys.flags.isolated:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from policy_diff import debt
+
 MODES = ("change", "fix", "feature")
 REQUIRED = ("test", "format", "lint", "mypy", "basedpyright")
 COMMANDS = {
@@ -54,6 +59,7 @@ class Record:
     receipts: dict[str, dict[str, str]] = field(default_factory=dict)
     node: str = ""
     red_hash: str = ""
+    baseline_findings: dict[str, list[str]] = field(default_factory=dict)
 
 
 def _record_path(root: Path) -> Path:
@@ -71,6 +77,7 @@ def _read(root: Path) -> Record | None:
         state.kind not in MODES
         or not re.fullmatch("(?:[a-f0-9]{40}(?:[a-f0-9]{24})?)?", state.base)
         or not isinstance(state.files, dict)
+        or not isinstance(state.baseline_findings, dict)
         or not isinstance(state.receipts, dict)
         or not re.fullmatch("[a-f0-9]{32}", state.nonce)
         or not isinstance(state.node, str)
@@ -161,6 +168,14 @@ def token(root: Path) -> str:
         return ""
 
 
+def baseline_findings(root: Path) -> dict[str, list[str]]:
+    try:
+        state = _read(root)
+        return state.baseline_findings if state else {}
+    except READ_ERRORS:
+        return {}
+
+
 def changed(root: Path) -> list[Path]:
     try:
         state = _read(root)
@@ -181,16 +196,19 @@ def _remaining(state: Record, files: dict[str, str]) -> list[str]:
     missing = [
         gate for gate in REQUIRED if state.receipts.get(gate, {}).get("digest") != key
     ]
-    if state.kind == "fix" and (
-        not state.node or state.red_hash != files.get(state.node.split("::")[0])
-    ):
-        missing.insert(0, "red")
+    if state.kind == "fix":
+        if not state.node:
+            missing.insert(0, "red")
+        elif (
+            state.red_hash != files.get(state.node.split("::")[0])
+            and state.receipts.get("review red-test", {}).get("digest") != key
+        ):
+            missing.append("review changed RED test")
     if state.kind == "feature":
-        missing.append(
-            "review mutation results"
-            if state.receipts.get("mutation", {}).get("digest") == key
-            else "mutation"
-        )
+        if state.receipts.get("mutation", {}).get("digest") != key:
+            missing.append("mutation")
+        elif state.receipts.get("review mutation", {}).get("digest") != key:
+            missing.append("review mutation results")
     return missing
 
 
@@ -331,9 +349,10 @@ def _verify(root: Path, state: Record, gate: str, argv: list[str]) -> int:
         )
     if gate == "mutation" and "test" in missing:
         raise ValueError("Run tests first")
-    if gate == "red":
-        state.node = ""
-        state.red_hash = ""
+    if gate == "red" and state.node:
+        raise ValueError("RED is already recorded. Review any subsequent test changes.")
+    if gate == "mutation":
+        state.receipts.pop("review mutation", None)
     state.receipts.pop(gate, None)
     _save(root, state)
     parts = _tool(gate, argv)
@@ -387,6 +406,25 @@ def _verify(root: Path, state: Record, gate: str, argv: list[str]) -> int:
     return 0
 
 
+def _review(root: Path, state: Record, subject: str, reason: str) -> int:
+    files = _snapshot(root)
+    label = (
+        "review mutation results"
+        if subject == "mutation"
+        else "review changed RED test"
+    )
+    if label not in _remaining(state, files) or not reason.strip():
+        raise ValueError("A pending review and a specific reason are required")
+    if subject == "red-test" and state.node.split("::")[0] not in files:
+        raise ValueError("Restore the RED test before reviewing the change")
+    state.receipts[f"review {subject}"] = {
+        "digest": _digest(files),
+        "reason": reason.strip(),
+    }
+    _save(root, state)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
@@ -394,6 +432,9 @@ def main(argv: list[str] | None = None) -> int:
     run = actions.add_parser("run")
     run.add_argument("gate", choices=sorted(COMMANDS))
     run.add_argument("command", nargs=argparse.REMAINDER)
+    review = actions.add_parser("review")
+    review.add_argument("subject", choices=("red-test", "mutation"))
+    review.add_argument("--reason", required=True)
     actions.add_parser("status")
     args = parser.parse_args(argv)
     root = Path.cwd().resolve()
@@ -407,17 +448,18 @@ def main(argv: list[str] | None = None) -> int:
         with path.with_suffix(".lock").open("a", encoding="utf-8") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             if args.action == "begin":
-                _save(
-                    root,
-                    Record(
-                        args.kind, secrets.token_hex(16), _head(root), _snapshot(root)
-                    ),
+                state = Record(
+                    args.kind, secrets.token_hex(16), _head(root), _snapshot(root)
                 )
+                state.baseline_findings = debt(root, state.base)
+                _save(root, state)
                 return 0
-            state = _read(root)
-            if state is None:
+            current = _read(root)
+            if current is None:
                 raise ValueError("Use begin before editing")
-            return _verify(root, state, args.gate, args.command)
+            if args.action == "review":
+                return _review(root, current, args.subject, args.reason)
+            return _verify(root, current, args.gate, args.command)
     except BlockingIOError:
         print(
             "A verification command is in progress. Run commands serially.",

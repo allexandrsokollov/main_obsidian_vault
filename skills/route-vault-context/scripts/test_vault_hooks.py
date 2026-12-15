@@ -131,6 +131,17 @@ class HookTests(unittest.TestCase):
             ),
         )
 
+    def test_do_not_report_existing_worktree_debt_as_new(self) -> None:
+        target = self.repo / "pending.py"
+        target.write_text("def old(x): pass\n", encoding="utf-8")
+        self.begin("change")
+        target.write_text("def old(x): pass\nnew = 1\n", encoding="utf-8")
+        args = {"tool_name": "Bash", "tool_input": {"command": "write"}}
+        self.assertEqual({}, self.hook("PostToolUse", **args))
+        self.assertNotIn("PY-TYPES-001", str(self.hook("Stop")))
+        target.write_text("def old(x): pass\ndef new(x): pass\n", encoding="utf-8")
+        self.assertIn("PY-TYPES-001", str(self.hook("PostToolUse", **args)))
+
     def test_child_receives_only_resolved_routes(self) -> None:
         self.hook(
             "UserPromptSubmit", prompt="Fix Python tests. Sample private string AB789."

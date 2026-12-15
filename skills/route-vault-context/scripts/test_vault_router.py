@@ -200,6 +200,12 @@ Other body.
         self.assertNotIn("Other body.", result.content)
         self.assertEqual(result.end_line, 9)
 
+    def test_inline_bash_does_not_become_a_wiki_link(self) -> None:
+        self.write_note("Source.md", "Use `[[ ... ]]` then see [[Target]].")
+        self.write_note("Target.md", "# Target")
+        result = resolve_note_links(self.build_index(), "Source")
+        self.assertEqual([link.status for link in result.links], ["resolved"])
+
     def test_links_report_resolved_broken_and_missing_heading_separately(self) -> None:
         self.write_note(
             "Source.md",
