@@ -123,6 +123,7 @@ class AutoRoutingTest(unittest.TestCase):
         assert "Frontend Changes.md" in result
         assert "Python Guidelines Context Map" in result
         assert "Git and Review.md" in result
+        assert result.index("Frontend Changes.md") < result.index("Git and Review.md")
 
     def test_frontend_route_requires_both_project_and_frontend_hints(self) -> None:
         for task in (
