@@ -41,6 +41,7 @@ The main maps are:
 - [Python Guidelines Context Map](<00 Maps/Python Guidelines Context Map.md>)
 - [Bash Guidelines Context Map](<00 Maps/Bash Guidelines Context Map.md>)
 - [Codex Instruction Map](<00 Maps/Codex Instruction Map.md>)
+- [Delivery and Review Context Map](<00 Maps/Delivery and Review Context Map.md>)
 
 Rules marked **Required** or **Forbidden** are strict unless the user approves
 a documented exception. Other guidance should be reconciled with the target

@@ -147,10 +147,7 @@ The vault compresses rules for retrieval and does not reproduce every upstream e
 ## Git execution boundary
 
 The pinned upstream workflow forbids an AI agent from running any Git command.
-This vault intentionally replaces that restriction with a current-authorization
-boundary. Read-only Git inspection is allowed. Branch, worktree, push, and
-merge-request creation are allowed only when the user currently authorizes them
-and no closer repository instruction forbids them; do not infer authorization
-from an older task. Codex must never merge a pull request or merge request. See
-the active global `AGENTS.md`, [[Workflow and Quality Gates]], and the closest
-repository instructions for the operational boundary.
+The vault adopts the current-authorization boundary in [[Git and Review]] as
+local collaboration policy. Agents carry out authorized Git and review-request
+delivery. A human performs approval and merge. The closest repository
+instructions and current task limits determine which delivery steps are in scope.

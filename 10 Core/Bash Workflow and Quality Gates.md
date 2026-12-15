@@ -14,8 +14,8 @@ tags:
 
 ## Non-negotiable workflow
 
-- Read-only Git inspection is allowed under the repository `AGENTS.md`; Git
-  mutations remain human-only.
+- Use [[Git and Review]] for Git and review-request delivery. Approval and
+  merge are human actions.
 - Tests are written or updated with every behavior change.
 - Behavior fixes use RED and GREEN stages. Keep RED test-only: change
   only the focused behavior test, run it, record the expected behavior failure,

@@ -225,7 +225,7 @@ Required:
 - Validate controlled representative traffic with 100% sampling, then the
   production policy. Expand via service templates and CI rather than copied
   per-service tracing middleware.
-- For Hyperdrive, also use [[Hyperdrive Delivery and Acceptance]]: exact target,
+- For live rollout, also use [[Delivery and Acceptance]]: exact target,
   deployed revision/digest, rollout counts, and business API evidence remain
   separate from tracing, native-ingestion, and backend-navigation evidence.
 

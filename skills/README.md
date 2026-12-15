@@ -75,9 +75,9 @@ like this to their personal Codex instructions:
 
 ```text
 Use the knowledge vault at <absolute-path-to-vault> when relevant. For matching
-Python or Codex-guidance tasks, use $route-vault-context and pass that directory
-as the vault root. If the vault is unavailable, report that before relying on
-memory.
+Python, Codex-guidance, or delivery tasks, use $route-vault-context and pass
+that directory as the vault root. If the vault is unavailable, report that before
+relying on memory.
 ```
 
 The path belongs in personal configuration because checkout locations differ;
@@ -93,7 +93,7 @@ it has a different name.
 python3 -B "$SKILLS_DIR/route-vault-context/scripts/vault_router.py" \
   signals \
   --vault "$VAULT_ROOT" \
-  --map python
+  --map delivery
 ```
 
 Available commands are `signals`, `route`, `search`, `section`, `links`, and

@@ -9,6 +9,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from vault_core import (
+    MAP_FILES,
     AuditResult,
     LinksResult,
     RouteResult,
@@ -46,13 +47,13 @@ def build_parser() -> argparse.ArgumentParser:
         "signals", help="List exact routing signals from a context map."
     )
     _add_vault_argument(signals_parser)
-    signals_parser.add_argument("--map", required=True, choices=("python", "codex"))
+    signals_parser.add_argument("--map", required=True, choices=MAP_FILES)
 
     route_parser = subparsers.add_parser(
         "route", help="Resolve exact task signals into ordered vault sources."
     )
     _add_vault_argument(route_parser)
-    route_parser.add_argument("--map", required=True, choices=("python", "codex"))
+    route_parser.add_argument("--map", required=True, choices=MAP_FILES)
     route_parser.add_argument(
         "--signal",
         action="append",

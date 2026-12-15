@@ -13,9 +13,8 @@ tags:
 
 ## Non-negotiable workflow
 
-- Codex must never merge pull requests, merge requests, or equivalent
-  code-review changes, including through a UI, API, CLI, auto-merge, or merge
-  queue. The final merge is human-only.
+- Use [[Git and Review]] for Git and review-request delivery. Approval and
+  merge are human actions.
 - Tests are written or updated with every behavior change.
 - Behavior fixes use RED and GREEN stages. Keep RED test-only: change
   only the focused behavior test, run it, record the expected behavior failure,

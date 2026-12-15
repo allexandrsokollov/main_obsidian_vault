@@ -327,6 +327,66 @@ custom: value
         self.assertEqual(result["path"], "Guide.md")
         self.assertEqual(result["content"], "## Selected\n\nBody.")
 
+    def test_delivery_cli_lists_and_routes_task_signals(self) -> None:
+        map_path = "00 Maps/Delivery and Review Context Map.md"
+        self.write_note(
+            map_path,
+            """# Delivery and Review Context Map
+
+## Task routing
+
+| Task signal | Load | Stop when |
+|---|---|---|
+| Git delivery | [[Git and Review#Required]] | Review is open |
+| Test performance | [[Test Performance Evidence]] | Baseline compared |
+""",
+        )
+        self.write_note(
+            "10 Core/Git and Review.md", "# Git and Review\n\n## Required\n\nRules.\n"
+        )
+        self.write_note(
+            "30 Playbooks/Test Performance Evidence.md", "# Test Performance Evidence\n"
+        )
+        common = ("--vault", str(self.vault), "--map", "delivery")
+
+        with self.subTest(command="signals"):
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                self.assertEqual(main(("signals", *common)), 0)
+            result = json.loads(stdout.getvalue())
+            self.assertEqual(result["map"], map_path)
+            self.assertEqual(
+                [row["signal"] for row in result["signals"]],
+                ["Git delivery", "Test performance"],
+            )
+
+        with self.subTest(command="route"):
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                self.assertEqual(
+                    main(
+                        (
+                            "route",
+                            *common,
+                            "--signal",
+                            "Git delivery",
+                            "--signal",
+                            "Test performance",
+                        )
+                    ),
+                    0,
+                )
+            result = json.loads(stdout.getvalue())
+            self.assertEqual(result["warnings"], [])
+            self.assertEqual(
+                [(source["path"], source["heading"]) for source in result["sources"]],
+                [
+                    (map_path, None),
+                    ("10 Core/Git and Review.md", "Required"),
+                    ("30 Playbooks/Test Performance Evidence.md", None),
+                ],
+            )
+
     def test_cli_returns_structured_error_for_ambiguous_note(self) -> None:
         self.write_note("A/Duplicate.md", "# First\n")
         self.write_note("B/Duplicate.md", "# Second\n")

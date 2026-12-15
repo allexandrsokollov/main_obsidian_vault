@@ -57,7 +57,7 @@ flowchart TD
 
 | Task signal | Load | Key outcome |
 |---|---|---|
-| Any Python change | [[Clean Code and Architecture]] + [[Linting and Type Checking]] + [[Workflow and Quality Gates]] | Keep code clean; run Ruff, mypy, and BasedPyright with the required baseline or stricter configuration; use Git only for read-only inspection |
+| Any Python change | [[Clean Code and Architecture]] + [[Linting and Type Checking]] + [[Workflow and Quality Gates]] | Keep code clean, run Ruff, mypy, and BasedPyright with the required baseline or stricter configuration, and follow [[Git and Review]] for delivery |
 | New code, refactor, architecture | [[Typing and DTO Contracts]] | Readable boundaries and explicit contracts |
 | New module, one-file organization, module refactor | [[Python Module Organization]] + [[Typing and DTO Contracts]] | Predictable module order, visible public API, minimal import-time behavior, and a cohesive split when needed |
 | Bug fix or behavior change | [[Testing Strategy]] + [[Test Quality Rubric]] + [[Implementation Playbook]] | Reproduce or specify behavior, prove the test is sensitive to the behavior, then verify the fix |
