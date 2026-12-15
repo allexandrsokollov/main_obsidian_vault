@@ -134,6 +134,16 @@ The upstream typing guide contains conflicting phrasings:
 
 Vault interpretation: for a business operation with **five or more parameters**, group related data into a DTO. This follows the stricter body text and example. For a narrow helper, apply judgment from [[Clean Code and Architecture]] and surface any public-API impact.
 
+## Exception handling examples
+
+The handler ordering and examples in [[Clean Code and Architecture#Shared exception translation]]
+and [[Django and DRF Guidelines#Handling multiple lookup failures]] are local
+guidance. The application exception names are illustrative. See
+[Python exception handling](https://docs.python.org/3/tutorial/errors.html#handling-exceptions),
+[Django exceptions](https://docs.djangoproject.com/en/5.2/ref/exceptions/) and
+[HTTPX exception hierarchy](https://www.python-httpx.org/exceptions/#the-exception-hierarchy)
+for the underlying behavior.
+
 ## Framework precedence
 
 - FastAPI configuration uses `pydantic-settings`; Django configuration uses Django's settings module and explicit environment conversion.
