@@ -23,20 +23,14 @@ If the vault is not a Git checkout, set `VAULT_ROOT` to its absolute directory
 instead. `CODEX_HOME` is optional; when it is unset, the examples use the
 standard `.codex` directory in the current user's home directory.
 
-## Install a skill
+## Choose one installation method
 
-The installed vault-router layout should be:
+For automatic routing and checks, use the [scoped installer](../policies/README.md).
+It installs a complete skill snapshot plus runtime hooks. Update that snapshot
+with the installer only. A manual copy is for interactive routing without hooks.
+Keep the two methods separate so the installer can preserve local edits.
 
-```text
-<skills-dir>/route-vault-context/
-├── SKILL.md
-├── agents/
-│   └── openai.yaml
-└── scripts/
-    ├── vault_core.py
-    ├── vault_router.py
-    └── test_vault_router.py
-```
+## Manual skill installation
 
 Copy the complete skill directory, including `SKILL.md`, `agents/`, and
 `scripts/`. Do not copy the scripts separately; their paths are resolved
@@ -75,7 +69,7 @@ like this to their personal Codex instructions:
 
 ```text
 Use the knowledge vault at <absolute-path-to-vault> when relevant. For matching
-Python, Codex-guidance, or delivery tasks, use $route-vault-context and pass
+Python, Bash, Hyperdrive, Codex-guidance or delivery tasks, use $route-vault-context and pass
 that directory as the vault root. If the vault is unavailable, report that before
 relying on memory.
 ```
@@ -85,7 +79,7 @@ keep the placeholder form in files intended to be shared.
 
 ## Run the vault router directly
 
-The scripts require Python 3 and use only the standard library. The examples
+The routing tools use the standard library. Use Python 3.11 or newer. The examples
 use `python3`; use the Python 3 launcher appropriate for the local platform if
 it has a different name.
 
