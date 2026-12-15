@@ -33,7 +33,7 @@ judgment even when it is mandatory. The source section determines its force.
 | [[Workflow and Quality Gates#Before starting codebase work]] | Checkout and index readiness before code exploration in any language |
 | [[Python Guidelines Context Map]] | Design, type contracts, static checks, testing, error handling and framework rules |
 | [[Bash Guidelines Context Map]] | Interpreter contracts, safety, tests and script verification |
-| [[Hyperdrive Context Map]] | Shared contracts, integration, deployment and live acceptance |
+| [[Hyperdrive Context Map]] | Frontend changes, shared contracts, integration, deployment and live acceptance |
 | [[Codex Instruction Map]] | Instruction placement, planning, review descriptions and continuity |
 | [[Delivery and Review Context Map]] | Git, human review, release evidence, test performance and handoffs |
 

@@ -98,6 +98,8 @@ def _signals(prompt: str) -> dict[str, list[str]]:
     if project:
         # A ticket by itself gives no evidence of the implementation language.
         routes["hyperdrive"] = []
+        if mentions(r"front[ -]?end|tsx|jsx"):
+            select("hyperdrive", "Frontend implementation or review")
         if python:
             select("hyperdrive", "Python implementation or review")
         if integration or tracing:
@@ -141,6 +143,7 @@ EXCERPTS = (
         "Check `list_projects`",
     ),
     ("Git and Review", "Required", "Leave formal approval"),
+    ("Frontend Changes", "Before planning", "Identify the target checkout"),
     ("Workflow and Quality Gates", "Non-negotiable workflow", "Behavior fixes"),
     ("Bash Workflow and Quality Gates", "Non-negotiable workflow", "Behavior fixes"),
     ("Clean Code and Architecture", "Forbidden", "Bare `except`"),
