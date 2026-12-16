@@ -32,6 +32,21 @@ Vault summaries are pinned to revision `885b4e41af02a3c432de5086e74d3bd347cc70ca
 - [Settings rules](https://github.com/allexandrsokollov/guidelines-python/blob/885b4e41af02a3c432de5086e74d3bd347cc70ca/django/settings.md) → [[Django and DRF Guidelines]]
 - [Error handling rules](https://github.com/allexandrsokollov/guidelines-python/blob/885b4e41af02a3c432de5086e74d3bd347cc70ca/django/error_handling.md) → [[Django and DRF Guidelines]]
 
+## Supplemental framework dependencies
+
+These official references support the local [[Dependency Injection]] guidance.
+Check the versions installed by the target project.
+
+- [FastAPI dependency lifecycle and scope](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/)
+  and [exception handlers](https://fastapi.tiangolo.com/tutorial/handling-errors/)
+  → [[FastAPI Guidelines#Request dependencies]]
+- [FastStream dependency lifecycle](https://faststream.ag2.ai/latest/getting-started/dependencies/#dependencies-with-yield)
+  and [FastAPI integration](https://faststream.ag2.ai/latest/getting-started/integrations/fastapi/)
+  → [[FastStream Guidelines#Message dependencies]]
+- [FastStream exception middleware](https://faststream.ag2.ai/latest/getting-started/middlewares/exception/)
+  and [acknowledgment policies](https://faststream.ag2.ai/latest/getting-started/acknowledgement/)
+  → [[FastStream Guidelines#RPC replies and event delivery]]
+
 ## Supplemental official Python style sources
 
 These sources support local guidance that is not attributed to the pinned

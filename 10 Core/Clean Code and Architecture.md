@@ -105,6 +105,10 @@ Let unrelated exceptions propagate. Keep logging and HTTP response mapping
 at their owning boundaries. For several handlers on one database lookup,
 see [[Django and DRF Guidelines#Handling multiple lookup failures]].
 
+For repeated handling around injected clients, apply
+[[Dependency Injection#Choosing the translation boundary]] before moving a
+catch into a provider.
+
 ## Design review prompts
 
 - Can a new team member infer intent from names and signatures?

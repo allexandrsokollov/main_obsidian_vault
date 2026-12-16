@@ -26,6 +26,18 @@ tags:
 - Prefer an existing local pattern if it satisfies the strict guidance.
 - Note unrelated defects but do not fix them without scope.
 
+### FastAPI endpoints and FastStream subscribers
+
+1. Trace the handler through its router, providers, canonical factories and
+   registered exception handlers. Compare nearby handlers for repeated work.
+2. Assign construction, translation, transaction completion, cleanup and
+   final rendering to their owners using [[Dependency Injection]].
+3. Reuse or compose typed providers. Keep validation, the service call and
+   successful response mapping in the handler. Follow [[FastAPI Guidelines]]
+   or [[FastStream Guidelines]] for the active resolver.
+4. Trace a failure through the actual entry point. Check the reply or
+   delivery outcome, transaction result and cleanup against the contract.
+
 ## 3. Establish evidence
 
 - Bug fix: reproduce the bug with a focused failing test or command.

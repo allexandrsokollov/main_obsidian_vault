@@ -144,6 +144,18 @@ guidance. The application exception names are illustrative. See
 [HTTPX exception hierarchy](https://www.python-httpx.org/exceptions/#the-exception-hierarchy)
 for the underlying behavior.
 
+## Dependency ownership
+
+[[Dependency Injection]], [[FastStream Guidelines]] and
+[[FastAPI Guidelines#Request dependencies]] express local design choices.
+The framework provides a scope around handler execution. Choosing that
+scope for shared error translation depends on the meaning of the exception
+across all enclosed operations. A typed HTTP translation can live in an HTTP
+provider while a single registered handler serializes it. Existing public
+contracts take precedence over the default example schema. See
+[[Upstream Sources#Supplemental framework dependencies]] for lifecycle
+behavior independent of the pinned Python guide.
+
 ## Framework precedence
 
 - FastAPI configuration uses `pydantic-settings`; Django configuration uses Django's settings module and explicit environment conversion.

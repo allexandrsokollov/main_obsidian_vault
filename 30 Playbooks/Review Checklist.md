@@ -44,6 +44,11 @@ Review for correctness and observable risk before style. Load the applicable not
 ## Framework-specific
 
 - [ ] FastAPI settings and error handling follow [[FastAPI Guidelines]], if applicable.
+- [ ] For [[Dependency Injection]], check which failures reach `yield`,
+      whether every enclosed operation shares the translation policy, and
+      who completes the transaction and releases resources on each exit.
+- [ ] For [[FastStream Guidelines]], verify RPC replies and event retry or
+      acknowledgment behavior separately through the registered subscriber.
 - [ ] Django/DRF settings and error handling follow [[Django and DRF Guidelines]], if applicable.
 - [ ] Endpoints/views remain thin.
 
