@@ -77,17 +77,24 @@ def _inspect(source: str) -> list[_Finding]:
     return validator.findings
 
 
-def _estimate_operations(statement: ast.stmt) -> int:
-    """Estimate straight-line work. Review branching and nested scopes separately."""
-    if isinstance(statement, ast.Return) and (
-        statement.value is None or isinstance(statement.value, (ast.Name, ast.Constant))
-    ):
+def _estimate_logic_lines(node: ast.AST) -> int:
+    """Count decisions and calculations, looking through calls and constructors."""
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
         return 0
-    if isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Constant):
-        return 0
-    if isinstance(statement, (ast.Expr, ast.Assign, ast.AnnAssign, ast.Return)):
-        return max(1, sum(isinstance(n, (ast.Call, ast.IfExp)) for n in ast.walk(statement)))
-    return 1
+    if isinstance(node, ast.AnnAssign):
+        return _estimate_logic_lines(node.value) if node.value else 0
+    if isinstance(node, (ast.BinOp, ast.Compare, ast.BoolOp, ast.UnaryOp, ast.AugAssign)):
+        return 1
+    return _count_embedded_logic(node)
+
+
+def _count_embedded_logic(node: ast.AST) -> int:
+    if isinstance(node, (ast.If, ast.While)):
+        return 1 + sum(map(_estimate_logic_lines, node.body + node.orelse))
+    if isinstance(node, ast.IfExp):
+        return 1 + _estimate_logic_lines(node.body) + _estimate_logic_lines(node.orelse)
+    decision = isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension, ast.match_case))
+    return int(decision) + sum(map(_estimate_logic_lines, ast.iter_child_nodes(node)))
 
 
 def _has_redundant_else(node: ast.If) -> bool:
@@ -161,8 +168,8 @@ class _Validator(ast.NodeVisitor):
     def _review_length(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         if node.name.startswith("test_"):
             return
-        if sum(map(_estimate_operations, node.body)) > 4:
-            self._suggest(node, f"Review {node.name} for more than four logical operations.")
+        if sum(map(_estimate_logic_lines, node.body)) > 5:
+            self._suggest(node, f"Review {node.name} for more than five lines of logic.")
 
     def _positional_parameters(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> list[ast.arg]:
         positional = node.args.posonlyargs + node.args.args

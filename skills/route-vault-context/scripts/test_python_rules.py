@@ -16,38 +16,67 @@ def review(source: str, before: str = "") -> list[str]:
 
 
 class PythonRulesTests(unittest.TestCase):
-    def test_four_operations_are_allowed_and_a_fifth_needs_review(self) -> None:
-        four = '''async def prepare() -> Order:
+    def test_sixth_line_of_logic_needs_review(self) -> None:
+        five = '''async def prepare() -> Order:
     """Return the saved order."""
     draft = await load()
-    if not draft:
+    if draft is None:
         raise Missing()
+    subtotal = draft.quantity * draft.price
+    discount = subtotal * draft.rate
+    net = subtotal - discount
+    tax = net * draft.tax_rate
     order: Order = Order(
         customer=draft.customer,
-        items=draft.items,
+        total=net,
     )
     await save(order)
     return order
 '''
-        five = four.replace("    return order", "    notify(order)\n    return order")
-        assert review(four) == []
-        assert review(five, four) == [
-            "PY-READ-001:1: Review prepare for more than four logical operations."
+        six = five.replace("total=net,", "total=net + tax,")
+        assert review(five) == []
+        assert review(six, five) == [
+            "PY-READ-001:1: Review prepare for more than five lines of logic."
         ]
-        assert review("\n" + five, five) == []
-        assert violations(four, five) == []
-        assert review(five.replace("prepare", "test_prepare")) == []
+        assert review("\n" + six, six) == []
+        assert violations(five, six) == []
+        assert review(six.replace("prepare", "test_prepare")) == []
 
-    def test_calls_and_choices_inside_a_constructor_remain_visible(self) -> None:
-        body = "Order(load(), price(), fee(), left if active else right)"
+    def test_calls_and_construction_only_count_embedded_logic(self) -> None:
+        calls = "Order(load(), price(), fee(), tax(), customer(), address())"
+        choices = ", ".join(["left if active else right"] * 6)
         for action in ("return ", "order = ", "order: Order = ", ""):
             with self.subTest(action=action):
-                assert review(f"def build_order() -> Order: {action}{body}")[0].startswith(
-                    "PY-READ-001:1:"
-                )
-        assert review("def save() -> None: a(); b(); c(); d(); return") == []
-        assert review("def save() -> int: a(); b(); c(); d(); return 1") == []
-        assert review("def save() -> None: a(); b(); c(); d(); return publish()")
+                start = f"def build_order() -> Order: {action}"
+                assert review(start + calls) == []
+                assert review(f"{start}Order({choices})")[0].startswith("PY-READ-001:1:")
+
+    def test_decisions_count_once_and_nested_functions_have_their_own_budget(self) -> None:
+        guards = "if price < 0: return\n" * 5
+        inner = "def apply_discount() -> None:\n    price *= rate\n"
+        body = "def process() -> None:\n" + indent(guards + inner, "    ")
+        assert review(body) == []
+        assert review(body + "    price += tax\n")[0].startswith("PY-READ-001:1:")
+
+    def test_branch_calculations_count_and_annotation_only_lines_do_not(self) -> None:
+        for branch in (
+            "if active:\n    total += fee\nelse:\n    total -= discount\n",
+            "total = total + fee if active else total - discount\n",
+        ):
+            with self.subTest(branch=branch):
+                body = "total: int\ntotal = price * quantity\ntotal -= rebate\n" + branch
+                five = "def quote() -> int:\n" + indent(body, "    ")
+                assert review(five + "    return total\n") == []
+                assert review(five + "    return total + tax\n") == [
+                    "PY-READ-001:1: Review quote for more than five lines of logic."
+                ]
+
+    def test_loop_and_match_decisions_count_inside_the_function(self) -> None:
+        body = "for item in items:\n    publish(item)\nmatch status:\n"
+        cases = "".join(f"    case {index}: handle()\n" for index in range(4))
+        five = "def route() -> None:\n" + indent(body + cases, "    ")
+        assert review(five) == []
+        assert review(five + "        case _: fallback()\n")[0].startswith("PY-READ-001:1:")
 
     def test_redundant_else_requires_a_direct_exit(self) -> None:
         for exit_statement in ("return", "raise Error()", "break", "continue"):

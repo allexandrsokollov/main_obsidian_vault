@@ -136,17 +136,18 @@ Vault interpretation: for a business operation with **five or more parameters**,
 
 ## Function readability
 
-The four-operation limit and counting rules are local Python policy.
-They apply to production functions, including methods and async functions.
-The module guidance still splits files by cohesive responsibility. Extracting
-a clearly named phase can satisfy the function rule even when it has one
-caller. The goal is a readable flow at each abstraction level.
-See [[Code Readability]] and [[Python Module Organization#When to split the module]].
+The local Python rule in [[Code Readability]] deliberately favors very small
+functions. Giving even a single-use action a precise name gives an LLM more
+words to connect the caller to the domain behavior. More definitions and type
+annotations increase code size, and a human reader may need to jump between
+functions. Each name should justify that extra navigation by explaining
+something the caller would otherwise have to infer. File boundaries still
+follow [[Python Module Organization#When to split the module]].
 
-The hook detects a third handler level and surfaces candidates for readability
-review. Review the actual operation count, name and extraction boundary before
-accepting a change. Keep previously authorized exception policy, cleanup and
-transport behavior during refactoring.
+The hook detects a third handler level and suggests functions for review.
+Check the actual lines of logic, names and extraction boundaries by reading
+the code. Preserve exception policy, cleanup and transport behavior when
+refactoring.
 
 ## Exception handling examples
 

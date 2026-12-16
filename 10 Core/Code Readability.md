@@ -15,68 +15,70 @@ tags:
 
 ## Required
 
-- Split production functions after four logical operations. Use guard clauses
-  to keep the normal path flat. Use descriptive verb phrases for names and
-  `raise_if_<condition>` for extracted guards that raise a specific exception.
-- Apply the limit to new or materially changed production functions, methods
-  and async functions, including private helpers. Apply the flatness and
-  naming rules to tests and keep their setup, action and assertions together.
+- Split production functions into small actions. Aim for 1–5 lines of logic.
+  Exclude routine calls and object construction. Count decisions and calculations
+  inside arguments. Name each action with a precise verb and its subject, even
+  for a single caller. Use guard clauses and `raise_if_<condition>` for
+  extracted exception guards.
+- Apply this rule to new or materially changed production functions, including
+  methods, async functions and private helpers. Apply the flatness and naming
+  rules to tests and keep their setup, action and assertions together.
 - Prefer early `return`, `raise`, `continue` or `break` for guard conditions.
   Remove an `else` or `elif` after an unconditional exit when it simplifies
   the flow. Use guards or extract cohesive work to simplify nested loops
   and branches.
-- Give each function one responsibility at one level of abstraction. At five
-  operations, extract a cohesive phase with a useful name even if it has one
-  caller. Preserve operation order and observable behavior.
+- Give each function one responsibility at one level of abstraction. Extract
+  a named action before adding a sixth line of logic. Split earlier when a
+  name would explain a domain rule hidden inside a larger function. Preserve
+  execution order and observable behavior. These names give LLMs more context
+  about what the code does. Extra definitions and type annotations add code
+  and can make the flow harder for people to follow, so each name should
+  explain something a reader would otherwise have to infer.
 - Keep each `try` around the work its handlers own. Use sibling handlers for
   distinct exceptions from the same operation. Split independent recovery
   into sequential blocks or named operations. Preserve cause, catch scope,
   cleanup, transaction ownership and cancellation. Use existing scoped
   providers for shared policies where appropriate. See [[Dependency Injection]].
-- Name the operation and what it acts on, using the repository's conventions.
-  Use precise verbs such as `calculate_available_quota` or
-  `release_expired_reservations`. Name predicates with `is_`, `has_` or
-  `can_` when appropriate. Use a longer name when it adds meaning. Preserve
-  established public names, protocol and framework overrides, properties and
-  Python special methods.
+- Choose names that explain what happens at the call site. Include a condition
+  or result when it distinguishes the action. For example, `release_expired_reservations`
+  tells the reader which reservations are released. `process_items` leaves
+  that decision hidden. Use `is_`, `has_` or `can_` for predicates where
+  appropriate. Preserve established public names, protocol and framework
+  overrides, properties and Python special methods.
 
-## Counting logical operations
+## Counting lines of logic
 
-- Count each meaningful action or control decision. A guard and its immediate
-  exit count together. Count substantive work within a branch, loop, handler
-  or cleanup separately from its decision. A `try` or `finally` keyword adds
-  no operation by itself.
-- A call and the assignment of its result count together. A multiline
-  constructor using prepared values counts once. Count independent lookups,
-  calculations, decisions and effects inside arguments or expressions.
-  Returning an already prepared value adds no operation. A return expression
-  that performs work counts that work.
-- Exclude comments, docstrings, whitespace, signatures, decorators and line
-  wrapping. Read the function's behavior to confirm the count.
+- Count each distinct decision, calculation or transformation as one line of
+  logic. A guard and its immediate exit count together. Count the logic in
+  a branch, loop, handler or cleanup separately. Packing independent decisions
+  into one expression leaves their count unchanged.
+- Calls, awaits, construction from prepared values, simple assignments and
+  returns add zero by themselves. Count any logic inside them. For example,
+  `Order(total=total)` adds zero and `Order(total=price * quantity)` adds one.
+  A function that only coordinates named calls may have zero lines of logic.
+- Ignore signatures, type annotations, decorators, comments, docstrings,
+  whitespace and line wrapping. Read the behavior to confirm the count.
 
-### Four and five operations
+### Naming a calculation used once
 
-Loading a draft, rejecting its absence, building a submission and saving
-it are four operations. Adding a notification would make five. Extract
-preparation as one meaningful phase.
+The guard in `prepare_order_submission` counts as one line. Loading the draft
+and building the submission add none. The helper makes the unit of the total clear at
+the call site even though the calculation fits inside the constructor.
 
 ```python
-async def submit_order(order_id: UUID) -> Submission:
-    submission = await prepare_order_submission(order_id)
-    await save_order_submission(submission)
-    await publish_order_submission(submission)
-    return submission
-
-
 async def prepare_order_submission(order_id: UUID) -> Submission:
     draft = await load_order_draft(order_id)
     if draft is None:
         raise OrderDraftNotFoundError(order_id)
     return Submission(
         order_id=order_id,
-        customer_id=draft.customer_id,
-        items=draft.items,
+        total=calculate_order_total_in_cents(draft),
     )
+
+
+def calculate_order_total_in_cents(draft: OrderDraft) -> int:
+    subtotal = draft.unit_price_in_cents * draft.quantity
+    return subtotal - draft.discount_in_cents
 ```
 
 ## Exception guards and factories
@@ -122,7 +124,7 @@ async def load_order(order_id: UUID) -> Order:
   the same function, class or module scope. Count nesting through all suites
   in the enclosing blocks. Cleanup-only `try/finally` adds no handler level.
   Nested function and class declarations begin separate scopes.
-- Do not disguise operations in dense expressions, use step-number helpers,
+- Do not hide logic in dense expressions, use step-number helpers,
   add forwarding functions or introduce classes solely to meet the limit.
 - Do not use generic raising helpers that hide the failure condition or
   duplicate an existing error policy.

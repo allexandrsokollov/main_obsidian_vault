@@ -28,8 +28,9 @@ Review for correctness and observable risk before style. Load the applicable not
   [[Python Module Organization]] and performs no surprising import-time work.
 - [ ] Side effects are isolated from complex branching.
 - [ ] Exception translation happens at a boundary and preserves cause.
-- [ ] Each new or materially changed production function has at most four
-      logical operations. Each split names a cohesive operation.
+- [ ] New or materially changed production functions target 1–5 lines of logic.
+      Count decisions and calculations inside calls and constructors. Pure
+      coordination can have zero. Each helper names an action at the call site.
 - [ ] Guard clauses keep the normal path flat. Exception handling scopes
       preserve cleanup and failure behavior.
 - [ ] Names communicate the operation and its subject. Extracted exception
