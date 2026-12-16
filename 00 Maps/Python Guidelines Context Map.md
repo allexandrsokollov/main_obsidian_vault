@@ -19,13 +19,15 @@ For deciding whether guidance belongs in Personalization, `AGENTS.md`, a prompt,
 ## Always load
 
 1. [[Clean Code and Architecture]]
-2. [[Linting and Type Checking]]
-3. [[Workflow and Quality Gates]]
-4. The task-specific notes selected below
+2. [[Code Readability]]
+3. [[Linting and Type Checking]]
+4. [[Workflow and Quality Gates]]
+5. The task-specific notes selected below
 
 ```mermaid
 flowchart TD
     A["Python task"] --> C["Clean Code and Architecture"]
+    A --> R1["Code Readability"]
     A --> L["Linting and Type Checking"]
     A --> W["Workflow and Quality Gates"]
     A --> T{"Task context"}
@@ -62,7 +64,7 @@ flowchart TD
 
 | Task signal | Load | Key outcome |
 |---|---|---|
-| Any Python change | [[Clean Code and Architecture]] + [[Linting and Type Checking]] + [[Workflow and Quality Gates]] | Keep code clean, run Ruff, mypy, and BasedPyright with the required baseline or stricter configuration, and follow [[Git and Review]] for delivery |
+| Any Python change | [[Clean Code and Architecture]] + [[Code Readability]] + [[Linting and Type Checking]] + [[Workflow and Quality Gates]] | Check flat control flow, function size and names. Run Ruff, mypy and BasedPyright with the required baseline or stricter configuration and follow [[Git and Review]] for delivery |
 | New code, refactor, architecture | [[Typing and DTO Contracts]] | Readable boundaries and explicit contracts |
 | New module, one-file organization, module refactor | [[Python Module Organization]] + [[Typing and DTO Contracts]] | Predictable module order, visible public API, minimal import-time behavior, and a cohesive split when needed |
 | Bug fix or behavior change | [[Testing Strategy]] + [[Test Quality Rubric]] + [[Implementation Playbook]] | Reproduce or specify behavior, prove the test is sensitive to the behavior, then verify the fix |
@@ -97,6 +99,8 @@ Apply guidance in this order:
 Do not use a local pattern to justify a behavior that an applicable strict rule explicitly forbids. If rules genuinely conflict or would change a public contract, stop and surface the conflict.
 
 ## Minimal context bundles
+
+Include the **Always load** notes in every Python bundle, including reviews.
 
 ### Framework-agnostic change
 

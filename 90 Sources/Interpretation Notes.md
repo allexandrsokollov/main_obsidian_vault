@@ -134,6 +134,20 @@ The upstream typing guide contains conflicting phrasings:
 
 Vault interpretation: for a business operation with **five or more parameters**, group related data into a DTO. This follows the stricter body text and example. For a narrow helper, apply judgment from [[Clean Code and Architecture]] and surface any public-API impact.
 
+## Function readability
+
+The four-operation limit and counting rules are local Python policy.
+They apply to production functions, including methods and async functions.
+The module guidance still splits files by cohesive responsibility. Extracting
+a clearly named phase can satisfy the function rule even when it has one
+caller. The goal is a readable flow at each abstraction level.
+See [[Code Readability]] and [[Python Module Organization#When to split the module]].
+
+The hook detects a third handler level and surfaces candidates for readability
+review. Review the actual operation count, name and extraction boundary before
+accepting a change. Keep previously authorized exception policy, cleanup and
+transport behavior during refactoring.
+
 ## Exception handling examples
 
 The handler ordering and examples in [[Clean Code and Architecture#Shared exception translation]]

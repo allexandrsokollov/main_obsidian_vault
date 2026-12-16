@@ -192,7 +192,7 @@ python3 -B -m unittest discover -s policies
 ```
 
 The vault's [local mutation target](policies/README.md#run-mutation-tests-locally)
-covers only `auto_route.py` against `test_auto_route.py`. On macOS or Linux
+covers `auto_route.py` and `python_rules.py` against their focused tests. On macOS or Linux
 with make, uv, uvx and jq, run `PYTHON=3.13 make mutation` or
 `PYTHON=3.14 make mutation`. Inspect the reports in the printed temporary
 directory for survivors and uncovered code.

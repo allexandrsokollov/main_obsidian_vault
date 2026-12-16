@@ -15,6 +15,16 @@ VAULT = Path(__file__).resolve().parents[3]
 
 
 class AutoRoutingTest(unittest.TestCase):
+    def test_readability_is_part_of_every_python_route(self) -> None:
+        for prompt in ("Refactor orders.py", "Review Python", "Add a FastStream subscriber"):
+            with self.subTest(prompt=prompt):
+                result = context(VAULT, prompt)
+                assert result.count("10 Core/Code Readability.md") == 1
+                assert "four logical operations" in result
+                assert "guard clauses" in result
+                assert "raise_if_" in result
+        assert "Code Readability.md" not in context(VAULT, "Review Bash")
+
     def test_extended_cli_routes_include_the_required_notes(self) -> None:
         for name, signal, note in [
             ("bash", "Code review", "10 Core/Bash Design and Safety.md"),

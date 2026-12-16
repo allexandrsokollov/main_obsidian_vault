@@ -20,6 +20,8 @@ Production code should be easy to read, easy to change, and hard to misuse.
 - Prefer explicit, straightforward control flow and intent-revealing domain names.
 - Give each function one responsibility and one abstraction level.
 - Prefer guard clauses over deep nesting.
+- Apply the function size, naming and error extraction rules in
+  [[Code Readability]] to new or materially changed functions.
 - Use explicit domain models and DTOs for structured data.
 - Separate transport schemas, domain entities, and ORM models.
 - Keep business logic independent of HTTP, framework, request, and ORM primitives.
@@ -116,7 +118,7 @@ catch into a provider.
 - Are domain policy and infrastructure concerns separated?
 - Are structured inputs and outputs explicit contracts?
 - Is every error either handled, translated with cause, or allowed to surface intentionally?
-- Is an abstraction removing repeated knowledge, or merely hiding a single use?
+- Does the extraction name a cohesive phase or remove repeated knowledge?
 
 Related: [[Python Module Organization]] · [[Typing and DTO Contracts]] ·
 [[Testing Strategy]] · [[FastAPI Guidelines]] · [[Django and DRF Guidelines]]

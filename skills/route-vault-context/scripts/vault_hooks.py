@@ -150,11 +150,15 @@ def pre_patch(hook: Hook, command: str) -> Response:
     return {}
 
 
-def _issues(root: Path, paths: list[Path]) -> list[str]:
-    return (
-        findings(root, paths, vault_check.base(root), vault_check.baseline_findings(root))
-        if paths
-        else []
+def _issues(root: Path, paths: list[Path], *, include_advice: bool = False) -> list[str]:
+    if not paths:
+        return []
+    return findings(
+        root,
+        paths,
+        vault_check.base(root),
+        vault_check.baseline_findings(root),
+        include_advice=include_advice,
     )
 
 
@@ -201,32 +205,61 @@ def file_stamp(root: Path) -> str:
     return digest.hexdigest()
 
 
+def _record_stamp(hook: Hook, root: Path, stamp: Path) -> None:
+    hook.state.mkdir(mode=0o700, parents=True, exist_ok=True)
+    stamp.write_text(file_stamp(root), encoding="ascii")
+
+
+def _changed_since_call(root: Path, stamp: Path) -> bool:
+    before = stamp.read_text(encoding="ascii")
+    stamp.unlink(missing_ok=True)
+    return before != file_stamp(root)
+
+
+def _review_edits(hook: Hook, root: Path) -> list[str]:
+    paths = vault_check.changed(root)
+    if not paths:
+        return []
+    hook.remember(root)
+    return _issues(root, paths, include_advice=True)
+
+
+def _review_recorded_call(hook: Hook, root: Path, stamp: Path) -> list[str]:
+    if not stamp.exists():
+        return _review_edits(hook, root)
+    if not _changed_since_call(root, stamp):
+        return []
+    hook.remember(root)
+    return _review_against_baseline(root)
+
+
+def _review_against_baseline(root: Path) -> list[str]:
+    if not vault_check.token(root):
+        return [
+            "Missing pre-edit baseline. Inspect the actual diff "
+            "with policy_diff.py. Do not claim an earlier RED."
+        ]
+    return _issues(root, vault_check.changed(root), include_advice=True)
+
+
+def _stamp_path(hook: Hook, root: Path, call: str) -> Path:
+    key = hashlib.sha256((call + str(root)).encode()).hexdigest()
+    return hook.state / ("tool-" + key)
+
+
+def _observe_checkout(hook: Hook, root: Path, call: str) -> list[str]:
+    if not call:
+        return _review_edits(hook, root)
+    stamp = _stamp_path(hook, root, call)
+    if hook.event == "PreToolUse":
+        _record_stamp(hook, root, stamp)
+        return []
+    return _review_recorded_call(hook, root, stamp)
+
+
 def observe(hook: Hook, roots: set[Path], call: str) -> Response:
-    issues: list[str] = []
-    for root in roots:
-        if call:
-            key = hashlib.sha256((call + str(root)).encode()).hexdigest()
-            stamp = hook.state / ("tool-" + key)
-            if hook.event == "PreToolUse":
-                hook.state.mkdir(mode=0o700, parents=True, exist_ok=True)
-                stamp.write_text(file_stamp(root), encoding="ascii")
-                continue
-            if stamp.exists():
-                before = stamp.read_text(encoding="ascii")
-                stamp.unlink(missing_ok=True)
-                if before == file_stamp(root):
-                    continue
-                hook.remember(root)
-                if not vault_check.token(root):
-                    issues.append(
-                        "Missing pre-edit baseline. Inspect the actual diff "
-                        "with policy_diff.py. Do not claim an earlier RED."
-                    )
-                    continue
-        paths = vault_check.changed(root)
-        if paths:
-            hook.remember(root)
-            issues.extend(_issues(root, paths))
+    issues = [issue for root in roots for issue in _observe_checkout(hook, root, call)]
+    issues.sort(key=lambda issue: ": PY-READ-001:" in issue)
     return hook.additional("\n".join(issues[:6]))
 
 

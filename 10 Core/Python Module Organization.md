@@ -55,6 +55,8 @@ sections or headings merely to reproduce this list.
   before their consumers.
 - Apply the typed-contract and function-design rules from
   [[Typing and DTO Contracts]] and [[Clean Code and Architecture]].
+- Keep helpers extracted for [[Code Readability]] near their entry point.
+  Keep private helpers in the same module when they share its responsibility.
 - Put executable behavior in `main()` and protect it with the `__name__` guard
   so importing, documentation, and tests do not run the program.
 

@@ -91,6 +91,50 @@ class HookTests(unittest.TestCase):
         assert "Workflow and Quality" in str(self.hook("SubagentStart"))
         assert self.hook("Stop") == {}
 
+    def test_readability_review_is_advisory_but_third_handler_blocks(self) -> None:
+        self.begin("change")
+        source = "def run() -> None:\n" + "    read()\n" * 5
+        assert self.patch("example.py", source.strip().replace("\n", "\n+")) == "{}"
+        (self.repo / "example.py").write_text(source, encoding="utf-8")
+        review = self.hook("PostToolUse", tool_name="Bash", tool_input={"command": "write"})
+        assert "PY-READ-001" in str(review)
+        assert "PY-READ-001" not in str(self.hook("Stop"))
+        nested = """try:
+    try:
+        try: read()
+        except KeyError: raise
+    except ValueError: raise
+except OSError: raise"""
+        assert "PY-NEST-001" in self.patch("other.py", nested.replace("\n", "\n+"))
+
+    def test_post_edit_review_covers_complex_raises_and_redundant_else(self) -> None:
+        self.begin("change")
+        source = """def load(active: bool) -> int:
+    if not active:
+        raise InactiveError(
+            user_id=user.id,
+            reason="locked",
+        )
+    else:
+        return 1
+"""
+        (self.repo / "example.py").write_text(source, encoding="utf-8")
+        review = str(self.hook("PostToolUse", tool_name="Bash", tool_input={"command": "write"}))
+        assert "raise_if_" in review
+        assert "else" in review
+
+    def test_multiple_advisories_cannot_crowd_out_a_blocker(self) -> None:
+        self.begin("change")
+        source = "".join(
+            f"def load_{index}() -> None: a(); b(); c(); d(); e()\n" for index in range(8)
+        )
+        path = self.repo / "example.py"
+        path.write_text(source + "def finish(): pass\n", encoding="utf-8")
+        response = str(self.hook("PostToolUse", tool_name="Bash", tool_input={"command": "write"}))
+        assert response.index("PY-TYPES-001") < response.index("PY-READ-001")
+        assert "PY-TYPES-001" in str(self.hook("Stop"))
+        assert "PY-READ-001" not in str(self.hook("Stop"))
+
     def test_production_patch_requires_checkpoint_for_fix(self) -> None:
         assert "begin" in self.patch("example.py", "x = 1")
         self.begin("fix")

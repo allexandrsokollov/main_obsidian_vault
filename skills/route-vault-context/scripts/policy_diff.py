@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from python_rules import fingerprints, regressions, violations
+from python_rules import fingerprints, regressions
 
 
 def git(root: Path, *args: str) -> bytes:
@@ -53,6 +53,8 @@ def findings(
     paths: list[Path],
     base: str,
     baseline: dict[str, list[str]] | None = None,
+    *,
+    include_advice: bool = False,
 ) -> list[str]:
     """Compare regular worktree files only. Missing baselines mean a new file."""
     errors: list[str] = []
@@ -64,14 +66,24 @@ def findings(
             errors.append(f"{name}: check unavailable for link, non-regular or oversized file")
             continue
         text = path.read_text(encoding="utf-8-sig")
-        if baseline is not None and name in baseline:
-            errors.extend(f"{name}: {issue}" for issue in regressions(baseline[name], text))
-            continue
-        old = ""
-        if base and git(root, "ls-tree", "-z", base, "--", f":(literal){name}"):
-            old = git(root, "cat-file", "blob", f"{base}:{name}").decode("utf-8-sig")
-        errors.extend(f"{name}: {issue}" for issue in violations(old, text))
+        prior = _previous_findings(root, name, base, baseline)
+        reports = regressions(prior, text, include_advice=include_advice)
+        errors.extend(f"{name}: {issue}" for issue in reports)
     return errors
+
+
+def _previous_findings(
+    root: Path, name: str, base: str, baseline: dict[str, list[str]] | None
+) -> list[str]:
+    if baseline is not None and name in baseline:
+        return baseline[name]
+    return fingerprints(_read_original(root, name, base))
+
+
+def _read_original(root: Path, name: str, base: str) -> str:
+    if not base or not git(root, "ls-tree", "-z", base, "--", f":(literal){name}"):
+        return ""
+    return git(root, "cat-file", "blob", f"{base}:{name}").decode("utf-8-sig")
 
 
 def diff_paths(root: Path, base: str) -> list[Path]:

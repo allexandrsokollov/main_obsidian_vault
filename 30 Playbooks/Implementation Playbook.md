@@ -50,10 +50,20 @@ tags:
 - Keep domain logic independent from framework and infrastructure details.
 - Use explicit typed contracts for structured data.
 - Centralize settings and transport error mapping at application boundaries.
-- Avoid new abstraction until it removes repeated domain knowledge.
+- Extract a cohesive phase when it makes the caller clearer or when it
+  centralizes repeated domain knowledge. Follow [[Code Readability]].
 - When minimal code is required, compare a direct edit with the proposed
   abstraction and choose the smaller design that satisfies the acceptance
   matrix.
+
+### Review readability
+
+1. Count logical operations in each new or materially changed production
+   function. Split at five by extracting cohesive work.
+2. Flatten branches with guard clauses and keep exception handling close to
+   its operation. Name extracted guards and factories for the failure they own.
+3. Check names, abstraction level and the reason for each helper. Verify
+   that splitting preserved error, cleanup and transaction behavior.
 
 ## 5. Verify progressively
 

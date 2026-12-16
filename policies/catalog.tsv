@@ -114,11 +114,12 @@ V-4F5A7E05848B	workflow	review	-	policy	00 Maps/Policy Index.md	Maintain a rule	
 V-F60B917E74B6	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Python Guidelines Context Map	7cd97cb9ba8f31ca
 V-51BDA82E1B78	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Python Guidelines Context Map	7d629fc96169da02
 V-9DE5F42CC513	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	a9222ddb0ac904e1
-V-6E7E9185AF94	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	7551ac1dc2eb87c2
-V-816DBDFEC9AA	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	67f7034862e23449
-V-12C7E13F6E0E	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	63ca6924f58aa4b3
-V-571BFAC93AA0	reference	reference	-	python	00 Maps/Python Guidelines Context Map.md	Always load	03d5b657aaef5b07
-V-9561D8D9ECCD	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	c1578d08f9fc8333
+V-DF73983363E0	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	16a3d3a754d15a4d
+V-6E7E9185AF94	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	dc5c8a76f442d4e7
+V-816DBDFEC9AA	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	368717b7c32e2ded
+V-12C7E13F6E0E	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	2839306bb6cb552c
+V-571BFAC93AA0	reference	reference	-	python	00 Maps/Python Guidelines Context Map.md	Always load	e9b7aa1cf9b141d2
+V-9561D8D9ECCD	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	883a334b41bec86f
 V-62A6AB97F3C2	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	9ae402fd21d1433b
 V-1C318072D3FA	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	1dabfb48ade162db
 V-A67B713A12A6	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	31f5f1eef1dd18c2
@@ -146,6 +147,7 @@ V-3AD8322C1777	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	P
 V-89A28F28BE0E	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Precedence	7fa30c298f6e005a
 V-8422C9A81944	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Precedence	18b6956db41d10b9
 V-129931D6C344	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Precedence	9ff3e0d9c80ed02a
+V-865DF43A9EDF	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles	41b1fa736a9e3a58
 V-94AEBED7C2AC	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Framework-agnostic change	4160eadd6b0f811d
 V-65A5363EBF34	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Module creation or organization	9b825f71b7b63e11
 V-EEA2540D72F4	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / FastAPI change	e25f3b207092edcc
@@ -349,6 +351,7 @@ V-79293717A3CB	preference	review	-	python	10 Core/Clean Code and Architecture.md
 V-FB412D8DCDC8	preference	review	-	python	10 Core/Clean Code and Architecture.md	Required	b17133a0af3abf5a
 V-1F31DEA129ED	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	1c6fabd127eb8354
 V-60D3F82F632D	preference	review	-	python	10 Core/Clean Code and Architecture.md	Required	b630cdaaa370766a
+V-0B4EAD617D66	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	5635247a34bfa784
 V-DACA3374CAAE	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	f1c0a90da6bccd98
 V-9A2C11A2B840	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	af7b62f8f30f1199
 V-F39A2E9EF641	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	bc07a40887504dc4
@@ -387,7 +390,24 @@ V-52F3BB91F199	workflow	review	-	python	10 Core/Clean Code and Architecture.md	D
 V-C1E60B2FF1D2	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	23ef1ade03e896dd
 V-CFA1D7CC3B12	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	e466cc72317d7a7d
 V-50602F3C16D2	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	70670658510ce0d6
-V-688254A37F96	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	12bbfc08c54f7d38
+V-688254A37F96	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	212fa361337b537d
+V-847E21793565	required	validator+review	PY-READ-001	python	10 Core/Code Readability.md	Required	6838cfda1772e19d
+V-09F306059E96	required	review	-	python	10 Core/Code Readability.md	Required	b001ab21607ddbaa
+V-8BA63DB20429	required	validator+review	PY-READ-001	python	10 Core/Code Readability.md	Required	3d06fb022380143a
+V-A6F9CB6B0E16	required	review	-	python	10 Core/Code Readability.md	Required	829252ed6340f9e2
+V-F9628B5AE2E8	required	validator+review	PY-READ-001	python	10 Core/Code Readability.md	Required	e65f4826a951086d
+V-7ED80648ECD5	required	review	-	python	10 Core/Code Readability.md	Required	63bfed45de71bd87
+V-EC0F59891BD9	required	review	-	python	10 Core/Code Readability.md	Counting logical operations	a7e2ac5b3ce65ae1
+V-AABEFDAAC5B3	required	review	-	python	10 Core/Code Readability.md	Counting logical operations	ddc3f642ee1c8fc6
+V-238B323A27B3	required	review	-	python	10 Core/Code Readability.md	Counting logical operations	c0c38d417953567b
+V-3CF023BBF278	reference	reference	-	python	10 Core/Code Readability.md	Counting logical operations / Four and five operations	fb5166f8252f7c21
+V-5F45C6489166	reference	reference	-	python	10 Core/Code Readability.md	Counting logical operations / Four and five operations	8fe1000b9004d95e
+V-D4B410BF70BD	required	validator+review	PY-READ-001	python	10 Core/Code Readability.md	Exception guards and factories	2a4fa17c4faf0af0
+V-F783DBF3D64C	required	review	-	python	10 Core/Code Readability.md	Exception guards and factories	44e9c6df4505f5f0
+V-0F7F52D1AAB4	reference	reference	-	python	10 Core/Code Readability.md	Exception guards and factories	2708a6f04847924f
+V-04C0FCCDFBDC	forbidden	validator+review	PY-NEST-001	python	10 Core/Code Readability.md	Forbidden	c5d3a4c2d18a79d7
+V-D65CDDE87759	forbidden	review	-	python	10 Core/Code Readability.md	Forbidden	8e8a5e4e1d33af49
+V-D22BAF5E5870	forbidden	review	-	python	10 Core/Code Readability.md	Forbidden	f684197b88dbb9fa
 V-D8556D0DBA1B	required	review	-	python	10 Core/Distributed Tracing.md	Scope and authority	872455798de3701e
 V-C67133E6B6EB	required	review	-	python	10 Core/Distributed Tracing.md	Scope and authority	4578b535045675b9
 V-42B1305C2CE0	reference	reference	-	python	10 Core/Distributed Tracing.md	Ownership and propagation	5de693b9430ff261
@@ -567,6 +587,7 @@ V-4B21FD5559C0	required	validator+review	PY-IMPORT-001	python	10 Core/Python Mod
 V-C9290A3A16E4	required	review	-	python	10 Core/Python Module Organization.md	Required	90c4362dd00dfd05
 V-3D669D98B4B6	preference	review	-	python	10 Core/Python Module Organization.md	Required	801382dbdf14fd66
 V-DBFC354F916D	required	review	-	python	10 Core/Python Module Organization.md	Required	56a454d331fd2819
+V-A33EB6D354C3	required	review	-	python	10 Core/Python Module Organization.md	Required	a5c2dc21b8935b7e
 V-DE333D3EBA33	required	review	-	python	10 Core/Python Module Organization.md	Required	22a94e21308f3131
 V-7D4ED57520CA	forbidden	review	-	python	10 Core/Python Module Organization.md	When to split the module	e31a45eba41df5d6
 V-62027697FA33	workflow	review	-	python	10 Core/Python Module Organization.md	Review checklist	f221b12424d5e304
@@ -1034,8 +1055,11 @@ V-09F334A0122C	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	
 V-AD1C3DBD82A4	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	85e3479f7d0c0c89
 V-630A4352CD21	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	e3c4390aa7527c65
 V-775A1A56438B	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	18e9d1463e63966f
-V-3277E0A35820	forbidden	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	22ae6f2ee1739bba
+V-3277E0A35820	required	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	7f790ffcc804b687
 V-C1C96A46374F	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	a258f305672c30ed
+V-09C3345E14DF	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally / Review readability	6356fc7b78f3529c
+V-A02C20EFF481	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally / Review readability	d0547e5c2f201b7b
+V-BEA90689F1CC	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally / Review readability	ac752c54135e3b4a
 V-A9563DFEA2B6	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	0396a6f049c21fb3
 V-9282FA4B96F4	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	2fe8362373b37fe1
 V-997C1CC8022C	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	3b89504a10662206
@@ -1058,7 +1082,10 @@ V-893F8E4AC310	workflow	review	-	python	30 Playbooks/Review Checklist.md	Archite
 V-D7DEB1E1DC2C	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	2226eed381a35243
 V-7A462543DD75	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	e6c21f45530fd704
 V-DEDCA95B6972	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	d58523319e6e0068
-V-4118B479ACD5	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	3af278d5990993c9
+V-B31B7DC0AC89	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	467d5a54bfb9fc49
+V-FDC9BF7D5943	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	0fed1cf635f155d9
+V-80EB7F26D396	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	b90296b6acfacc93
+V-4118B479ACD5	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	e2aaf9231e1d148b
 V-165227DDBF14	workflow	review	-	python	30 Playbooks/Review Checklist.md	Tests	f1d111c770c1846a
 V-FF83459DDC18	workflow	review	-	python	30 Playbooks/Review Checklist.md	Tests	73a1f8686657e172
 V-616E89E48C68	workflow	review	-	python	30 Playbooks/Review Checklist.md	Tests	d6632c887b9bcd56
@@ -1225,6 +1252,8 @@ V-DFF64082F22C	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Functi
 V-FA22CDA35715	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	cd84b906d1751813
 V-6730DF30CF87	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	d8c6634f3aafec3e
 V-121989965F35	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	7432c8666c13d5ca
+V-5DAF9AF19F69	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Function readability	29071724eff550d5
+V-D4955C836E04	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Function readability	26225c9434d671e7
 V-26E2DAB40D99	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Exception handling examples	d9453647a57ca3b7
 V-75B7CC74FA10	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Dependency ownership	414e6d55b4308441
 V-641CA0FA410F	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Framework precedence	5cb3c72c6d6b545c
