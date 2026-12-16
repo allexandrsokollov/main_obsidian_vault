@@ -156,6 +156,7 @@ EXCERPTS = (
     ("Workflow and Quality Gates", "Non-negotiable workflow", "Behavior fixes"),
     ("Bash Workflow and Quality Gates", "Non-negotiable workflow", "Behavior fixes"),
     ("Clean Code and Architecture", "Forbidden", "Bare `except`"),
+    ("Code Readability", "Required", "Split production functions"),
     ("Dependency Injection", "Provider choice", "Prefer a single `yield`"),
     ("Typing and DTO Contracts", "Function signatures", "Type every argument"),
     ("Workflow and Quality Gates", "Non-negotiable workflow", "Applicable tests"),

@@ -1,12 +1,177 @@
 from __future__ import annotations
 
 import re
+from textwrap import indent
 import unittest
 
-from python_rules import violations
+from python_rules import fingerprints, regressions, violations
+
+
+def wrap_in_handler(body: str) -> str:
+    return "try:\n" + indent(body, "    ") + "except KeyError:\n    raise\n"
+
+
+def review(source: str, before: str = "") -> list[str]:
+    return regressions(fingerprints(before), source, include_advice=True)
 
 
 class PythonRulesTests(unittest.TestCase):
+    def test_four_operations_are_allowed_and_a_fifth_needs_review(self) -> None:
+        four = '''async def prepare() -> Order:
+    """Return the saved order."""
+    draft = await load()
+    if not draft:
+        raise Missing()
+    order: Order = Order(
+        customer=draft.customer,
+        items=draft.items,
+    )
+    await save(order)
+    return order
+'''
+        five = four.replace("    return order", "    notify(order)\n    return order")
+        assert review(four) == []
+        assert review(five, four) == [
+            "PY-READ-001:1: Review prepare for more than four logical operations."
+        ]
+        assert review("\n" + five, five) == []
+        assert violations(four, five) == []
+        assert review(five.replace("prepare", "test_prepare")) == []
+
+    def test_calls_and_choices_inside_a_constructor_remain_visible(self) -> None:
+        body = "Order(load(), price(), fee(), left if active else right)"
+        for action in ("return ", "order = ", "order: Order = ", ""):
+            with self.subTest(action=action):
+                assert review(f"def build_order() -> Order: {action}{body}")[0].startswith(
+                    "PY-READ-001:1:"
+                )
+        assert review("def save() -> None: a(); b(); c(); d(); return") == []
+        assert review("def save() -> int: a(); b(); c(); d(); return 1") == []
+        assert review("def save() -> None: a(); b(); c(); d(); return publish()")
+
+    def test_redundant_else_requires_a_direct_exit(self) -> None:
+        for exit_statement in ("return", "raise Error()", "break", "continue"):
+            with self.subTest(exit_statement=exit_statement):
+                body = f"if empty: {exit_statement}\nelse: consume()"
+                assert review(body) == [
+                    "PY-READ-001:1: Review the else or elif after an unconditional exit."
+                ]
+        assert review("if empty: log()\nelse: consume()") == []
+        assert review("if empty: raise Error()") == []
+
+    def test_branch_review_resets_at_scopes_and_skips_flat_elif_chains(self) -> None:
+        loop = "for item in items:\n    while ready:\n        if key: send()\n"
+        assert review(loop) == [
+            "PY-READ-001:3: Review nested control flow for guard clauses or extraction."
+        ]
+        assert review("if x: a()\nelif y: b()\nelif z: c()") == []
+        assert review("if x:\n    if y:\n        def act() -> None:\n            if z: c()") == []
+        assert review("async def load() -> None:\n" + indent("async " + loop, "    ")) == [
+            "PY-READ-001:4: Review nested control flow for guard clauses or extraction."
+        ]
+
+    def test_existing_debt_does_not_mask_a_new_finding_in_another_function(self) -> None:
+        pair = wrap_in_handler(wrap_in_handler("read()\n"))
+        source = "def load() -> None:\n" + indent(wrap_in_handler(pair), "    ")
+        changed = source.replace("load", "refresh")
+        assert [issue.split(":")[0] for issue in review(changed, source)] == [
+            "PY-READ-001",
+            "PY-NEST-001",
+        ]
+
+    def test_review_repeated_exception_construction_across_functions(self) -> None:
+        first = "def load() -> None: raise Missing(key)\n"
+        second = "def save() -> None: raise Missing(key)\n"
+        assert review(first + second, first) == [
+            "PY-READ-001:2: Review repeated raises for a raise_if_ guard or typed factory."
+        ]
+        assert review(first + second.replace("key", "other")) == []
+        assert review((first + second).replace("Missing", "build_missing_error")) == []
+        assert review((first + second).replace("Missing", "errors._build_missing_error")) == []
+        assert review((first + second).replace("Missing", "errors.Missing"))
+        assert review(first + second.replace("Missing", "Denied")) == []
+        assert review("raise\nraise\n") == []
+        assert review("raise pending\nraise pending") == []
+
+    def test_factory_and_guard_exemptions_do_not_hide_checks_inside_raises(self) -> None:
+        source = "def raise_if_missing() -> None: raise Missing(cast(T, cast(object, key)))"
+        assert violations("", source)[0].startswith("PY-CAST-001:1:")
+        assert review("raise errors.build_missing(\n    key,\n)") == []
+        assert review("raise errors.Missing(\n    key,\n)")
+
+    def test_review_distinguishes_cleanup_from_nested_handlers(self) -> None:
+        inner = wrap_in_handler("read()\n")
+        pair = wrap_in_handler(inner)
+        assert review(pair) == [
+            "PY-READ-001:2: Review nested exception handling for separate recovery steps."
+        ]
+        assert review(wrap_in_handler("try: read()\nfinally: close()\n")) == []
+        assert review(inner + inner) == []
+        assert review(wrap_in_handler(pair))[1].startswith("PY-NEST-001:3:")
+
+    def test_complex_raise_is_suggested_only_outside_a_named_guard(self) -> None:
+        source = "def load() -> None:\n    raise Missing(\n        key,\n    )"
+        assert review(source) == [
+            "PY-READ-001:2: Review complex raises for a raise_if_ guard or typed factory."
+        ]
+        assert review(source.replace("load", "raise_if_missing")) == []
+        assert review(source.replace("load", "_raise_if_missing")) == []
+        assert (
+            review("class Service:\n" + indent(source.replace("load", "raise_if_missing"), "    "))
+            == []
+        )
+        assert review("raise Missing(\n    key)") == []
+
+    def test_existing_checks_survive_new_visitor_scopes(self) -> None:
+        source = """class Service:
+    def load(self, key) -> None: pass
+    @builtins.staticmethod
+    def save(key): pass
+"""
+        assert violations("", source) == [
+            "PY-TYPES-001:2: Annotate parameter key of load.",
+            "PY-TYPES-001:4: Annotate parameter key of save.",
+            "PY-TYPES-001:4: Annotate the return type of save.",
+        ]
+        assert len(violations(source, source.replace("Service", "Adapter"))) == 3
+        handlers = "try: run()\nexcept KeyError: raise\nexcept BaseException: raise"
+        assert violations("", handlers) == [
+            "PY-ERROR-001:3: Catch specific failures instead of BaseException."
+        ]
+        assert violations("", "try: run()\nexcept: raise") == [
+            "PY-ERROR-001:2: Replace bare except with specific exception types."
+        ]
+        sole = "try: run()\nexcept Exception: raise"
+        assert violations(sole, sole.replace("run", "load")) == [
+            "PY-ERROR-001:2: Catch Exception only as a final fallback after specific handlers."
+        ]
+
+    def test_only_new_third_and_deeper_exception_scopes_block(self) -> None:
+        pair = wrap_in_handler(wrap_in_handler("read()\n"))
+        triple = wrap_in_handler(pair)
+        assert violations("", pair + pair) == []
+        assert violations("", triple) == [
+            "PY-NEST-001:3: Extract the third nested exception handler into a named operation."
+        ]
+        assert violations(triple, "\n" + triple) == []
+        assert violations(triple, triple.replace("read()", "write()"))[0].startswith(
+            "PY-NEST-001:3:"
+        )
+        assert len(violations(triple, wrap_in_handler(triple))) == 1
+
+    def test_handler_depth_crosses_recovery_and_exception_groups(self) -> None:
+        recovery = wrap_in_handler(wrap_in_handler("recover()\n"))
+        source = "try: read()\nexcept* ValueError:\n" + indent(recovery, "    ")
+        assert violations("", source)[0].startswith("PY-NEST-001:4:")
+
+    def test_cleanup_and_local_declarations_do_not_add_handler_depth(self) -> None:
+        pair = wrap_in_handler(wrap_in_handler("read()\n"))
+        cleanup = "try:\n" + indent(pair, "    ") + "finally: close()\n"
+        assert violations("", cleanup) == []
+        for header in ("def read() -> None:", "async def read() -> None:", "class Reader:"):
+            with self.subTest(header=header):
+                assert violations("", wrap_in_handler(header + "\n" + indent(pair, "    "))) == []
+
     def test_sole_and_nonfinal_broad_handlers_including_exception_groups(self) -> None:
         for handlers in (
             "except:\n    raise",

@@ -28,7 +28,13 @@ Review for correctness and observable risk before style. Load the applicable not
   [[Python Module Organization]] and performs no surprising import-time work.
 - [ ] Side effects are isolated from complex branching.
 - [ ] Exception translation happens at a boundary and preserves cause.
-- [ ] New abstractions remove repeated knowledge rather than anticipate future needs.
+- [ ] Each new or materially changed production function has at most four
+      logical operations. Each split names a cohesive operation.
+- [ ] Guard clauses keep the normal path flat. Exception handling scopes
+      preserve cleanup and failure behavior.
+- [ ] Names communicate the operation and its subject. Extracted exception
+      guards and factories follow [[Code Readability]].
+- [ ] New abstractions name a cohesive phase or remove repeated knowledge.
 
 ## Tests
 

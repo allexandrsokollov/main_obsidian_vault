@@ -108,8 +108,9 @@ Set the version before the command to keep the recorded target unchanged.
 PYTHON=3.13 python3 -B "$CHECK" run mutation -- make mutation
 ~~~
 
-The target mutates `auto_route.py` against `test_auto_route.py`. It covers
-prompt routing and context assembly only. For a different module, select
+The target mutates `auto_route.py` and `python_rules.py` against their matching
+test modules. It covers prompt routing, context assembly and Python source
+checks. For a different module, select
 its sources and tests explicitly before claiming coverage.
 
 Each run prints a fresh temporary directory outside the Vault. The runner
@@ -137,7 +138,13 @@ temporary directory is cleaned up.
 | PostToolUse | Recheck observed Python changes from patch and shell calls. A shell write already happened. Return corrective feedback. |
 | Stop and SubagentStop | Request a bounded corrective pass for missing evidence or unresolved findings in an observed turn. A truthful blocked response can end the turn. |
 
-The nine mapped controls are `PY-ERROR-001`, `PY-TYPES-001`,
+The [readability rules](<../10 Core/Code Readability.md>) have two controls.
+`PY-NEST-001` blocks new third-level or deeper nested exception handlers.
+`PY-READ-001` provides review suggestions after edits. It never denies
+a patch or blocks completion. Check the actual operations, names and
+ownership of repeated errors even if no hint appears.
+
+The other nine mapped controls are `PY-ERROR-001`, `PY-TYPES-001`,
 `PY-IMPORT-001`, `PY-IGNORE-001`, `PY-CAST-001`, `FIX-RED-001`,
 `FEATURE-MUT-001`, `PY-CHECKS-001` and `HUMAN-MERGE-001`.
 `PY-SYNTAX-001` reports a parser error. Inspect actual exception ownership,

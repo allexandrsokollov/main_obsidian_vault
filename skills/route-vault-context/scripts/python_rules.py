@@ -42,10 +42,12 @@ def violations(before: str, after: str) -> list[str]:
     return regressions(fingerprints(before), after)
 
 
-def regressions(baseline: list[str], after: str) -> list[str]:
+def regressions(baseline: list[str], after: str, *, include_advice: bool = False) -> list[str]:
     existing = Counter(baseline)
     reports: list[str] = []
     for finding in sorted(_inspect(after), key=lambda item: item.line):
+        if finding.rule == "PY-READ-001" and not include_advice:
+            continue
         key = _key(finding)
         if existing[key]:
             existing[key] -= 1
@@ -60,7 +62,7 @@ def _inspect(source: str) -> list[_Finding]:
     except SyntaxError as error:
         return [_Finding("PY-SYNTAX-001", "", error.msg, error.lineno or 1)]
 
-    validator = _Validator()
+    validator = _Validator(set())
     validator.visit(tree)
     for token in tokenize.generate_tokens(io.StringIO(source).readline):
         if token.type == tokenize.COMMENT and _BROAD_IGNORE.search(token.string):
@@ -75,12 +77,38 @@ def _inspect(source: str) -> list[_Finding]:
     return validator.findings
 
 
+def _estimate_operations(statement: ast.stmt) -> int:
+    """Estimate straight-line work. Review branching and nested scopes separately."""
+    if isinstance(statement, ast.Return) and (
+        statement.value is None or isinstance(statement.value, (ast.Name, ast.Constant))
+    ):
+        return 0
+    if isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Constant):
+        return 0
+    if isinstance(statement, (ast.Expr, ast.Assign, ast.AnnAssign, ast.Return)):
+        return max(1, sum(isinstance(n, (ast.Call, ast.IfExp)) for n in ast.walk(statement)))
+    return 1
+
+
+def _has_redundant_else(node: ast.If) -> bool:
+    return bool(node.orelse) and isinstance(
+        node.body[-1], (ast.Return, ast.Raise, ast.Continue, ast.Break)
+    )
+
+
 class _Validator(ast.NodeVisitor):
-    def __init__(self) -> None:
+    _scope = ""
+    _in_class = False
+    _handler_depth = 0
+
+    def __init__(self, raised: set[str]) -> None:
         self.findings: list[_Finding] = []
-        self._scope = ""
-        self._in_class = False
         self._aliases: dict[str, str] = {}
+        self._branches: list[int] = []
+        self._raised = raised
+
+    def _suggest(self, node: ast.stmt, message: str) -> None:
+        self.findings.append(_Finding("PY-READ-001", self._scope, message, node.lineno))
 
     def _symbol(self, expr: ast.expr) -> str:
         if isinstance(expr, ast.Name):
@@ -109,34 +137,44 @@ class _Validator(ast.NodeVisitor):
                 self._aliases[alias.asname or alias.name] = f"{node.module}.{alias.name}"
 
     def _visit_scope(self, node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef) -> None:
-        outer = self._scope, self._in_class, self._aliases
-        self._scope += node.name + "."
-        self._in_class = isinstance(node, ast.ClassDef)
-        self._aliases = self._aliases.copy()
-        self.generic_visit(node)
-        self._scope, self._in_class, self._aliases = outer
+        nested = self._nested_validator(node)
+        nested.generic_visit(node)
+        self.findings.extend(nested.findings)
+
+    def _nested_validator(
+        self, node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
+    ) -> _Validator:
+        nested = _Validator(self._raised)
+        nested._scope = self._scope + node.name + "."
+        nested._in_class = isinstance(node, ast.ClassDef)
+        nested._aliases = self._aliases.copy()
+        return nested
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
         self._visit_scope(node)
 
     def visit_FunctionDef(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
-        args = node.args
-        positional = args.posonlyargs + args.args
+        self._review_length(node)
+        self._check_annotations(node)
+        self._visit_scope(node)
+
+    def _review_length(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+        if node.name.startswith("test_"):
+            return
+        if sum(map(_estimate_operations, node.body)) > 4:
+            self._suggest(node, f"Review {node.name} for more than four logical operations.")
+
+    def _positional_parameters(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> list[ast.arg]:
+        positional = node.args.posonlyargs + node.args.args
         decorators = {self._symbol(expr) for expr in node.decorator_list}
         if self._in_class and not decorators.intersection(
             {"staticmethod", "builtins.staticmethod"}
         ):
-            positional = positional[1:]
-        for arg in [*positional, args.vararg, *args.kwonlyargs, args.kwarg]:
-            if arg is not None and arg.annotation is None:
-                self.findings.append(
-                    _Finding(
-                        "PY-TYPES-001",
-                        self._scope + node.name,
-                        f"Annotate parameter {arg.arg} of {node.name}.",
-                        arg.lineno,
-                    )
-                )
+            return positional[1:]
+        return positional
+
+    def _check_annotations(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+        self._check_parameters(node)
         if node.returns is None:
             self.findings.append(
                 _Finding(
@@ -146,7 +184,19 @@ class _Validator(ast.NodeVisitor):
                     node.lineno,
                 )
             )
-        self._visit_scope(node)
+
+    def _check_parameters(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+        args = node.args
+        for arg in [*self._positional_parameters(node), args.vararg, *args.kwonlyargs, args.kwarg]:
+            if arg is not None and arg.annotation is None:
+                self.findings.append(
+                    _Finding(
+                        "PY-TYPES-001",
+                        self._scope + node.name,
+                        f"Annotate parameter {arg.arg} of {node.name}.",
+                        arg.lineno,
+                    )
+                )
 
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
         self.visit_FunctionDef(node)
@@ -157,17 +207,41 @@ class _Validator(ast.NodeVisitor):
         return {self._symbol(expr).removeprefix("builtins.")}
 
     def visit_Try(self, node: ast.Try | ast.TryStar) -> None:
+        self._check_handlers(node)
+        self._handler_depth += bool(node.handlers)
+        self._visit_handler_scope(node)
+        self._handler_depth -= bool(node.handlers)
+
+    def _visit_handler_scope(self, node: ast.Try | ast.TryStar) -> None:
+        if node.handlers and self._handler_depth >= 3:
+            self.findings.append(
+                _Finding(
+                    "PY-NEST-001",
+                    self._scope + ast.dump(node),
+                    "Extract the third nested exception handler into a named operation.",
+                    node.lineno,
+                )
+            )
+        elif node.handlers and self._handler_depth == 2:
+            self._suggest(node, "Review nested exception handling for separate recovery steps.")
+        self.generic_visit(node)
+
+    def _handler_problem(self, handler: ast.ExceptHandler, final_fallback: bool) -> str | None:
+        if handler.type is None:
+            return "Replace bare except with specific exception types."
+        names = self._exceptions(handler.type)
+        if "BaseException" in names:
+            return "Catch specific failures instead of BaseException."
+        if "Exception" in names and not final_fallback:
+            return "Catch Exception only as a final fallback after specific handlers."
+        return None
+
+    def _check_handlers(self, node: ast.Try | ast.TryStar) -> None:
         for index, handler in enumerate(node.handlers):
-            if handler.type is None:
-                reason = "Replace bare except with specific exception types."
-            else:
-                names = self._exceptions(handler.type)
-                if "BaseException" in names:
-                    reason = "Catch specific failures instead of BaseException."
-                elif "Exception" in names and (index == 0 or index != len(node.handlers) - 1):
-                    reason = "Catch Exception only as a final fallback after specific handlers."
-                else:
-                    continue
+            final_fallback = index > 0 and index == len(node.handlers) - 1
+            reason = self._handler_problem(handler, final_fallback)
+            if not reason:
+                continue
             self.findings.append(
                 _Finding(
                     "PY-ERROR-001",
@@ -176,10 +250,56 @@ class _Validator(ast.NodeVisitor):
                     handler.lineno,
                 )
             )
-        self.generic_visit(node)
 
     def visit_TryStar(self, node: ast.TryStar) -> None:
         self.visit_Try(node)
+
+    def visit_If(self, node: ast.If) -> None:
+        if _has_redundant_else(node):
+            self._suggest(node, "Review the else or elif after an unconditional exit.")
+        self._visit_branch(node)
+
+    def _visit_branch(self, node: ast.stmt) -> None:
+        # Python represents an elif as an If at the same indentation.
+        if node.col_offset in self._branches:
+            self.generic_visit(node)
+            return
+        self._enter_branch(node)
+        self.generic_visit(node)
+        self._branches.pop()
+
+    def _enter_branch(self, node: ast.stmt) -> None:
+        self._branches.append(node.col_offset)
+        if len(self._branches) == 3:
+            self._suggest(node, "Review nested control flow for guard clauses or extraction.")
+
+    def visit_For(self, node: ast.For) -> None:
+        self._visit_branch(node)
+
+    def visit_AsyncFor(self, node: ast.AsyncFor) -> None:
+        self._visit_branch(node)
+
+    def visit_While(self, node: ast.While) -> None:
+        self._visit_branch(node)
+
+    def visit_Raise(self, node: ast.Raise) -> None:
+        if isinstance(node.exc, ast.Call) and not re.search(
+            r"(?:^|\.)_*raise_if_\w+\.$", self._scope
+        ):
+            self._review_raise(node, node.exc)
+        self.generic_visit(node)
+
+    def _review_raise(self, node: ast.Raise, call: ast.Call) -> None:
+        if self._symbol(call.func).split(".")[-1].startswith(("build_", "_build_")):
+            return
+        self._check_construction(node, ast.dump(call))
+
+    def _check_construction(self, node: ast.Raise, key: str) -> None:
+        if key in self._raised:
+            self._suggest(node, "Review repeated raises for a raise_if_ guard or typed factory.")
+        elif (node.end_lineno or node.lineno) - node.lineno >= 2:
+            self._suggest(node, "Review complex raises for a raise_if_ guard or typed factory.")
+        self._raised.add(key)
 
     def _is_cast(self, expr: ast.expr) -> bool:
         return (

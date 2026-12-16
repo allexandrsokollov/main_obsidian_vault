@@ -16,6 +16,8 @@ HEADER = "id\tpriority\tenforcement\tcontrol\tscope\tsource\tsection\tfingerprin
 PRIORITIES = {"required", "forbidden", "preference", "workflow", "routing", "reference"}
 MODES = {"review", "validator+review", "evidence+review", "route", "reference"}
 CONTROL_MODES = {
+    "PY-NEST-001": "validator+review",
+    "PY-READ-001": "validator+review",
     "PY-ERROR-001": "validator+review",
     "PY-TYPES-001": "validator+review",
     "PY-IMPORT-001": "validator+review",

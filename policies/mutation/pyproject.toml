@@ -1,5 +1,8 @@
 [tool.mutmut]
 source_paths = ["src/"]
-only_mutate = ["src/auto_route.py"]
+only_mutate = ["src/auto_route.py", "src/python_rules.py"]
 also_copy = ["00 Maps", "10 Core", "20 Frameworks", "30 Playbooks", "90 Sources", "skills"]
-pytest_add_cli_args_test_selection = ["skills/route-vault-context/scripts/test_auto_route.py"]
+pytest_add_cli_args_test_selection = [
+    "skills/route-vault-context/scripts/test_auto_route.py",
+    "skills/route-vault-context/scripts/test_python_rules.py",
+]
