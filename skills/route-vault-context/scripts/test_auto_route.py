@@ -70,6 +70,69 @@ class AutoRoutingTest(unittest.TestCase):
         ):
             assert unrelated not in result
 
+    def test_framework_tasks_include_provider_guidance_without_tracing(self) -> None:
+        for prompt, framework, unrelated in (
+            ("Add a FastStream subscriber", "FastStream", "FastAPI"),
+            ("Review FastAPI endpoints", "FastAPI", "FastStream"),
+        ):
+            with self.subTest(prompt=prompt):
+                result = context(VAULT, prompt)
+                assert f"20 Frameworks/{framework} Guidelines.md" in result
+                assert "20 Frameworks/Dependency Injection.md" in result
+                assert "Prefer a single `yield`" in result
+                assert f"{unrelated} Guidelines.md" not in result
+                assert "OpenTelemetry" not in result
+
+    def test_python_provider_tasks_do_not_guess_a_framework(self) -> None:
+        for prompt in (
+            "Python dependency injection",
+            "Add dependency providers to services.py",
+            "Review Python generator dependencies",
+            "Use a yield dependency in Python",
+            "Refactor Depends(get_client) in routes.py",
+            "Use Depends(get_session) to inject the session",
+            "Python request-scoped sessions",
+            "Python message-scoped clients",
+            "Review Python subscriber error handling",
+            "Centralize RPC exception handling in Python",
+        ):
+            with self.subTest(prompt=prompt):
+                result = context(VAULT, prompt)
+                assert "20 Frameworks/Dependency Injection.md" in result
+                assert "FastAPI Guidelines.md" not in result
+                assert "FastStream Guidelines.md" not in result
+
+    def test_unrelated_prompts_skip_provider_guidance(self) -> None:
+        for prompt in (
+            "Upgrade Python package dependencies",
+            "Python code depends on a file",
+            "A makefile uses depends(target)",
+            "Python MyDepends(get_session)",
+            "Delivery depends (as always) on the courier",
+            "Review Python generator performance",
+            "Explain dependency injection in Java",
+            "Add a newsletter subscriber",
+        ):
+            with self.subTest(prompt=prompt):
+                assert "Dependency Injection.md" not in context(VAULT, prompt)
+
+    def test_combined_framework_prompt_preserves_tracing_and_deduplicates_providers(self) -> None:
+        result = context(VAULT, "Review FastAPI and FastStream dependency injection and tracing")
+        assert result.count("20 Frameworks/Dependency Injection.md") == 1
+        assert "FastAPI Guidelines.md" in result
+        assert "FastStream Guidelines.md" in result
+        assert "FastAPI ingress and application scope" in result
+        assert "FastStream and NATS boundaries" in result
+
+    def test_provider_notes_precede_the_general_review_checklist(self) -> None:
+        for prompt, note in (
+            ("Review FastStream", "FastStream Guidelines.md"),
+            ("Review Python dependency injection", "Dependency Injection.md"),
+        ):
+            with self.subTest(prompt=prompt):
+                result = context(VAULT, prompt)
+                assert result.index(note) < result.index("Review Checklist.md")
+
     def test_cross_service_tracing_selects_only_used_transports(self) -> None:
         result = context(VAULT, "Implement Python NATS tracing in Hyperdrive")
         for expected in (

@@ -3,7 +3,7 @@ type: map-of-content
 status: active
 scope: python
 source_revision: 885b4e41af02a3c432de5086e74d3bd347cc70ca
-verified: 2026-10-01
+verified: 2026-12-16
 tags:
   - python
   - codex
@@ -39,6 +39,11 @@ flowchart TD
     V --> E["Tracing Acceptance"]
     T -->|"Matching OpenTelemetry stack"| P["Python OpenTelemetry Integration: selected sections"]
     T -->|"FastAPI"| F["FastAPI Guidelines"]
+    T -->|"FastStream"| S["FastStream Guidelines"]
+    T -->|"Scoped providers"| J["Dependency Injection"]
+    F --> J
+    S --> J
+    J --> I
     T -->|"Django or DRF"| D["Django and DRF Guidelines"]
     C --> I["Implementation Playbook"]
     Y --> I
@@ -72,7 +77,9 @@ flowchart TD
 | SQLAlchemy or database tracing | [[Integration Boundaries]] + [[Distributed Tracing]] + [[Python OpenTelemetry Integration#SQLAlchemy and database spans]] + [[Python OpenTelemetry Integration#Dependencies and semantic conventions]] + [[Tracing Acceptance#Transport and boundary matrix]] | One database owner, active parentage, applicable emitted schema, and privacy |
 | Collector or SigNoz delivery and shutdown | [[Distributed Tracing]] + [[Python OpenTelemetry Integration#Bootstrap and resources]] + [[Python OpenTelemetry Integration#Collector delivery and shutdown]] + [[Python OpenTelemetry Integration#Dependencies and semantic conventions]] + [[Tracing Acceptance]] | Actual trace/log pipelines, bounded export, measured shutdown, native ingestion, and backend navigation |
 | Tracing acceptance or service-template approval | [[Integration Boundaries]] + [[Distributed Tracing]] + [[Tracing Acceptance]] | Populated manifest, supported choices, overrides/exceptions, reproducible reference, and separate service/deployment evidence |
-| FastAPI endpoint, settings, errors | [[FastAPI Guidelines]] | Thin endpoints, typed settings, centralized errors |
+| Dependency injection and scoped providers | [[Dependency Injection]] | Select a provider, assign failure and cleanup ownership, verify through the entry point |
+| FastAPI endpoint, settings, errors | [[FastAPI Guidelines]] + [[Dependency Injection]] | Thin endpoints, typed settings, scoped providers and centralized HTTP errors |
+| FastStream subscribers and RPC | [[FastStream Guidelines]] + [[Dependency Injection]] | Thin subscribers, message scope, RPC replies and event delivery policy |
 | Django/DRF view, settings, errors | [[Django and DRF Guidelines]] | Thin views, Django settings, DRF exception mapping |
 | Code review | [[Review Checklist]] plus [[Test Quality Rubric]] when tests are in scope, [[Python Module Organization]] when file structure is in scope, and the relevant framework note | Findings tied to observable risk and strict rules |
 | Unclear or conflicting rule | [[Interpretation Notes]] | Apply documented precedence; surface ambiguity |
@@ -103,7 +110,11 @@ Do not use a local pattern to justify a behavior that an applicable strict rule 
 
 ### FastAPI change
 
-Framework-agnostic bundle + [[FastAPI Guidelines]]
+Framework-agnostic bundle + [[FastAPI Guidelines]] + [[Dependency Injection]]
+
+### FastStream change
+
+Framework-agnostic bundle + [[FastStream Guidelines]] + [[Dependency Injection]]
 
 ### Django or DRF change
 

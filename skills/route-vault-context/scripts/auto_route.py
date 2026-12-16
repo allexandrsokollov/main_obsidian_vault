@@ -31,11 +31,13 @@ def _signals(prompt: str) -> dict[str, list[str]]:
     def select(name: str, signal: str) -> None:
         routes.setdefault(name, []).append(signal)
 
+    depends_call = re.search(r"\bDepends\(", prompt) is not None
     python = (
         mentions(
             r"python3?|pytest|mypy|basedpyright|ruff|fastapi|django|drf|sqlalchemy|faststream|httpx"
         )
         or re.search(r"\.pyi?\b", prompt, re.IGNORECASE) is not None
+        or depends_call
     )
     bash = (
         mentions(r"bash|shellcheck|shfmt")
@@ -60,6 +62,13 @@ def _signals(prompt: str) -> dict[str, list[str]]:
             select("python", "New module, one-file organization, module refactor")
         if mentions(r"fastapi"):
             select("python", "FastAPI endpoint, settings, errors")
+        if mentions(r"faststream"):
+            select("python", "FastStream subscribers and RPC")
+        if depends_call or mentions(
+            r"dependency injection|dependency providers?|(?:generator|yield) dependenc(?:y|ies)|"
+            r"(?:request|message)[- ]scoped|subscribers?|rpc (?:error|exception)s?"
+        ):
+            select("python", "Dependency injection and scoped providers")
         if mentions(r"django|drf"):
             select("python", "Django/DRF view, settings, errors")
         if mentions(r"logging|observability"):
@@ -147,6 +156,7 @@ EXCERPTS = (
     ("Workflow and Quality Gates", "Non-negotiable workflow", "Behavior fixes"),
     ("Bash Workflow and Quality Gates", "Non-negotiable workflow", "Behavior fixes"),
     ("Clean Code and Architecture", "Forbidden", "Bare `except`"),
+    ("Dependency Injection", "Provider choice", "Prefer a single `yield`"),
     ("Typing and DTO Contracts", "Function signatures", "Type every argument"),
     ("Workflow and Quality Gates", "Non-negotiable workflow", "Applicable tests"),
     ("Bash Workflow and Quality Gates", "Non-negotiable workflow", "Applicable tests"),

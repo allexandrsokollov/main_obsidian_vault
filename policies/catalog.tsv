@@ -117,7 +117,7 @@ V-9DE5F42CC513	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	A
 V-6E7E9185AF94	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	7551ac1dc2eb87c2
 V-816DBDFEC9AA	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	67f7034862e23449
 V-12C7E13F6E0E	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Always load	63ca6924f58aa4b3
-V-571BFAC93AA0	reference	reference	-	python	00 Maps/Python Guidelines Context Map.md	Always load	262510695a1552d7
+V-571BFAC93AA0	reference	reference	-	python	00 Maps/Python Guidelines Context Map.md	Always load	03d5b657aaef5b07
 V-9561D8D9ECCD	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	c1578d08f9fc8333
 V-62A6AB97F3C2	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	9ae402fd21d1433b
 V-1C318072D3FA	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	1dabfb48ade162db
@@ -133,7 +133,9 @@ V-0140E8B3C730	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	R
 V-B0BC8B5EB8AD	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	6b06af25388cea60
 V-04D8B6D5603D	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	8935c04f40afd18e
 V-48F1FBE6C932	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	16fb3fffdad7fcb0
-V-377FC0241BD9	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	53b1e8c7094b58ce
+V-D27663D66484	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	327b50cc24699772
+V-377FC0241BD9	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	0a342ea523196c0d
+V-42EE07FDACAC	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	d93fcb5f26de4dfe
 V-3187CF777001	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	12689cce17c0ca0c
 V-4F801C6EDB53	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	5bfed545d52433c5
 V-FE6BD7065BBC	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	41a0a7d020925a3f
@@ -146,7 +148,8 @@ V-8422C9A81944	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	P
 V-129931D6C344	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Precedence	9ff3e0d9c80ed02a
 V-94AEBED7C2AC	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Framework-agnostic change	4160eadd6b0f811d
 V-65A5363EBF34	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Module creation or organization	9b825f71b7b63e11
-V-EEA2540D72F4	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / FastAPI change	9dddd62c6d42d824
+V-EEA2540D72F4	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / FastAPI change	e25f3b207092edcc
+V-A58A617DB86B	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / FastStream change	e3afc089f666a98d
 V-C58C908006AB	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Django or DRF change	5ca7cad2ab228c49
 V-7E61157F45BD	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Shared infrastructure or cross-service integration	9e4acc24215abaad
 V-98CB027CF6D6	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Logging or diagnostic observability	2064dc80ac93645c
@@ -378,6 +381,7 @@ V-284B604DB7E3	required	review	-	python	10 Core/Clean Code and Architecture.md	S
 V-6273DE661469	reference	reference	-	python	10 Core/Clean Code and Architecture.md	Shared exception translation	ad17525a6f968293
 V-0A66EEDA8EE4	reference	reference	-	python	10 Core/Clean Code and Architecture.md	Shared exception translation	6b554a82eeb79104
 V-9A931378D731	required	review	-	python	10 Core/Clean Code and Architecture.md	Shared exception translation	dd863f6eb00587af
+V-2255A4F3CBB8	routing	route	-	python	10 Core/Clean Code and Architecture.md	Shared exception translation	11a27882c4313944
 V-0F2B47A461D8	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	76b365050834e59f
 V-52F3BB91F199	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	439f62270055a27d
 V-C1E60B2FF1D2	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	23ef1ade03e896dd
@@ -730,6 +734,20 @@ V-DB588C75B519	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Do
 V-D34492246D07	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	eff203803385e9a4
 V-57EF623BADEC	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	e94ea1f71aa54b56
 V-D7BF3684FF77	forbidden	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	ae41c003f9bdfce4
+V-B3A4B28A0665	routing	route	-	python	20 Frameworks/Dependency Injection.md	Dependency Injection	aa715b371055d550
+V-5E728818BB1F	preference	review	-	python	20 Frameworks/Dependency Injection.md	Provider choice	a3bd5e03ee82cc67
+V-C6FA045C983F	preference	review	-	python	20 Frameworks/Dependency Injection.md	Provider choice	009a67887c043018
+V-AEE22EBB5866	required	review	-	python	20 Frameworks/Dependency Injection.md	Required	035112426388e36a
+V-A9F938FDC14E	required	review	-	python	20 Frameworks/Dependency Injection.md	Required	2e554e5d16117c42
+V-46D038CA7EAB	required	review	-	python	20 Frameworks/Dependency Injection.md	Required	76f1a821e76aa4a1
+V-74F046CD402D	required	review	-	python	20 Frameworks/Dependency Injection.md	Required	21fb6c4bd0e88998
+V-783F230C0774	required	review	-	python	20 Frameworks/Dependency Injection.md	Required	688372fa584c3851
+V-FB4929F9108A	required	review	-	python	20 Frameworks/Dependency Injection.md	Required	79b1ccbc48d08591
+V-840741A5B433	forbidden	review	-	python	20 Frameworks/Dependency Injection.md	Forbidden	20fcd5c60ff629c2
+V-5396F122FFCA	forbidden	review	-	python	20 Frameworks/Dependency Injection.md	Forbidden	968fab421c7bad43
+V-BE396807642E	preference	review	-	python	20 Frameworks/Dependency Injection.md	Choosing the translation boundary	b43330119ec1a2b5
+V-ECB731FB829C	required	review	-	python	20 Frameworks/Dependency Injection.md	Verification	d79bddcd9cabea8e
+V-DCED2B9B39CE	required	review	-	python	20 Frameworks/Dependency Injection.md	Verification	21311601c0fb8176
 V-4ABEE5E6C745	routing	route	-	django	20 Frameworks/Django and DRF Guidelines.md	Django and DRF Guidelines	338fcf7d1c16f01e
 V-3B44BEE09864	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	Settings	e5ae610bd4fe7c47
 V-E2BE524E798F	required	review	-	django	20 Frameworks/Django and DRF Guidelines.md	Settings	ffb4776f76f73f4e
@@ -772,6 +790,11 @@ V-1209671B533B	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Set
 V-5637CD8C90FE	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Settings / Settings gate	115c1422f3544b8c
 V-3192D16908AC	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Settings / Settings gate	c0b50d8104c4af1d
 V-F3BDC9B65DA4	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Settings / Settings gate	0fda403d0a28c8c8
+V-F672F10474EF	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Request dependencies	c312da7066b30fe2
+V-2BCB5682346E	preference	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Request dependencies	6c5da7011f6f1289
+V-4BAC8B5B9FF4	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Request dependencies	967eb6382da3fd8e
+V-221F642E0C60	reference	reference	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Request dependencies / Shared client translation	8e0b50dbcc5e3626
+V-73EE91A2E94D	reference	reference	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Request dependencies / Shared client translation	6635f43d1d62d23b
 V-E475F788AED9	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	82804ff4a4bdd643
 V-A9F8084C8B3A	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	edd3219be5c15b36
 V-07A03C74E813	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	6540205b171f07f2
@@ -780,12 +803,20 @@ V-71967A96163A	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Err
 V-B17F8B07EFC9	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	e43ef5e48c403e1e
 V-765294300066	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	b97f7227ba494ce9
 V-11C646E14D71	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	5316088d681cf6c6
-V-C03E0A7A1D51	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	a12b5e09a6cf03d0
-V-0BCF0A754EAD	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	587f66ac6d0bd055
+V-C03E0A7A1D51	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	7cb8df4c11662010
+V-0BCF0A754EAD	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	447f4faa8cad5c25
 V-F1782CA2ED98	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	3dd5335f59f40654
 V-6B4519F18505	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	5c472647e92c0148
 V-0D6E688DA868	forbidden	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	208287ea8c1a16bc
-V-0260F9DF5958	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling / Error test gate	f77b419c36966164
+V-0260F9DF5958	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling / Error test gate	5d19052e518eb276
+V-8BAAE82EE25B	required	review	-	faststream	20 Frameworks/FastStream Guidelines.md	Message dependencies	914d93cf13f4bea2
+V-1B5D60E3FF53	preference	review	-	faststream	20 Frameworks/FastStream Guidelines.md	Message dependencies	c500bf14bbe2a5af
+V-AA2166663691	reference	reference	-	faststream	20 Frameworks/FastStream Guidelines.md	Message dependencies / Native subscriber example	7e9154e636cb9a67
+V-CCDB19BFCC50	reference	reference	-	faststream	20 Frameworks/FastStream Guidelines.md	Message dependencies / Native subscriber example	33a3ee1983a68a4c
+V-AED27FB93CAC	required	review	-	faststream	20 Frameworks/FastStream Guidelines.md	RPC replies and event delivery	8767cef2f9aae6ab
+V-1529988AD690	required	review	-	faststream	20 Frameworks/FastStream Guidelines.md	RPC replies and event delivery	906dd24e1eee5d1d
+V-CDA427ABBCE8	required	review	-	faststream	20 Frameworks/FastStream Guidelines.md	RPC replies and event delivery	af0a6d81799d1ec2
+V-59E1B67AB4C2	required	review	-	faststream	20 Frameworks/FastStream Guidelines.md	RPC replies and event delivery	1bc5224d54aa37ad
 V-8D0C2FBE3BF1	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Python OpenTelemetry Integration	22f9cbeba5cbf8c3
 V-00DB4612CE3B	reference	reference	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Bootstrap and resources	5de693b9430ff261
 V-96D2911794B3	required	review	-	opentelemetry	20 Frameworks/Python OpenTelemetry Integration.md	Bootstrap and resources	5dc8e72340da79c3
@@ -992,6 +1023,10 @@ V-0048F0C05B75	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	
 V-061A9E822D0E	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	2. Inspect locally	97e958be80c233c5
 V-60D6A105EC61	preference	review	-	python	30 Playbooks/Implementation Playbook.md	2. Inspect locally	c55c20ed88692cfb
 V-24F3B573B8E2	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	2. Inspect locally	33b1d208c59818a6
+V-FD1E46D2F7BD	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	2. Inspect locally / FastAPI endpoints and FastStream subscribers	fd414d855d571a76
+V-21045D424194	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	2. Inspect locally / FastAPI endpoints and FastStream subscribers	bee3d944b50fbb79
+V-C584577C72E8	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	2. Inspect locally / FastAPI endpoints and FastStream subscribers	bdf426f9982ab4a5
+V-D4CB75909AA5	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	2. Inspect locally / FastAPI endpoints and FastStream subscribers	43b721aad2d67b4e
 V-695802D77C4E	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	3. Establish evidence	afef3fb75b9a730c
 V-83A1507FD0FD	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	3. Establish evidence	82e7cd1dc70ffa9b
 V-4588B4A2AD21	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	3. Establish evidence	f328798e0ff15066
@@ -1031,6 +1066,8 @@ V-E52D952CDA50	workflow	review	-	python	30 Playbooks/Review Checklist.md	Tests	a
 V-FEBF5D17E756	workflow	review	-	python	30 Playbooks/Review Checklist.md	Tests	db16e49d4b452378
 V-DA1B190466D1	workflow	review	-	python	30 Playbooks/Review Checklist.md	Tests	f2cbaa264d991d4b
 V-6C017C653308	workflow	review	-	python	30 Playbooks/Review Checklist.md	Framework-specific	95678905356551e5
+V-03312B4923C2	required	review	-	python	30 Playbooks/Review Checklist.md	Framework-specific	69554d6dec7b72a8
+V-018965D1E93B	required	review	-	python	30 Playbooks/Review Checklist.md	Framework-specific	a7d6676bd42ecd68
 V-33CCA79DF2C0	workflow	review	-	python	30 Playbooks/Review Checklist.md	Framework-specific	5794778ed1f2965b
 V-06C1BC3F1502	workflow	review	-	python	30 Playbooks/Review Checklist.md	Framework-specific	5c10ebad0380e50a
 V-7B5D197D5582	workflow	review	-	python	30 Playbooks/Review Checklist.md	Integration boundaries	b3113b9f9f5b2b8b
@@ -1189,6 +1226,7 @@ V-FA22CDA35715	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Functi
 V-6730DF30CF87	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	d8c6634f3aafec3e
 V-121989965F35	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	7432c8666c13d5ca
 V-26E2DAB40D99	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Exception handling examples	d9453647a57ca3b7
+V-75B7CC74FA10	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Dependency ownership	414e6d55b4308441
 V-641CA0FA410F	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Framework precedence	5cb3c72c6d6b545c
 V-041DC8E544DE	forbidden	review	-	vault	90 Sources/Interpretation Notes.md	Framework precedence	17c6bf2e9788cdea
 V-19E5EBA92D82	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Framework precedence	105091373ef97154
@@ -1243,6 +1281,10 @@ V-B95E19238304	reference	reference	-	vault	90 Sources/Upstream Sources.md	FastAP
 V-50372EF45636	reference	reference	-	vault	90 Sources/Upstream Sources.md	FastAPI	949c0e99bdf62ac8
 V-E4E6DD80D238	reference	reference	-	vault	90 Sources/Upstream Sources.md	Django and DRF	3a26f6896aabf879
 V-91730B0EC2FE	reference	reference	-	vault	90 Sources/Upstream Sources.md	Django and DRF	d11073b7169c55d9
+V-90707DC18C4F	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental framework dependencies	7925ccf178cfc00e
+V-3B5FA8613701	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental framework dependencies	8915d6dcee313769
+V-6A91EDF7C1C3	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental framework dependencies	4e3f2cfb92841fc2
+V-71CC79CDE84D	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental framework dependencies	003bfd9504963918
 V-82ABB92BC834	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental official Python style sources	d80b3cd302c42a99
 V-EAB8AC27E7BE	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental official Python style sources	8b8ff8d670b33dd2
 V-CC291E512F46	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental official Python style sources	1a11bba073018591
