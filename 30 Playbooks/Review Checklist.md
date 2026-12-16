@@ -69,6 +69,8 @@ Review for correctness and observable risk before style. Load the applicable not
 
 ## Quality gates
 
+Apply [[Workflow and Quality Gates#Mandatory acceptance]] to the entire change.
+
 For tracing/context/native-log changes, also review [[Distributed Tracing]],
 the applicable sections of [[Python OpenTelemetry Integration]], and
 [[Tracing Acceptance]]. Check single ownership, context isolation, actual

@@ -17,6 +17,7 @@ if __name__ == "__main__" and sys.flags.isolated:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from auto_route import context
+from check_commands import masks_check_failure, reports_unsuccessful_end, shell_segments
 from patch_preview import preview
 from policy_catalog import sync
 from policy_diff import findings, git
@@ -30,7 +31,15 @@ BEGIN = (
     "begin <fix|feature|change> once before Python edits. Use fix for behavior fixes, "
     "feature for new features, change for other edits. Use the same script with "
     "run <red|test|format|lint|mypy|basedpyright|mutation> -- <canonical command> "
-    "and status. Share one baseline per checkout with children. Report unavailable checks."
+    "and status. After the checks pass use review requirements --reason with the evidence. "
+    "Record unresolved issues with report <failed|blocked> --reason. Keep reasons free of secrets. "
+    "Share one baseline per checkout with children."
+)
+MANDATORY = (
+    "QUALITY-001: Follow 10 Core/Workflow and Quality Gates.md#Mandatory acceptance. "
+    "Every mandatory rule and check must pass for the final revision. Fix every failure "
+    "and rerun all mandatory checks. Never weaken checks or conceal failures. Report PASSED, "
+    "FAILED or BLOCKED as appropriate. Explain failures and unavailable checks before ending."
 )
 Response = dict[str, object]
 
@@ -81,20 +90,7 @@ def deny(reason: str) -> Response:
 
 
 def shell_commands(command: str) -> list[list[str]]:
-    """Recognize common direct commands, deliberately not a shell interpreter."""
-    lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|\n")
-    lexer.whitespace = " \t\r"
-    lexer.whitespace_split = True
-    segments: list[list[str]] = [[]]
-    try:
-        for word in lexer:
-            if word and not word.strip(";&|\n"):
-                segments.append([])
-            else:
-                segments[-1].append(word)
-    except ValueError:
-        return []
-    return [segment for segment in segments if segment]
+    return [arguments for arguments, _ in shell_segments(command)]
 
 
 def human_only(argv: list[str]) -> bool:
@@ -168,10 +164,11 @@ def checkouts(hook: Hook, tool: str, command: str, workdir: str) -> set[Path]:
         locations.update(
             (hook.cwd / name.strip()).parent
             for name in re.findall(
-                r"^\*\*\* (?:Update File|Add File|Delete File|Move to): (.+\.pyi?)\s*$",
+                r"^\*\*\* (?:Update File|Add File|Delete File|Move to): (.+)$",
                 command,
                 re.MULTILINE,
             )
+            if vault_check.verification_input(name.strip())
         )
     elif tool == "Bash":
         for argv in shell_commands(command):
@@ -181,27 +178,22 @@ def checkouts(hook: Hook, tool: str, command: str, workdir: str) -> set[Path]:
     return {root for root in resolved if root is not None}
 
 
+def _input_fingerprint(root: Path, name: bytes) -> bytes:
+    try:
+        stat = (root / os.fsdecode(name)).lstat()
+    except FileNotFoundError:
+        return b""
+    metadata = str((stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)).encode()
+    return name + b"\0" + metadata
+
+
 def file_stamp(root: Path) -> str:
-    """Skip unchanged shell calls, including unrelated reads on an old baseline."""
-    paths = git(
-        root,
-        "ls-files",
-        "-z",
-        "--cached",
-        "--others",
-        "--exclude-standard",
-        "--",
-        "*.py",
-        "*.pyi",
-    )
-    digest = hashlib.sha256(paths)
+    """Notice changes to the inputs used by the verification record."""
+    paths = git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    digest = hashlib.sha256()
     for name in paths.split(b"\0"):
-        if name:
-            try:
-                stat = (root / os.fsdecode(name)).lstat()
-            except FileNotFoundError:
-                continue
-            digest.update(str((stat.st_ino, stat.st_size, stat.st_mtime_ns)).encode())
+        if name and vault_check.verification_input(os.fsdecode(name)):
+            digest.update(_input_fingerprint(root, name))
     return digest.hexdigest()
 
 
@@ -217,7 +209,7 @@ def _changed_since_call(root: Path, stamp: Path) -> bool:
 
 
 def _review_edits(hook: Hook, root: Path) -> list[str]:
-    paths = vault_check.changed(root)
+    paths = vault_check.changed_inputs(root)
     if not paths:
         return []
     hook.remember(root)
@@ -263,40 +255,58 @@ def observe(hook: Hook, roots: set[Path], call: str) -> Response:
     return hook.additional("\n".join(issues[:6]))
 
 
+def _quality_gap(hook: Hook, marker: Path) -> str:
+    root = Path(marker.read_text(encoding="utf8")).resolve()
+    if hook.checkout(root) != root:
+        return "BLOCKED: A changed checkout is no longer available."
+    result = vault_check.status(root)
+    if result.outcome == "PASSED":
+        return ""
+    details = ", ".join(result.issues[:4] + result.failed + result.blocked + result.pending)
+    return f"{root.name}: {result.outcome}: {details}"
+
+
 def finish(hook: Hook, message: dict[str, object]) -> Response:
     if message.get("stop_hook_active") or not hook.state.is_dir():
         return {}
-    if re.search(
-        r"(?im)^\s*(?:[-* ]+)?(?:blocked|incomplete|unable to complete)\b",
-        str(message.get("last_assistant_message", "")),
-    ):
+    if reports_unsuccessful_end(str(message.get("last_assistant_message", ""))):
         return {}
-    gaps: list[str] = []
-    for marker in hook.state.iterdir():
-        if marker.name.startswith("tool-"):
-            continue
-        root = Path(marker.read_text(encoding="utf8")).resolve()
-        if hook.checkout(root) != root:
-            gaps.append("A changed checkout is no longer available.")
-            continue
-        paths = vault_check.changed(root)
-        missing = vault_check.pending(root)
-        if paths or "begin" in missing or "verification unavailable" in missing:
-            issues = _issues(root, paths)
-            if issues or missing:
-                gaps.append(f"{root.name}: {', '.join(issues[:4] + missing)}")
-    if not gaps:
+    gaps = [
+        _quality_gap(hook, marker)
+        for marker in hook.state.iterdir()
+        if not marker.name.startswith("tool-")
+    ]
+    if not any(gaps):
         return {}
     return {
         "decision": "block",
-        "reason": "PY-CHECKS-001: "
-        + "\n".join(gaps)[:1800]
+        "reason": "QUALITY-001: "
+        + "\n".join(filter(None, gaps))[:1800]
         + (
-            "\nResolve these checks for the current edits, review "
-            "required results or explicitly report Blocked with cause and risk. "
+            "\nFix each violation or failed check, then rerun all mandatory checks. "
+            "If work must end, start with FAILED or BLOCKED and give the cause. "
             "Respect read-only limits and user pauses."
         ),
     }
+
+
+def _pre_shell(command: str) -> Response:
+    segments = shell_segments(command)
+    if any(human_only(argv) for argv, _ in segments):
+        return deny(
+            "HUMAN-MERGE-001: Agents cannot approve, merge, enqueue or enable automatic merge."
+        )
+    if masks_check_failure(segments):
+        return deny("QUALITY-001: Preserve the exit status of mandatory checks.")
+    return {}
+
+
+def _preflight(hook: Hook, tool: str, command: str) -> Response:
+    if tool == "Bash":
+        return _pre_shell(command)
+    if tool == "apply_patch":
+        return pre_patch(hook, command)
+    return {}
 
 
 def dispatch(message: dict[str, object], vault: Path, scopes: tuple[Path, ...]) -> Response:
@@ -343,7 +353,7 @@ def dispatch(message: dict[str, object], vault: Path, scopes: tuple[Path, ...]) 
                     "Catalog drift. Review source notes directly and "
                     "reconcile policies/catalog.tsv.\n"
                 ) + guidance
-        return hook.additional(f"Vault {vault}\n{guidance}\n{BEGIN}")
+        return hook.additional(f"Vault {vault}\n{MANDATORY}\n{guidance}\n{BEGIN}")
     if event in {"Stop", "SubagentStop"}:
         return finish(hook, message)
     fields = message.get("tool_input")
@@ -352,14 +362,9 @@ def dispatch(message: dict[str, object], vault: Path, scopes: tuple[Path, ...]) 
     command = str(fields.get("command", ""))
     tool = str(message.get("tool_name"))
     if event == "PreToolUse":
-        if tool == "Bash" and any(human_only(argv) for argv in shell_commands(command)):
-            return deny(
-                "HUMAN-MERGE-001: Agents cannot approve, merge, enqueue or enable automatic merge."
-            )
-        if tool == "apply_patch":
-            decision = pre_patch(hook, command)
-            if decision:
-                return decision
+        decision = _preflight(hook, tool, command)
+        if decision:
+            return decision
     if event in {"PreToolUse", "PostToolUse"}:
         call = str(message.get("tool_use_id") or "")
         if not call and event == "PreToolUse":

@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import json
 import os
 from pathlib import Path
 import re
@@ -200,3 +201,199 @@ class VerificationTest(unittest.TestCase):
         with patch.object(checks, "_run_tool", return_value=(1, "")):
             assert self.cli("run", "format", "--", "ruff", "format", "--check", ".") != 0
         assert "format" in checks.pending(self.root)
+
+    def assert_status(self, outcome: str, *details: str) -> None:
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            result = checks.main(["status"])
+        report = json.loads(output.getvalue())
+        assert report.get("outcome") == outcome, report
+        assert result == int(outcome != "PASSED")
+        for detail in details:
+            assert detail in output.getvalue(), report
+
+    def pass_required_checks(self) -> None:
+        for gate, command in (
+            ("test", "pytest"),
+            ("format", "ruff format --check ."),
+            ("lint", "ruff check ."),
+            ("mypy", "mypy ."),
+            ("basedpyright", "basedpyright"),
+        ):
+            with patch.object(checks, "_run_tool", return_value=(0, "2 passed")):
+                assert self.cli("run", gate, "--", *command.split()) == 0
+
+    def test_acceptance_requires_review_and_all_checks_after_failure(self) -> None:
+        review = ("review", "requirements", "--reason", "Inspected coverage and scope.")
+        assert self.cli("begin", "change") == 0
+        self.assert_status("BLOCKED", "test")
+        assert self.cli(*review) != 0
+        self.pass_required_checks()
+        self.assert_status("BLOCKED", "review requirements")
+        assert self.cli(*review) == 0
+        self.assert_status("PASSED")
+        with patch.object(checks, "_run_tool", return_value=(1, "error")):
+            assert self.cli("run", "lint", "--", "ruff", "check", ".") != 0
+        self.assert_status("FAILED", "lint")
+        assert set(checks.REQUIRED) <= set(checks.pending(self.root))
+        with patch.object(checks, "_run_tool", return_value=(0, "")):
+            assert self.cli("run", "lint", "--", "ruff", "check", ".") == 0
+        self.assert_status("BLOCKED", "test")
+        self.pass_required_checks()
+        assert self.cli(*review) == 0
+        self.assert_status("PASSED")
+        Path("pyproject.toml").write_text("[tool.mypy]\nstrict = true\n")
+        self.assert_status("BLOCKED", "test", "basedpyright")
+        assert self.cli(*review) != 0
+
+    def test_missing_tool_and_skipped_execution_cannot_preserve_success(self) -> None:
+        self.cli("begin", "change")
+        self.pass_required_checks()
+        with patch.object(checks, "_run_tool", side_effect=FileNotFoundError("missing")):
+            assert self.cli("run", "mypy", "--", "mypy", ".") != 0
+        self.assert_status("BLOCKED", "mypy", "FileNotFoundError")
+        assert set(checks.REQUIRED) <= set(checks.pending(self.root))
+        for summary in ("2 passed, 1 skipped", "1 passed, 3 xfailed", "1 passed, 2 deselected"):
+            with patch.object(checks, "_run_tool", return_value=(0, summary)):
+                assert self.cli("run", "test", "--", "pytest") != 0
+            self.assert_status("BLOCKED", "test")
+
+    def test_rule_violation_and_manual_failure_prevent_acceptance(self) -> None:
+        self.cli("begin", "change")
+        self.source.write_text("def compute(x): return x\n")
+        self.pass_required_checks()
+        self.assert_status("FAILED", "PY-TYPES-001")
+        assert self.cli("review", "requirements", "--reason", "Reviewed") != 0
+        self.source.write_text("value = 1\n")
+        self.pass_required_checks()
+        assert self.cli("report", "failed", "--reason", "Coverage was reduced") == 0
+        self.assert_status("FAILED", "Coverage was reduced")
+        assert self.cli("report", "blocked", "--reason", "Runner unavailable") == 0
+        self.assert_status("FAILED", "Coverage was reduced", "Runner unavailable")
+        assert self.cli("review", "requirements", "--reason", "Reviewed") != 0
+        self.pass_required_checks()
+        assert self.cli("review", "requirements", "--reason", "Verified original coverage") == 0
+        self.assert_status("PASSED")
+
+    def test_reject_weakened_verification_commands_before_execution(self) -> None:
+        self.cli("begin", "change")
+        for gate, cmd in [
+            ("lint", "ruff check --ignore F401"),
+            ("lint", "ruff check --extend-ignore=F401"),
+            ("lint", "ruff check --config=lint.ignore=['F401']"),
+            ("mypy", "mypy --disable-error-code=assignment ."),
+            ("test", "pytest --cov-fail-under=0"),
+            ("test", "pytest --deselect=tests/test_x.py"),
+        ]:
+            with (
+                self.subTest(cmd=cmd),
+                patch.object(checks, "_run_tool", return_value=(0, "1 passed")) as run,
+            ):
+                assert self.cli("run", gate, "--", *cmd.split()) != 0
+                run.assert_not_called()
+                self.assert_status("BLOCKED", gate)
+
+    def test_a_subset_cannot_clear_a_failed_suite(self) -> None:
+        self.cli("begin", "change")
+        with patch.object(checks, "_run_tool", return_value=(1, "1 failed")):
+            assert self.cli("run", "test", "--", "pytest", "tests") != 0
+        self.pass_required_checks()
+        self.assert_status("FAILED", "test failed")
+        assert self.cli("review", "requirements", "--reason", "Other checks passed") != 0
+        with patch.object(checks, "_run_tool", return_value=(0, "3 passed")):
+            assert self.cli("run", "test", "--", "pytest", "tests") == 0
+        self.assert_status("BLOCKED", "review requirements")
+
+    def test_manual_blocker_invalidates_results_until_explicit_review(self) -> None:
+        self.cli("begin", "change")
+        self.pass_required_checks()
+        assert self.cli("report", "blocked", "--reason", "Unavailable integration runner") == 0
+        self.assert_status("BLOCKED", "Unavailable integration runner", "lint")
+        self.pass_required_checks()
+        assert self.cli("review", "requirements", "--reason", "  ") != 0
+        self.assert_status("BLOCKED", "Unavailable integration runner")
+        assert self.cli("review", "requirements", "--reason", "Integration suite passed") == 0
+        self.assert_status("PASSED")
+
+    def assert_rejected(self, reason: str, *args: str) -> None:
+        error = io.StringIO()
+        with contextlib.redirect_stderr(error):
+            assert checks.main(list(args)) == 1
+        assert error.getvalue() == f"Verification unavailable: {reason}\n"
+
+    def test_report_keeps_all_reasons_and_rejects_empty_explanations(self) -> None:
+        assert self.cli("begin", "change") == 0
+        report = ("report", "failed", "--reason")
+        self.assert_rejected("Describe the violation or unavailable check", *report, "  ")
+        assert self.cli(*report, "Unapproved exclusion") == 0
+        assert self.cli(*report, "Disabled assertion") == 0
+        result = checks.status(self.root)
+        assert result.failed == ["Unapproved exclusion\nDisabled assertion"]
+        self.assert_rejected(
+            "Resolve violations and rerun all mandatory checks before review",
+            "review",
+            "requirements",
+            "--reason",
+            "Inspected the changes",
+        )
+        assert checks.status(self.root) == result
+
+    def test_failed_check_diagnostic_survives_a_clean_subset(self) -> None:
+        assert self.cli("begin", "change") == 0
+        error = io.StringIO()
+        with (
+            contextlib.redirect_stderr(error),
+            patch.object(checks, "_run_tool", return_value=(1, "")),
+        ):
+            assert checks.main(["run", "lint", "--", "ruff", "check", "app"]) == 1
+        assert error.getvalue() == "lint failed (exit 1)\n"
+        self.pass_required_checks()
+        self.assert_rejected(
+            "Verification remains incomplete",
+            "review",
+            "requirements",
+            "--reason",
+            "Only ran another target",
+        )
+
+    def test_inspection_gaps_do_not_become_success_or_false_violations(self) -> None:
+        self.assert_status("BLOCKED", "begin")
+        assert self.cli("begin", "change") == 0
+        self.source.write_text("#" * (2**21 + 1))
+        self.pass_required_checks()
+        self.assert_status("BLOCKED", "counter.py: check unavailable")
+        assert self.cli("review", "requirements", "--reason", "Inspection missing") != 0
+        for record in (self.root.parent / "vault-checks").glob("*.json"):
+            record.write_text("corrupt")
+        self.assert_status("BLOCKED", "verification unavailable", "JSONDecodeError")
+
+    def test_mutation_success_requires_separate_review(self) -> None:
+        self.cli("begin", "feature")
+        self.pass_required_checks()
+        output = io.StringIO()
+        with (
+            contextlib.redirect_stdout(output),
+            patch.object(checks, "_run_tool", return_value=(0, "")),
+        ):
+            assert checks.main(["run", "mutation", "--", "make", "mutation"]) == 0
+        assert (
+            output.getvalue() == "Review mutation results and survivor dispositions separately.\n"
+        )
+        self.assert_status("BLOCKED", "review mutation results")
+
+    def test_status_keeps_existing_findings_separate_from_new_violations(self) -> None:
+        self.source.write_text("def old(x): pass\n")
+        self.git("add", "counter.py")
+        self.git("commit", "-qm", "Existing code")
+        self.test_file.write_text("def existing_test(value): pass\n")
+        assert self.cli("begin", "change") == 0
+        for path in (self.source, self.test_file):
+            path.write_text(path.read_text() + "value = 1\n")
+        result = checks.status(self.root)
+        assert result.issues == []
+        assert result.outcome == "BLOCKED"
+        self.source.write_text(self.source.read_text() + "def new(y): pass\n")
+        violations = checks.status(self.root)
+        assert violations.outcome == "FAILED"
+        assert len(violations.issues) == 2
+        assert all("new" in issue for issue in violations.issues)

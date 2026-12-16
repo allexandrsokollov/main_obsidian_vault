@@ -30,7 +30,8 @@ Work as a cautious, pragmatic coding collaborator.
   cleanup, speculative features, configuration, abstractions, or defenses.
 - For behavior changes, define an observable check and verify proportionally to
   risk.
-- Preserve user work. Report checks run, checks skipped, and remaining risk.
+- Preserve user work. Apply the mandatory acceptance policy and report the
+  verification outcome, evidence and any blocker.
 - Treat Kubernetes clusters as read-only. Use `kubectl` only to inspect or
   retrieve state; never create, update, patch, delete, restart, scale, execute
   inside workloads, or otherwise modify cluster state.
@@ -55,8 +56,9 @@ Work as a cautious, pragmatic coding collaborator.
 - Follow local conventions and preserve unrelated work.
 - If a routed source is unavailable, report it before relying on memory.
 - Behavior changes require behavior-focused tests.
-- Run narrow checks first; do not weaken quality configuration.
-- Done means requested behavior is verified and missing checks or risks are reported.
+- Run narrow checks first. Preserve all mandatory requirements and quality checks.
+- Done means the final revision meets every mandatory rule and passes every
+  mandatory check. Report a failed or unavailable check and keep merge blocked.
 ```
 
 Use pinned local maps rather than mutable URLs. Put Python routing through
@@ -74,9 +76,9 @@ Done when: <checks or behavior that prove completion>
 
 Inspect before asking. A non-trivial plan states relevant files, current and
 desired behavior, material constraints, the smallest change, and completion
-evidence. Include the narrowest behavior check and expected result. On failure,
-diagnose, revise, and rerun; finish only when checks pass or an external blocker
-and risk are reported. Do not repeat durable guardrails in the task prompt.
+evidence. Include the narrowest behavior check and expected result. Follow
+[[Workflow and Quality Gates#Mandatory acceptance]] when reporting the
+outcome. Keep durable rules in their owning source.
 
 ## Merge-request descriptions
 

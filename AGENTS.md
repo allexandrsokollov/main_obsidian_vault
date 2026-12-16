@@ -30,8 +30,10 @@ the task changes. Give delegated agents the relevant rules and scope.
 
 ## Vault contract
 
+- Apply the `Mandatory acceptance` section of
+  `10 Core/Workflow and Quality Gates.md` to every engineering change.
 - **Required** and **Forbidden** rules are strict unless the user approves a
-  documented exception. Otherwise prefer compatible repository conventions.
+  documented change to the requirements. Prefer compatible repository conventions.
 - Preserve unrelated vault notes.
 - Python behavior changes require behavior tests and the narrowest checks plus
   `ruff`, `mypy`, and `basedpyright`. Never weaken quality configuration.

@@ -76,7 +76,8 @@ tags:
 
 ## 6. Hand off
 
-Report:
+Report the outcome under [[Workflow and Quality Gates#Mandatory acceptance]]
+along with the following evidence.
 
 - Observable outcome
 - Files changed

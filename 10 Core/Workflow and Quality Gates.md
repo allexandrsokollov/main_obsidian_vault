@@ -11,6 +11,33 @@ tags:
 
 # Workflow and Quality Gates
 
+## Mandatory acceptance
+
+These rules apply to developers and agents in every language.
+
+- Reject the entire change if it violates any applicable mandatory rule or if
+  any mandatory check fails, including a failure already present on the
+  baseline. Passing checks elsewhere cannot compensate.
+- Developers and agents must get explicit user authorization before changing
+  requirements, weakening checks, reducing required coverage, or disabling
+  required tests. Document any authorized change. Never hide failures.
+- Fix the cause of every violation or failure and rerun every applicable
+  mandatory acceptance check against the final revision. Keep an expected
+  test-only RED failure as intermediate evidence.
+- Record the required check, exact command and reason when verification is
+  unavailable or incomplete. Completion and merge stay blocked until every
+  mandatory rule is satisfied and every mandatory check passes.
+- Review mandatory rules that require judgment. Investigate advisory warnings
+  against the applicable rule and reject the change if a violation is confirmed.
+
+Report the outcome for the final revision.
+
+| Outcome | When to report it |
+|---|---|
+| `PASSED` | Every applicable mandatory rule is satisfied and all mandatory checks passed. |
+| `FAILED` | A mandatory rule was violated or a mandatory check failed. Report any missing evidence as well. |
+| `BLOCKED` | Required evidence is missing, stale, or incomplete, and no violation or failed check is confirmed. |
+
 ## Non-negotiable workflow
 
 - Use [[Git and Review]] for Git and review-request delivery. Approval and
@@ -93,8 +120,9 @@ Report the exact command and blocker when a check cannot run. Do not claim compl
 - For every claimed gate, preserve enough evidence to identify the repository,
   command, checked paths, and dependency source or version. Report deviations
   and resulting risk instead of describing the gate as passed.
-- Report unrelated baseline failures without repairing them unless they block
-  the requested behavior and the user expands the scope.
+- Report unrelated baseline failures. If a required check fails on the
+  baseline, reject the change and record the failure. Get user authorization
+  before making a correction outside the requested scope.
 
 ## Done criteria
 

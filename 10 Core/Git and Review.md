@@ -22,6 +22,8 @@ tags:
   Honor read-only or local-only scope, explicit checkpoints, and access limits.
 - Verify the remote source branch, target branch, head commit, and open review
   request. Report the review link and any checks still pending on that head.
+- Apply [[Workflow and Quality Gates#Mandatory acceptance]] before calling
+  the final revision ready to merge.
 - Leave formal approval and the final merge to a human. Agents may review and
   report findings. Post review comments or mark a request ready only when the
   user authorizes the respective action.

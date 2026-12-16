@@ -16,6 +16,7 @@ HEADER = "id\tpriority\tenforcement\tcontrol\tscope\tsource\tsection\tfingerprin
 PRIORITIES = {"required", "forbidden", "preference", "workflow", "routing", "reference"}
 MODES = {"review", "validator+review", "evidence+review", "route", "reference"}
 CONTROL_MODES = {
+    "QUALITY-001": "evidence+review",
     "PY-NEST-001": "validator+review",
     "PY-READ-001": "validator+review",
     "PY-ERROR-001": "validator+review",
@@ -43,7 +44,7 @@ class Passage:
     def key(self) -> str:
         scope = self.note.metadata.get("framework") or self.note.metadata.get("scope")
         language = scope[0] if scope else "vault"
-        if self.section == "Before starting codebase work":
+        if self.section in {"Before starting codebase work", "Mandatory acceptance"}:
             language = "code"
         elif self.note.relative_path == "skills/route-vault-context/SKILL.md":
             language = "codex"

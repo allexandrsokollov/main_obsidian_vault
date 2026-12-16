@@ -16,6 +16,14 @@ _BROAD_IGNORE = re.compile(
     re.IGNORECASE,
 )
 
+_DISABLE_TEST = {
+    "pytest.skip",
+    "pytest.xfail",
+    "pytest.mark.skip",
+    "unittest.skip",
+    "unittest.expectedFailure",
+}
+
 
 @dataclass(frozen=True, slots=True)
 class _Finding:
@@ -103,6 +111,46 @@ def _has_redundant_else(node: ast.If) -> bool:
     )
 
 
+def _disable_conditions(call: ast.Call) -> list[ast.expr]:
+    supplied = [keyword.value for keyword in call.keywords if keyword.arg == "condition"]
+    return call.args + supplied
+
+
+def _is_unconditional_disable(symbol: str, expression: ast.expr) -> bool:
+    if symbol in _DISABLE_TEST:
+        return True
+    if symbol == "pytest.mark.xfail":
+        return not isinstance(expression, ast.Call) or _pytest_xfail_applies(expression)
+    if not isinstance(expression, ast.Call):
+        return False
+    return _skip_condition_applies(symbol, expression)
+
+
+def _skip_condition_applies(symbol: str, call: ast.Call) -> bool:
+    if symbol == "pytest.mark.skipif":
+        return any(_bool_literal(arg, True) for arg in _disable_conditions(call))
+    return _unittest_skip_applies(symbol, _disable_conditions(call))
+
+
+def _pytest_xfail_applies(call: ast.Call) -> bool:
+    conditions = _disable_conditions(call)
+    if not conditions:
+        return all(keyword.arg is not None for keyword in call.keywords)
+    return any(_bool_literal(arg, True) for arg in conditions)
+
+
+def _unittest_skip_applies(symbol: str, conditions: list[ast.expr]) -> bool:
+    return (
+        symbol in {"unittest.skipIf", "unittest.skipUnless"}
+        and bool(conditions)
+        and _bool_literal(conditions[0], symbol == "unittest.skipIf")
+    )
+
+
+def _bool_literal(node: ast.expr, value: bool) -> bool:
+    return isinstance(node, ast.Constant) and node.value is value
+
+
 class _Validator(ast.NodeVisitor):
     _scope = ""
     _in_class = False
@@ -141,10 +189,12 @@ class _Validator(ast.NodeVisitor):
                     )
                 )
             else:
-                self._aliases[alias.asname or alias.name] = f"{node.module}.{alias.name}"
+                module = "." * node.level + (node.module or "")
+                self._aliases[alias.asname or alias.name] = f"{module}.{alias.name}"
 
     def _visit_scope(self, node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         nested = self._nested_validator(node)
+        nested._check_test_decorators(node.decorator_list)
         nested.generic_visit(node)
         self.findings.extend(nested.findings)
 
@@ -290,11 +340,39 @@ class _Validator(ast.NodeVisitor):
         self._visit_branch(node)
 
     def visit_Raise(self, node: ast.Raise) -> None:
+        if node.exc is not None:
+            self._check_raised_test_skip(node.exc)
         if isinstance(node.exc, ast.Call) and not re.search(
             r"(?:^|\.)_*raise_if_\w+\.$", self._scope
         ):
             self._review_raise(node, node.exc)
         self.generic_visit(node)
+
+    def _check_raised_test_skip(self, expression: ast.expr) -> None:
+        target = expression.func if isinstance(expression, ast.Call) else expression
+        symbol = self._symbol(target)
+        if symbol == "unittest.SkipTest":
+            self._report_disabled_test(expression, symbol)
+
+    def _check_test_decorators(self, decorators: list[ast.expr]) -> None:
+        for item in decorators:
+            if not isinstance(item, ast.Call):
+                self._check_disabled_test(item, item)
+
+    def _check_disabled_test(self, expression: ast.expr, target: ast.expr) -> None:
+        symbol = self._symbol(target)
+        if _is_unconditional_disable(symbol, expression):
+            self._report_disabled_test(expression, symbol)
+
+    def _report_disabled_test(self, expression: ast.expr, symbol: str) -> None:
+        self.findings.append(
+            _Finding(
+                "QUALITY-001",
+                self._scope + symbol,
+                f"Restore required test execution. Review the new use of {symbol}.",
+                expression.lineno,
+            )
+        )
 
     def _review_raise(self, node: ast.Raise, call: ast.Call) -> None:
         if self._symbol(call.func).split(".")[-1].startswith(("build_", "_build_")):
@@ -316,6 +394,7 @@ class _Validator(ast.NodeVisitor):
         )
 
     def visit_Call(self, node: ast.Call) -> None:
+        self._check_disabled_test(node, node.func)
         if self._is_cast(node):
             inner = node.args[1]
             if (

@@ -18,7 +18,8 @@ import tempfile
 if __name__ == "__main__" and sys.flags.isolated:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from policy_diff import debt
+from policy_diff import debt, findings
+from quality_gates import Verification, complete_test_run, require_project_policy
 
 MODES = ("change", "fix", "feature")
 REQUIRED = ("test", "format", "lint", "mypy", "basedpyright")
@@ -32,6 +33,7 @@ COMMANDS = {
     "mutation": ("mutmut run", "make mutation"),
 }
 CONFIG = {
+    ".coveragerc",
     "setup.cfg",
     "tox.ini",
     "pyproject.toml",
@@ -57,6 +59,8 @@ class Record:
     base: str
     files: dict[str, str]
     receipts: dict[str, dict[str, str]] = field(default_factory=dict)
+    failed: dict[str, str] = field(default_factory=dict)
+    blocked: dict[str, str] = field(default_factory=dict)
     node: str = ""
     red_hash: str = ""
     baseline_findings: dict[str, list[str]] = field(default_factory=dict)
@@ -79,6 +83,8 @@ def _read(root: Path) -> Record | None:
         or not isinstance(state.files, dict)
         or not isinstance(state.baseline_findings, dict)
         or not isinstance(state.receipts, dict)
+        or not isinstance(state.failed, dict)
+        or not isinstance(state.blocked, dict)
         or not re.fullmatch("[a-f0-9]{32}", state.nonce)
         or not isinstance(state.node, str)
         or not isinstance(state.red_hash, str)
@@ -125,16 +131,21 @@ def base(root: Path) -> str:
         return ""
 
 
+def verification_input(name: str) -> bool:
+    filename = Path(name).name
+    return (
+        filename in CONFIG
+        or name.endswith((".py", ".pyi", ".lock"))
+        or filename.startswith(("requirements", "constraints"))
+    )
+
+
 def _snapshot(root: Path) -> dict[str, str]:
     names = _git(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z")
     files: dict[str, str] = {}
     for name in names.split("\0"):
         path = root / name
-        if not (
-            path.name in CONFIG
-            or name.endswith((".py", ".pyi", ".lock"))
-            or path.name.startswith(("requirements", "constraints"))
-        ):
+        if not verification_input(name):
             continue
         if not path.is_file():
             continue
@@ -173,12 +184,16 @@ def baseline_findings(root: Path) -> dict[str, list[str]]:
 
 
 def changed(root: Path) -> list[Path]:
+    return [path for path in changed_inputs(root) if path.suffix in {".py", ".pyi"}]
+
+
+def changed_inputs(root: Path) -> list[Path]:
     try:
         state = _read(root)
         if not state:
             return []
         root = root.resolve()
-        return [root / n for n in _delta(state, _snapshot(root)) if n.endswith((".py", ".pyi"))]
+        return [root / name for name in _delta(state, _snapshot(root))]
     except READ_ERRORS:
         return []
 
@@ -199,6 +214,8 @@ def _remaining(state: Record, files: dict[str, str]) -> list[str]:
             missing.append("mutation")
         elif state.receipts.get("review mutation", {}).get("digest") != key:
             missing.append("review mutation results")
+    if state.receipts.get("review requirements", {}).get("digest") != key:
+        missing.append("review requirements")
     return missing
 
 
@@ -208,6 +225,29 @@ def pending(root: Path) -> list[str]:
         return _remaining(state, _snapshot(root.resolve())) if state else ["begin"]
     except READ_ERRORS:
         return ["verification unavailable"]
+
+
+def _inspect_change(root: Path, state: Record, files: dict[str, str]) -> Verification:
+    paths = [root / name for name in _delta(state, files)]
+    result = Verification(
+        pending=_remaining(state, files),
+        failed=list(state.failed.values()),
+        blocked=list(state.blocked.values()),
+    )
+    for issue in findings(root, paths, state.base, state.baseline_findings):
+        target = result.blocked if ": check unavailable" in issue else result.issues
+        target.append(issue)
+    return result
+
+
+def status(root: Path) -> Verification:
+    try:
+        state = _read(root)
+        if not state:
+            return Verification(["begin"])
+        return _inspect_change(root, state, _snapshot(root.resolve()))
+    except READ_ERRORS as error:
+        return Verification(["verification unavailable"], blocked=[type(error).__name__])
 
 
 def _tool(gate: str, argv: list[str]) -> list[str]:
@@ -258,8 +298,7 @@ def _tool(gate: str, argv: list[str]) -> list[str]:
         raise ValueError("Expected a non-mutating verification command")
     if parts[:2] == ["make", "mutation"] and len(parts) != 2:
         raise ValueError("Expected make mutation")
-    if parts[0] == "ruff" and "--config" in parts and any("=" in item for item in parts):
-        raise ValueError("Verify with the project's effective Ruff policy")
+    require_project_policy(parts)
     if gate == "format" and "--check" not in parts:
         raise ValueError("Use ruff format --check")
     if os.environ.get("PYTHONPATH"):
@@ -298,14 +337,6 @@ def _run_tool(argv: list[str]) -> tuple[int, str]:
     return result.returncode, re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
 
 
-def _passed(parts: list[str], output: str) -> bool:
-    if parts[0] == "unittest":
-        return bool(
-            re.search(r"Ran [1-9]\d* tests?\b", output) and re.search(r"^OK$", output, re.MULTILINE)
-        )
-    return bool(re.search(r"\b[1-9]\d* passed\b", output))
-
-
 def _validate_red(node: str, code: int, output: str) -> bool:
     return bool(
         code == 1
@@ -316,20 +347,39 @@ def _validate_red(node: str, code: int, output: str) -> bool:
 
 
 def _verify(root: Path, state: Record, gate: str, argv: list[str]) -> int:
-    files = _snapshot(root)
+    if gate == "red" and state.kind != "fix":
+        raise ValueError("RED requires begin fix")
+    if gate == "red" and state.node:
+        raise ValueError("RED is already recorded. Review any subsequent test changes.")
+    try:
+        return _execute_gate(root, state, gate, argv)
+    except READ_ERRORS as error:
+        reason = str(error) if isinstance(error, ValueError) else type(error).__name__
+        _invalidate(state)
+        state.blocked[gate] = f"{gate}: {reason}"
+        _save(root, state)
+        raise
+
+
+def _invalidate(state: Record) -> None:
+    # A test-only RED checkpoint is historical and must never be replayed.
+    state.receipts = {key: value for key, value in state.receipts.items() if key == "red"}
+
+
+def _start_gate(root: Path, state: Record, gate: str, files: dict[str, str]) -> None:
     missing = _remaining(state, files)
     if gate != "red" and "red" in missing:
         raise ValueError("Missing RED or changed RED test. Review the test-only baseline.")
     if gate == "mutation" and "test" in missing:
         raise ValueError("Run tests first")
-    if gate == "red" and state.node:
-        raise ValueError("RED is already recorded. Review any subsequent test changes.")
     if gate == "mutation":
         state.receipts.pop("review mutation", None)
+    state.receipts.pop("review requirements", None)
     state.receipts.pop(gate, None)
     _save(root, state)
-    parts = _tool(gate, argv)
-    node = _red_target(state, files, parts) if gate == "red" else state.node
+
+
+def _require_focused_test(gate: str, node: str, parts: list[str]) -> None:
     if (
         gate in ("red", "test")
         and node
@@ -353,44 +403,108 @@ def _verify(root: Path, state: Record, gate: str, argv: list[str]) -> int:
         )
     ):
         raise ValueError(f"Use one exact pytest node (e.g. pytest -q): {node}")
-    code, output = _run_tool(argv)
+
+
+def _record_red(state: Record, files: dict[str, str], node: str) -> None:
+    state.node = node
+    state.red_hash = files[node.split("::")[0]]
+    sys.stdout.write(
+        "Confirm the failure reason and report the test-only diff before implementation.\n"
+    )
+
+
+def _record_failure(root: Path, state: Record, command_hash: str, reason: str) -> int:
+    _invalidate(state)
+    state.failed[command_hash] = reason
+    _save(root, state)
+    sys.stderr.write(reason + "\n")
+    return 1
+
+
+def _run_unchanged(
+    root: Path, state: Record, argv: list[str], files: dict[str, str]
+) -> tuple[int, str]:
+    result = _run_tool(argv)
     if _snapshot(root) != files or token(root) != state.nonce:
         raise ValueError("Inputs changed while checking. Rerun.")
+    return result
+
+
+def _execute_gate(root: Path, state: Record, gate: str, argv: list[str]) -> int:
+    files = _snapshot(root)
+    _start_gate(root, state, gate, files)
+    parts = _tool(gate, argv)
+    node = _red_target(state, files, parts) if gate == "red" else state.node
+    _require_focused_test(gate, node, parts)
+    code, output = _run_unchanged(root, state, argv, files)
+    command_hash = hashlib.sha256(json.dumps(argv).encode()).hexdigest()
+    state.blocked.pop(gate, None)
     if gate == "red":
         if not _validate_red(node, code, output):
             raise ValueError("Expected pytest assertion failure for the edited node")
-        state.node = node
-        state.red_hash = files[node.split("::")[0]]
-        sys.stdout.write(
-            ("Confirm the failure reason and report the test-only diff before implementation.")
-            + "\n"
-        )
-    elif code or (gate == "test" and not _passed(parts, output)):
-        raise ValueError(f"{gate} did not pass (exit {code})")
-    state.receipts[gate] = {
+        _record_red(state, files, node)
+    elif code:
+        return _record_failure(root, state, command_hash, f"{gate} failed (exit {code})")
+    if gate == "test" and not complete_test_run(parts[0], output):
+        raise ValueError("Incomplete test run. Check for skipped or missing tests.")
+    receipt = {
         "digest": _digest(files),
         "head": _head(root),
         "tool": parts[0],
         "exit": str(code),
-        "command_hash": hashlib.sha256(json.dumps(argv).encode()).hexdigest(),
+        "command_hash": command_hash,
     }
+    _record_success(root, state, gate, receipt)
+    return 0
+
+
+def _record_success(root: Path, state: Record, gate: str, receipt: dict[str, str]) -> None:
+    state.failed.pop(receipt["command_hash"], None)
+    state.receipts[gate] = receipt
     _save(root, state)
     if gate == "mutation":
-        sys.stdout.write("Review mutation results and survivor dispositions separately." + "\n")
-    return 0
+        sys.stdout.write("Review mutation results and survivor dispositions separately.\n")
 
 
 def _review(root: Path, state: Record, subject: str, reason: str) -> int:
     files = _snapshot(root)
-    label = "review mutation results" if subject == "mutation" else "review changed RED test"
+    label = {
+        "mutation": "review mutation results",
+        "red-test": "review changed RED test",
+        "requirements": "review requirements",
+    }[subject]
     if label not in _remaining(state, files) or not reason.strip():
         raise ValueError("A pending review and a specific reason are required")
     if subject == "red-test" and state.node.split("::")[0] not in files:
         raise ValueError("Restore the RED test before reviewing the change")
+    if subject == "requirements":
+        _confirm_requirements(root, state, files)
     state.receipts[f"review {subject}"] = {
         "digest": _digest(files),
         "reason": reason.strip(),
     }
+    _save(root, state)
+    return 0
+
+
+def _confirm_requirements(root: Path, state: Record, files: dict[str, str]) -> None:
+    # Manual reports are resolved by this review only after a complete rerun.
+    # A rejected review never writes the updated state.
+    state.failed.pop("manual", None)
+    state.blocked.pop("manual", None)
+    result = _inspect_change(root, state, files)
+    if result.pending != ["review requirements"] or result.issues:
+        raise ValueError("Resolve violations and rerun all mandatory checks before review")
+    if result.failed or result.blocked:
+        raise ValueError("Verification remains incomplete")
+
+
+def _report(root: Path, state: Record, outcome: str, reason: str) -> int:
+    if not reason.strip():
+        raise ValueError("Describe the violation or unavailable check")
+    _invalidate(state)
+    reports = state.failed if outcome == "failed" else state.blocked
+    reports["manual"] = "\n".join(filter(None, [reports.get("manual"), reason.strip()]))
     _save(root, state)
     return 0
 
@@ -403,16 +517,19 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("gate", choices=sorted(COMMANDS))
     run.add_argument("command", nargs=argparse.REMAINDER)
     review = actions.add_parser("review")
-    review.add_argument("subject", choices=("red-test", "mutation"))
+    review.add_argument("subject", choices=("red-test", "mutation", "requirements"))
     review.add_argument("--reason", required=True)
+    report = actions.add_parser("report")
+    report.add_argument("outcome", choices=("failed", "blocked"))
+    report.add_argument("--reason", required=True)
     actions.add_parser("status")
     args = parser.parse_args(argv)
     root = Path.cwd().resolve()
     try:
         if args.action == "status":
-            remaining = pending(root)
-            sys.stdout.write(json.dumps({"pending": remaining}) + "\n")
-            return int(bool(remaining))
+            result = status(root)
+            sys.stdout.write(json.dumps({"outcome": result.outcome, **asdict(result)}) + "\n")
+            return int(result.outcome != "PASSED")
         path = _record_path(root)
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with path.with_suffix(".lock").open("a", encoding="utf-8") as lock:
@@ -425,6 +542,8 @@ def main(argv: list[str] | None = None) -> int:
             current = _read(root)
             if current is None:
                 raise ValueError("Use begin before editing")
+            if args.action == "report":
+                return _report(root, current, args.outcome, args.reason)
             if args.action == "review":
                 return _review(root, current, args.subject, args.reason)
             return _verify(root, current, args.gate, args.command)

@@ -14,6 +14,7 @@ tags:
 
 ## Non-negotiable workflow
 
+- Apply [[Workflow and Quality Gates#Mandatory acceptance]] to the final change.
 - Use [[Git and Review]] for Git and review-request delivery. Approval and
   merge are human actions.
 - Tests are written or updated with every behavior change.
