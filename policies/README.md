@@ -141,8 +141,10 @@ temporary directory is cleaned up.
 The [readability rules](<../10 Core/Code Readability.md>) have two controls.
 `PY-NEST-001` blocks new third-level or deeper nested exception handlers.
 `PY-READ-001` provides review suggestions after edits. It never denies
-a patch or blocks completion. Check the actual operations, names and
-ownership of repeated errors even if no hint appears.
+a patch or blocks completion. It flags an estimate above five lines of logic,
+looking through calls and constructors for decisions and calculations. The
+syntax tree can miss domain transformations and complex expressions. Review
+the count, names, extraction boundaries and repeated errors even without a hint.
 
 The other nine mapped controls are `PY-ERROR-001`, `PY-TYPES-001`,
 `PY-IMPORT-001`, `PY-IGNORE-001`, `PY-CAST-001`, `FIX-RED-001`,

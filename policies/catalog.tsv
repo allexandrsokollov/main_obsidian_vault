@@ -391,22 +391,22 @@ V-C1E60B2FF1D2	workflow	review	-	python	10 Core/Clean Code and Architecture.md	D
 V-CFA1D7CC3B12	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	e466cc72317d7a7d
 V-50602F3C16D2	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	70670658510ce0d6
 V-688254A37F96	workflow	review	-	python	10 Core/Clean Code and Architecture.md	Design review prompts	212fa361337b537d
-V-847E21793565	required	validator+review	PY-READ-001	python	10 Core/Code Readability.md	Required	6838cfda1772e19d
-V-09F306059E96	required	review	-	python	10 Core/Code Readability.md	Required	b001ab21607ddbaa
+V-847E21793565	required	validator+review	PY-READ-001	python	10 Core/Code Readability.md	Required	cad900a0d89b49dd
+V-09F306059E96	required	review	-	python	10 Core/Code Readability.md	Required	4aa042a312405a1b
 V-8BA63DB20429	required	validator+review	PY-READ-001	python	10 Core/Code Readability.md	Required	3d06fb022380143a
-V-A6F9CB6B0E16	required	review	-	python	10 Core/Code Readability.md	Required	829252ed6340f9e2
+V-A6F9CB6B0E16	required	review	-	python	10 Core/Code Readability.md	Required	5388c29494251bad
 V-F9628B5AE2E8	required	validator+review	PY-READ-001	python	10 Core/Code Readability.md	Required	e65f4826a951086d
-V-7ED80648ECD5	required	review	-	python	10 Core/Code Readability.md	Required	63bfed45de71bd87
-V-EC0F59891BD9	required	review	-	python	10 Core/Code Readability.md	Counting logical operations	a7e2ac5b3ce65ae1
-V-AABEFDAAC5B3	required	review	-	python	10 Core/Code Readability.md	Counting logical operations	ddc3f642ee1c8fc6
-V-238B323A27B3	required	review	-	python	10 Core/Code Readability.md	Counting logical operations	c0c38d417953567b
-V-3CF023BBF278	reference	reference	-	python	10 Core/Code Readability.md	Counting logical operations / Four and five operations	fb5166f8252f7c21
-V-5F45C6489166	reference	reference	-	python	10 Core/Code Readability.md	Counting logical operations / Four and five operations	8fe1000b9004d95e
+V-7ED80648ECD5	required	review	-	python	10 Core/Code Readability.md	Required	da9f601dc8b966ec
+V-EC0F59891BD9	required	review	-	python	10 Core/Code Readability.md	Counting lines of logic	a52489637d018139
+V-AABEFDAAC5B3	required	review	-	python	10 Core/Code Readability.md	Counting lines of logic	14d347cd40404b35
+V-238B323A27B3	required	review	-	python	10 Core/Code Readability.md	Counting lines of logic	e2abe582c01468d4
+V-3CF023BBF278	reference	reference	-	python	10 Core/Code Readability.md	Counting lines of logic / Naming a calculation used once	cfcb163db8b52c0d
+V-5F45C6489166	reference	reference	-	python	10 Core/Code Readability.md	Counting lines of logic / Naming a calculation used once	e69d2b03a6831ee2
 V-D4B410BF70BD	required	validator+review	PY-READ-001	python	10 Core/Code Readability.md	Exception guards and factories	2a4fa17c4faf0af0
 V-F783DBF3D64C	required	review	-	python	10 Core/Code Readability.md	Exception guards and factories	44e9c6df4505f5f0
 V-0F7F52D1AAB4	reference	reference	-	python	10 Core/Code Readability.md	Exception guards and factories	2708a6f04847924f
 V-04C0FCCDFBDC	forbidden	validator+review	PY-NEST-001	python	10 Core/Code Readability.md	Forbidden	c5d3a4c2d18a79d7
-V-D65CDDE87759	forbidden	review	-	python	10 Core/Code Readability.md	Forbidden	8e8a5e4e1d33af49
+V-D65CDDE87759	forbidden	review	-	python	10 Core/Code Readability.md	Forbidden	64a6e2383398e3be
 V-D22BAF5E5870	forbidden	review	-	python	10 Core/Code Readability.md	Forbidden	f684197b88dbb9fa
 V-D8556D0DBA1B	required	review	-	python	10 Core/Distributed Tracing.md	Scope and authority	872455798de3701e
 V-C67133E6B6EB	required	review	-	python	10 Core/Distributed Tracing.md	Scope and authority	4578b535045675b9
@@ -1057,7 +1057,7 @@ V-630A4352CD21	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	
 V-775A1A56438B	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	18e9d1463e63966f
 V-3277E0A35820	required	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	7f790ffcc804b687
 V-C1C96A46374F	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	a258f305672c30ed
-V-09C3345E14DF	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally / Review readability	6356fc7b78f3529c
+V-09C3345E14DF	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally / Review readability	064045361febe9e6
 V-A02C20EFF481	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally / Review readability	d0547e5c2f201b7b
 V-BEA90689F1CC	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally / Review readability	ac752c54135e3b4a
 V-A9563DFEA2B6	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	0396a6f049c21fb3
@@ -1082,7 +1082,7 @@ V-893F8E4AC310	workflow	review	-	python	30 Playbooks/Review Checklist.md	Archite
 V-D7DEB1E1DC2C	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	2226eed381a35243
 V-7A462543DD75	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	e6c21f45530fd704
 V-DEDCA95B6972	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	d58523319e6e0068
-V-B31B7DC0AC89	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	467d5a54bfb9fc49
+V-B31B7DC0AC89	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	366abca6e51a21f3
 V-FDC9BF7D5943	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	0fed1cf635f155d9
 V-80EB7F26D396	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	b90296b6acfacc93
 V-4118B479ACD5	workflow	review	-	python	30 Playbooks/Review Checklist.md	Architecture	e2aaf9231e1d148b
@@ -1252,8 +1252,8 @@ V-DFF64082F22C	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Functi
 V-FA22CDA35715	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	cd84b906d1751813
 V-6730DF30CF87	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	d8c6634f3aafec3e
 V-121989965F35	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	7432c8666c13d5ca
-V-5DAF9AF19F69	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Function readability	29071724eff550d5
-V-D4955C836E04	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Function readability	26225c9434d671e7
+V-5DAF9AF19F69	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Function readability	1e9119f77fee5609
+V-D4955C836E04	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Function readability	1e01e2ae3b11063d
 V-26E2DAB40D99	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Exception handling examples	d9453647a57ca3b7
 V-75B7CC74FA10	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Dependency ownership	414e6d55b4308441
 V-641CA0FA410F	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Framework precedence	5cb3c72c6d6b545c

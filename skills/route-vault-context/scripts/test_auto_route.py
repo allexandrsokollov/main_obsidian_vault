@@ -20,7 +20,9 @@ class AutoRoutingTest(unittest.TestCase):
             with self.subTest(prompt=prompt):
                 result = context(VAULT, prompt)
                 assert result.count("10 Core/Code Readability.md") == 1
-                assert "four logical operations" in result
+                assert "1\u20135 lines of logic" in result
+                assert "routine calls" in result
+                assert "Name each action" in result
                 assert "guard clauses" in result
                 assert "raise_if_" in result
         assert "Code Readability.md" not in context(VAULT, "Review Bash")

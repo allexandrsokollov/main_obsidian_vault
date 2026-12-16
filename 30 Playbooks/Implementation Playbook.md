@@ -58,8 +58,9 @@ tags:
 
 ### Review readability
 
-1. Count logical operations in each new or materially changed production
-   function. Split at five by extracting cohesive work.
+1. Aim for 1–5 lines of logic per new or materially changed production function.
+   Follow [[Code Readability]] to count logic inside calls and constructors.
+   Extract and name a meaningful action even when it has only one caller.
 2. Flatten branches with guard clauses and keep exception handling close to
    its operation. Name extracted guards and factories for the failure they own.
 3. Check names, abstraction level and the reason for each helper. Verify

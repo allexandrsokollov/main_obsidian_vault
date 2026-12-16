@@ -93,7 +93,7 @@ class HookTests(unittest.TestCase):
 
     def test_readability_review_is_advisory_but_third_handler_blocks(self) -> None:
         self.begin("change")
-        source = "def run() -> None:\n" + "    read()\n" * 5
+        source = "def run() -> None:\n" + "    total = price + tax\n" * 6
         assert self.patch("example.py", source.strip().replace("\n", "\n+")) == "{}"
         (self.repo / "example.py").write_text(source, encoding="utf-8")
         review = self.hook("PostToolUse", tool_name="Bash", tool_input={"command": "write"})
@@ -126,7 +126,7 @@ except OSError: raise"""
     def test_multiple_advisories_cannot_crowd_out_a_blocker(self) -> None:
         self.begin("change")
         source = "".join(
-            f"def load_{index}() -> None: a(); b(); c(); d(); e()\n" for index in range(8)
+            f"def load_{index}() -> None:\n" + "    total = price + tax\n" * 6 for index in range(8)
         )
         path = self.repo / "example.py"
         path.write_text(source + "def finish(): pass\n", encoding="utf-8")
