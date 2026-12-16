@@ -91,6 +91,18 @@ class HookTests(unittest.TestCase):
         assert "Workflow and Quality" in str(self.hook("SubagentStart"))
         assert self.hook("Stop") == {}
 
+    def test_mandatory_gate_reaches_session_prompt_and_child(self) -> None:
+        events: tuple[tuple[str, dict[str, str]], ...] = (
+            ("SessionStart", {}),
+            ("UserPromptSubmit", {"prompt": "Fix Python tests"}),
+            ("SubagentStart", {}),
+        )
+        for event, fields in events:
+            with self.subTest(event=event):
+                guidance = str(self.hook(event, **fields))
+                assert "mandatory" in guidance
+                assert "BLOCKED" in guidance
+
     def test_readability_review_is_advisory_but_third_handler_blocks(self) -> None:
         self.begin("change")
         source = "def run() -> None:\n" + "    total = price + tax\n" * 6
@@ -157,6 +169,57 @@ except OSError: raise"""
         assert self.hook("Stop", turn_id="unrelated") == {}
         assert self.hook("Stop", last_assistant_message="Blocked: missing mutation runner.") == {}
 
+    def test_config_only_edit_requires_current_verification(self) -> None:
+        self.begin("change")
+        for call_id in (None, "config"):
+            with self.subTest(call_id=call_id):
+                self.observe_config_edit(call_id)
+
+    def observe_config_edit(self, call_id: str | None) -> None:
+        fields = {
+            "tool_name": "Bash",
+            "tool_input": {"command": "edit pyproject.toml"},
+            "tool_use_id": call_id,
+            "turn_id": call_id or "no-tool-id",
+        }
+        assert self.hook("PreToolUse", **fields) == {}
+        length = 96 if call_id else 88
+        (self.repo / "pyproject.toml").write_text(f"[tool.ruff]\nline-length = {length}\n")
+        self.hook("PostToolUse", **fields)
+        self.assert_config_verification_pending(fields["turn_id"])
+
+    def assert_config_verification_pending(self, turn_id: object) -> None:
+        for event in ("Stop", "SubagentStop"):
+            with self.subTest(event=event):
+                stop = self.hook(
+                    event,
+                    turn_id=turn_id,
+                    last_assistant_message="PASSED: All checks passed.",
+                )
+                assert stop["decision"] == "block"
+                assert "BLOCKED" in str(stop["reason"])
+                assert "basedpyright" in str(stop["reason"])
+        message = "BLOCKED: Required checks have no current evidence."
+        assert self.hook("Stop", turn_id=turn_id, last_assistant_message=message) == {}
+
+    def test_only_explicit_failure_report_allows_turn_to_end(self) -> None:
+        self.begin("change")
+        (self.repo / "example.py").write_text("def f(x): pass\n", encoding="utf-8")
+        self.hook("PostToolUse", tool_name="Bash", tool_input={"command": "write"})
+        for message in (
+            "PASSED: Done.\nBlocked tests are documented below.",
+            "Incomplete explanation, but the task passed.",
+            "FAILED:",
+        ):
+            with self.subTest(message=message):
+                stop = self.hook("Stop", last_assistant_message=message)
+                assert stop["decision"] == "block"
+                assert "PY-TYPES-001" in str(stop["reason"])
+        assert (
+            self.hook("Stop", last_assistant_message="FAILED: Missing annotation in example.py.")
+            == {}
+        )
+
     def test_do_not_report_existing_worktree_debt_as_new(self) -> None:
         target = self.repo / "pending.py"
         target.write_text("def old(x): pass\n", encoding="utf-8")
@@ -207,6 +270,29 @@ except OSError: raise"""
         response = str(self.hook("Stop"))
         assert "PY-TYPES-001" not in response
         assert "basedpyright" in response
+
+    def test_refuses_obvious_check_result_masking(self) -> None:
+        for command in (
+            "pytest -q || true",
+            "uv run --locked pytest || :",
+            "python3 -m pytest || exit 0",
+            "ruff check --exit-zero .",
+        ):
+            with self.subTest(command=command):
+                result = self.hook("PreToolUse", tool_name="Bash", tool_input={"command": command})
+                assert "deny" in str(result)
+                assert "mandatory" in str(result)
+        for command in (
+            "pytest -q",
+            "pytest || exit $?",
+            "pytest && true",
+            "command -v pytest || true",
+            "echo 'pytest || true'",
+        ):
+            with self.subTest(command=command):
+                assert (
+                    self.hook("PreToolUse", tool_name="Bash", tool_input={"command": command}) == {}
+                )
 
     def test_review_actions(self) -> None:
         for cmd in [

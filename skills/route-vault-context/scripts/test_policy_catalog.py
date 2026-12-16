@@ -100,3 +100,14 @@ class CatalogTests(unittest.TestCase):
         assert "Clean Code and Architecture.md" in excerpt
         assert "sole handler" in excerpt
         assert "**last**" in excerpt
+
+    def test_shared_acceptance_policy_is_cross_language(self) -> None:
+        self.root = SCRIPTS.parents[2]
+        result, message = self.invoke("--show", "QUALITY-001")
+        assert result == 0, message
+        assert "Mandatory acceptance" in message
+        catalog = (self.root / "policies/catalog.tsv").read_text()
+        assert (
+            "QUALITY-001\tcode\t10 Core/Workflow and Quality Gates.md\tMandatory acceptance"
+            in catalog
+        )

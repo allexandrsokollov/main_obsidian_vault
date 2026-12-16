@@ -31,6 +31,7 @@ judgment even when it is mandatory. The source section determines its force.
 | Start here | Follow the matching route for |
 |---|---|
 | [[Workflow and Quality Gates#Before starting codebase work]] | Checkout and index readiness before code exploration in any language |
+| [[Workflow and Quality Gates#Mandatory acceptance]] | Acceptance outcomes and mandatory checks for every language |
 | [[Python Guidelines Context Map]] | Design, type contracts, static checks, testing, error handling and framework rules |
 | [[Bash Guidelines Context Map]] | Interpreter contracts, safety, tests and script verification |
 | [[Hyperdrive Context Map]] | Frontend changes, shared contracts, integration, deployment and live acceptance |

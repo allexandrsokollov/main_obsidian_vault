@@ -70,6 +70,8 @@ observable contract errors before style. Load the applicable notes from
 
 ## Quality gates
 
+Apply [[Workflow and Quality Gates#Mandatory acceptance]] to the entire change.
+
 - [ ] Relevant tests pass.
 - [ ] `bash -n` passes on the declared minimum version.
 - [ ] ShellCheck passes without broad exclusions.

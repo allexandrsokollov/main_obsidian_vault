@@ -9,7 +9,8 @@ V-107C549F25B9	routing	route	-	vault	AGENTS.md	Routing	1e9b45a9ccb160e7
 V-CBF99EC741C5	routing	route	-	vault	AGENTS.md	Routing	4356d4d550686174
 V-1C64E16D7242	routing	route	-	vault	AGENTS.md	Routing	e7af8765b0b90142
 V-38B151591CA3	routing	route	-	vault	AGENTS.md	Routing	8abe921762bf510b
-V-DA57D69DBBA2	required	review	-	vault	AGENTS.md	Vault contract	cfe7aea48899f12a
+V-E47D885089A8	required	review	-	vault	AGENTS.md	Vault contract	753afe8f01148f98
+V-DA57D69DBBA2	required	review	-	vault	AGENTS.md	Vault contract	d9e111ea0a4acc57
 V-E52C891E10D8	required	review	-	vault	AGENTS.md	Vault contract	0e6ad1773dbcd36b
 V-DE97B3964B9B	required	review	-	vault	AGENTS.md	Vault contract	e1eb8d8f28ba80a0
 V-51D8A5290222	required	review	-	vault	AGENTS.md	Vault contract	3b7f3753e8d8c512
@@ -102,6 +103,7 @@ V-5D4A4B6B4BB5	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by pur
 V-175B538497EE	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by purpose	abd06052bce18bd3
 V-E0D9F0B656FF	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by purpose	273e759f0e0b8c2d
 V-AA5E90AE01EB	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by task	069284cee07a5006
+V-1571D988D5D4	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by task	8d43be227cfe4edb
 V-9BB111DD1FC5	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by task	825870022f478315
 V-AD3CB71EEC9A	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by task	6cbfdbc940e742b2
 V-A65654B17185	routing	route	-	policy	00 Maps/Policy Index.md	Find a rule by task	7bcb974d4cb6649a
@@ -304,6 +306,7 @@ V-35358EF7BF81	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	Anti-pat
 V-65E974809759	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	Anti-patterns	c3ee870412bbcb59
 V-1A662E1F84D2	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	Anti-patterns	81b4f54321ab5717
 V-2084CB7518CB	forbidden	review	-	bash	10 Core/Bash Testing Strategy.md	Anti-patterns	f8b94813cc64194e
+V-F7BFAC2A84F8	required	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	5a9b09e8c1691d6a
 V-73DD229B694B	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	ef33efeff583d6ef
 V-13015ACFF1C3	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	99aed17cb557caf5
 V-67EF09B4525C	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	4f9ce64570c6c1ff
@@ -474,6 +477,7 @@ V-BFAAE6B58048	required	review	-	python	10 Core/Distributed Tracing.md	Outcomes 
 V-C3BBD31BEAA8	required	review	-	delivery	10 Core/Git and Review.md	Required	0fa6be7df5112ef4
 V-CAA3E98F8679	required	review	-	delivery	10 Core/Git and Review.md	Required	7cc832d9ad204439
 V-6D0018D726CE	required	review	-	delivery	10 Core/Git and Review.md	Required	27594ca144616011
+V-AB3051B50C08	required	review	-	delivery	10 Core/Git and Review.md	Required	aea0b3f3adda460a
 V-E39AB979DFCF	required	validator+review	HUMAN-MERGE-001	delivery	10 Core/Git and Review.md	Required	33a4e999e3e402f7
 V-A19E3CBE8A37	forbidden	validator+review	HUMAN-MERGE-001	delivery	10 Core/Git and Review.md	Forbidden	d278f5c24f4d8dfd
 V-EFE32C56E47D	forbidden	validator+review	HUMAN-MERGE-001	delivery	10 Core/Git and Review.md	Forbidden	76b348e818c7d4b5
@@ -710,6 +714,16 @@ V-A642517491CB	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Revi
 V-1483AD5C327D	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Review checklist	355967995c967e44
 V-DE76DE91CCCF	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Review checklist	8a7ee88c97b55d95
 V-69A95389B5B6	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Review checklist	6e473c9c53f3062d
+V-1CE79D330622	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	cee02c956eefa09f
+V-60569888C524	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	3859d4148e714c9f
+V-519B80D5864D	forbidden	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	07938e2ac94575be
+V-26E109895AFF	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	f282623c8470f9d4
+V-18AA0FE10486	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	a315af85ad2a595a
+V-50CC480DBE9F	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	cd5d5b6c34d2fd05
+V-24E02CF5F5D5	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	e5df79adb40db73e
+V-0A444A58B596	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	320a7d830b022dbb
+V-B4EB7C3BE2D2	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	4f4b32b159b7633c
+V-4FF3B69AD555	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	4ababefad1e23dc5
 V-CC76D261F7AD	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	ef33efeff583d6ef
 V-5715BE802EB5	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	99aed17cb557caf5
 V-3924F43B7E31	workflow	evidence+review	FIX-RED-001	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	4f9ce64570c6c1ff
@@ -746,7 +760,7 @@ V-9B9907A5DB49	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Ve
 V-F0056AAA55CA	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification provenance	b51c329ade3accb3
 V-4CF23DC2A28C	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification provenance	f91f05ff32ee2e53
 V-4E0A34827908	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification provenance	8583c15d67ffeec8
-V-C8D2BEF34179	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification provenance	6d569de7694c17c6
+V-C8D2BEF34179	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification provenance	3c6a37e3a2b925b0
 V-8EF257F38824	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	829675f7be521432
 V-832DD134E032	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	2cc2f11b4044e876
 V-6DC92FFF0252	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	7c46653ba8b9f75f
@@ -936,7 +950,7 @@ V-8885949AC1D9	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.
 V-64D6968A80A2	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	5. Verify progressively	3edc404240110e75
 V-03C5344EFB2F	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	5. Verify progressively	1920d4af500b0793
 V-0E4231C70B14	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	5. Verify progressively	41cb0307e27a9de1
-V-8F04772BBA00	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	6. Hand off	0a90864de9a6575f
+V-8F04772BBA00	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	6. Hand off	36e39dede8a4a5f3
 V-0CEA09782363	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	6. Hand off	b158f00d32867935
 V-3C7A75C58E01	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	6. Hand off	a068fcca7ce04744
 V-7DEB5CA3549A	workflow	review	-	bash	30 Playbooks/Bash Implementation Playbook.md	6. Hand off	9e87bdf3da789467
@@ -974,6 +988,7 @@ V-93CFD5911124	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Test
 V-146AECFC68AC	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Tests	9182e1b7d4cf528a
 V-CB2B6B590B19	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Tests	c356ce33d5899157
 V-6E7F44609AC9	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Tests	a91e978e29453e04
+V-0D7EDC0647A4	required	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	1ffc068c1376d0bb
 V-632ED97E4138	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	6fc560902370e7d2
 V-B56C82ADB7F7	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	9a6fc0ac8bad7fb5
 V-573B522259DA	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	0ddf0eafa6ff9585
@@ -1003,11 +1018,11 @@ V-B7CDA8113B22	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	
 V-F98552BC9F22	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Retrospective	719376017a3961ef
 V-D789B9BE5151	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Codex Instruction Strategy	c429ae64982b6d4f
 V-FCDD48EF321B	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Personalization	207498ed29507f19
-V-8505A214DC86	reference	reference	-	codex	30 Playbooks/Codex Instruction Strategy.md	Personalization	a652217fe8f59ba7
-V-AC0D9586FB03	reference	reference	-	codex	30 Playbooks/Codex Instruction Strategy.md	Repository contract	dd13fdf066d05161
+V-8505A214DC86	reference	reference	-	codex	30 Playbooks/Codex Instruction Strategy.md	Personalization	6582767e8d8cfcfb
+V-AC0D9586FB03	reference	reference	-	codex	30 Playbooks/Codex Instruction Strategy.md	Repository contract	f8616843972c4d5c
 V-C885F10AE6CA	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Repository contract	9b1affbdaa478fe6
 V-661B17EAF1F8	reference	reference	-	codex	30 Playbooks/Codex Instruction Strategy.md	Task and plan	2c1f042c637b559f
-V-8F55A240E799	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Task and plan	c228a6aa4f0a47a3
+V-8F55A240E799	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Task and plan	cd3674c1473cc3a3
 V-91F4CBE68882	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Merge-request descriptions	b11a1e31abcc0e00
 V-564ADE4DE81A	workflow	review	-	codex	30 Playbooks/Codex Instruction Strategy.md	Merge-request descriptions	ac7db0e78be0182c
 V-67919262B313	reference	reference	-	codex	30 Playbooks/Codex Instruction Strategy.md	Merge-request descriptions	bfedce00f33ef5fe
@@ -1065,7 +1080,7 @@ V-9282FA4B96F4	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	
 V-997C1CC8022C	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	3b89504a10662206
 V-1B942D7ED3C3	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	600ecdb4fd79ad6c
 V-1F61C0D7E53D	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	11cda68dcf0bf8b7
-V-3F3903A290A6	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	0a90864de9a6575f
+V-3F3903A290A6	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	36e39dede8a4a5f3
 V-236D8B3ADD56	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	fdb3311113b2e13c
 V-594926CAAF08	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	a068fcca7ce04744
 V-E0D3D7F67DEE	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	551ca758a5f794a3
@@ -1101,6 +1116,7 @@ V-7B5D197D5582	workflow	review	-	python	30 Playbooks/Review Checklist.md	Integra
 V-61CC56219BEF	workflow	review	-	python	30 Playbooks/Review Checklist.md	Integration boundaries	6f56b4d9dc989829
 V-70F637756CDC	workflow	review	-	python	30 Playbooks/Review Checklist.md	Integration boundaries	d9dae897acc75209
 V-68A413603206	workflow	review	-	python	30 Playbooks/Review Checklist.md	Integration boundaries	15a2a650787dd91c
+V-838BBFF4AC75	required	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	1ffc068c1376d0bb
 V-D7B9D4FDB27B	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	74ece87a83059c2e
 V-1CB493DC2C8C	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	6fc560902370e7d2
 V-DE00BA4FD203	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	1e0d8354e7e71881

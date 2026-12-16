@@ -75,6 +75,34 @@ python3 -B "$CHECK" run basedpyright -- uv run --locked basedpyright
 python3 -B "$CHECK" status
 ~~~
 
+### Final acceptance
+
+Apply [Mandatory acceptance](<../10 Core/Workflow and Quality Gates.md#mandatory-acceptance>)
+to every change. The Python recorder requires a final requirements review
+after all automated checks and any RED or mutation reviews. Inspect the diff,
+advisories, baseline failures, test selection, configuration, coverage and any
+mandatory checks outside the recorder. Document the evidence. Never put
+credentials, private data or command output in review reasons.
+
+~~~bash
+python3 -B "$CHECK" review requirements --reason "Reviewed the diff and coverage. All required suites and external checks passed on this revision."
+python3 -B "$CHECK" status
+~~~
+
+Only `PASSED` returns zero. `FAILED` takes precedence over `BLOCKED` when
+both a failure and missing evidence exist. A failed check or interrupted
+verification invalidates the set of final results. Fix the cause, repeat
+the failed command and rerun all mandatory checks. A narrower successful
+run cannot clear the failure. An expected test-only RED remains historical.
+
+Use `report failed --reason "…"` for a confirmed manual violation and
+`report blocked --reason "…"` for a missing required check. Record the
+exact command and cause safely. Both invalidate the final results. Resolve
+these reports before attesting to the requirements again. A new review
+records that resolution. Reporting a blocker never permits merge.
+
+### Verification evidence
+
 - If the original test changes after RED, rerun it and inspect why it changed.
   Use `review red-test --reason "..."` only after confirming continued sensitivity.
   Preserve the historical RED checkpoint. Replaying a test later cannot
@@ -108,10 +136,10 @@ Set the version before the command to keep the recorded target unchanged.
 PYTHON=3.13 python3 -B "$CHECK" run mutation -- make mutation
 ~~~
 
-The target mutates `auto_route.py` and `python_rules.py` against their matching
-test modules. It covers prompt routing, context assembly and Python source
-checks. For a different module, select
-its sources and tests explicitly before claiming coverage.
+The target runs `policies/mutation/run.sh` and mutates `auto_route.py`,
+`python_rules.py`, `quality_gates.py` and `check_commands.py`. This covers
+routing, Python findings, acceptance decisions and command recognition.
+Use the CLI and hook integration tests to verify the file and process boundaries.
 
 Each run prints a fresh temporary directory outside the Vault. The runner
 stages the current scripts under `src/` so mutmut sees the same module names
@@ -136,7 +164,15 @@ temporary directory is cleaned up.
 | SubagentStart | Supply the last resolved parent guidance when available. Confirm assignment-specific scope separately. |
 | PreToolUse | For previewable Python patches, check baseline, RED and new syntax-tree or suppression findings. Reject common direct GitHub and GitLab approval, merge and automatic merge commands. |
 | PostToolUse | Recheck observed Python changes from patch and shell calls. A shell write already happened. Return corrective feedback. |
-| Stop and SubagentStop | Request a bounded corrective pass for missing evidence or unresolved findings in an observed turn. A truthful blocked response can end the turn. |
+| Stop and SubagentStop | Request a bounded corrective pass for missing evidence or unresolved findings in an observed turn. A report starting with `FAILED` or `BLOCKED` and a reason can end the turn without certifying the change. |
+
+`QUALITY-001` covers shared acceptance. The hooks flag new explicit
+pytest or unittest skips and expected failures, and deny common direct
+failure masking such as `pytest || true`. The recorder rejects weakening
+options and incomplete test summaries. Run diagnostic subsets separately.
+Review conditional skips, removed assertions, lowered thresholds and
+indirect commands manually. The source scan identifies new findings.
+Existing failures in a required check still block the change.
 
 The [readability rules](<../10 Core/Code Readability.md>) have two controls.
 `PY-NEST-001` blocks new third-level or deeper nested exception handlers.

@@ -271,6 +271,72 @@ def standalone(cls) -> None: ...
             ["PY-TYPES-001", line] for line in ("3", "7", "8")
         ]
 
+    def test_new_unconditional_test_decorators_block_the_change(self) -> None:
+        for imports, decorator in (
+            ("import pytest", '@pytest.mark.skip(reason="disabled")'),
+            ("from pytest import mark as marker", '@marker.xfail(reason="known failure")'),
+            ("import pytest as pt", "@pt.mark.xfail"),
+            ("import pytest", "@pytest.mark.xfail(condition=True)"),
+            ("import pytest", "@pytest.mark.skipif(True)"),
+            ("from unittest import skip as disable", '@disable("disabled")'),
+            ("import unittest", '@unittest.skipIf(True, "disabled")'),
+            ("import unittest", '@unittest.skipUnless(False, "disabled")'),
+            ("from unittest import expectedFailure as expected", "@expected"),
+        ):
+            with self.subTest(decorator=decorator):
+                test = "\ndef test_value() -> None: assert total() == 2\n"
+                before = imports + test
+                after = f"{imports}\n{decorator}{test}"
+                findings = violations(before, after)
+                assert len(findings) == 1
+                assert findings[0].startswith("QUALITY-001:2:")
+
+    def test_moving_a_skip_to_another_test_is_a_new_violation(self) -> None:
+        before = "def test_old() -> None:\n    pytest.skip()"
+        assert violations(before, before.replace("test_old", "test_new")) == [
+            "QUALITY-001:2: Restore required test execution. Review the new use of pytest.skip."
+        ]
+
+    def test_new_skip_calls_and_raises_block_the_change(self) -> None:
+        for imports, statement in (
+            ("from pytest import skip as disable", 'disable("disabled")'),
+            ("import pytest as pt", 'pt.xfail("known failure")'),
+            ("import unittest", 'raise unittest.SkipTest("disabled")'),
+            ("from unittest import SkipTest as Disabled", "raise Disabled"),
+        ):
+            with self.subTest(statement=statement):
+                prefix = f"{imports}\ndef test_value() -> None:\n    "
+                findings = violations(prefix + "assert total() == 2", prefix + statement)
+                assert len(findings) == 1
+                assert findings[0].startswith("QUALITY-001:3:")
+
+    def test_test_disabling_rule_preserves_baseline_and_ignores_unrelated_text(self) -> None:
+        original = (
+            'import pytest\n@pytest.mark.skip(reason="legacy")\n'
+            "def test_legacy() -> None: assert total() == 2\n"
+        )
+        assert violations(original, "\n" + original) == []
+        assert len(violations(original, original + original.replace("legacy", "new"))) == 1
+        unrelated = (
+            'from .pytest import skip\nexample = "pytest.skip()"\n'
+            "def test_value() -> None: skip()\n"
+        )
+        assert violations("", unrelated) == []
+
+    def test_nonconstant_or_false_test_conditions_require_manual_review(self) -> None:
+        for decorator in (
+            '@unittest.skipIf(missing_service, "requires the service")',
+            '@unittest.skipUnless(True, "requires the service")',
+            '@pytest.mark.skipif(missing_service, reason="requires the service")',
+            '@pytest.mark.xfail(known_bug, reason="vendor issue")',
+            "@pytest.mark.xfail(condition=False)",
+        ):
+            with self.subTest(decorator=decorator):
+                source = (
+                    f"import unittest\nimport pytest\n{decorator}\ndef test_value() -> None: ..."
+                )
+                assert violations("", source) == []
+
     def test_comments_are_tokenized_and_suppressions_must_be_specific(self) -> None:
         source = """example = "# noqa"
 x = 1  # noqa: F401
