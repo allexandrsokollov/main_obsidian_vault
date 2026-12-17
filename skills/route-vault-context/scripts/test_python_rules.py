@@ -350,6 +350,88 @@ b = 5  # pyright: ignore
             ["PY-IGNORE-001", line] for line in ("4", "5", "6", "7")
         ]
 
+    def test_typing_cast_cannot_supply_a_missing_dependency(self) -> None:
+        for imports, expression in (
+            ("from typing import cast", "cast(Repository, session)"),
+            ("import typing", "typing.cast(Repository, session)"),
+            ("import typing as t", "t.cast(Repository, session)"),
+            ("from typing_extensions import cast as assume", "assume(Repository, session)"),
+            ("import typing_extensions as te", "te.cast(typ=Repository, val=session)"),
+        ):
+            with self.subTest(expression=expression):
+                original = f"{imports}\nservice = Service(SqlRepository(session))\n"
+                changed = f"{imports}\nservice = Service({expression})\n"
+                assert violations(original, changed) == [
+                    "PY-CAST-001:2: Supply a value that satisfies the contract "
+                    "instead of using typing.cast."
+                ]
+                assert violations(changed, original) == []
+                assert violations(changed, "\n" + changed) == []
+
+    def test_cast_in_a_test_cannot_disguise_a_mock(self) -> None:
+        source = """from typing import cast as assume
+def test_save() -> None:
+    save(assume(Order, mock))
+"""
+        assert [row.split(":")[:2] for row in violations("", source)] == [["PY-CAST-001", "3"]]
+        assert violations("", source.replace("assume(Order, mock)", "Order(id=1)")) == []
+        changed = source.replace("mock", "another_mock")
+        assert [row.split(":")[:2] for row in violations(source, changed)] == [["PY-CAST-001", "3"]]
+
+    def test_runtime_conversions_and_unrelated_casts_are_allowed(self) -> None:
+        source = """from sqlalchemy import cast
+import sqlalchemy as sa
+column = cast(orders.id, String)
+label = sa.cast(orders.name, String)
+view = buffer.cast("B")
+order_id = int(raw_id)
+if isinstance(order, Order):
+    save(order)
+"""
+        assert violations("", source) == []
+
+    def test_cast_alias_follows_the_current_binding(self) -> None:
+        source = """import typing as t
+import sqlalchemy as sql
+cast = sql.cast
+column = cast(orders.id, String)
+convert = t.cast
+order = convert(Order, raw)
+convert = sql.cast
+label = convert(orders.name, String)
+import sqlalchemy as typing
+amount = typing.cast(amount, Numeric)
+import typing
+save(typing.cast(Order, raw))
+"""
+        assert [row.split(":")[:2] for row in violations("", source)] == [
+            ["PY-CAST-001", "6"],
+            ["PY-CAST-001", "12"],
+        ]
+
+    def test_shadowing_cast_in_a_body_preserves_defaults_and_outer_calls(self) -> None:
+        source = """from typing import cast
+import typing as t
+def display(t: Sql, cast: Converter, count: int = cast(int, raw)) -> None:
+    show(t.cast(column, String), cast(price, Currency))
+project = lambda cast=cast(Converter, raw): cast(column, String)
+save(cast(Order, raw))
+"""
+        assert [row.split(":")[:2] for row in violations("", source)] == [
+            ["PY-CAST-001", "3"],
+            ["PY-CAST-001", "5"],
+            ["PY-CAST-001", "6"],
+        ]
+
+    def test_local_cast_functions_and_shadowed_imports_are_allowed(self) -> None:
+        source = """from typing import cast as convert
+def cast(role: Role, actor: Actor) -> None:
+    assign(role, actor)
+def select_actor(convert: Converter) -> None:
+    cast(lead, convert(first, last))
+"""
+        assert violations("", source) == []
+
     def test_wildcard_and_double_cast_are_detected_without_executing_code(self) -> None:
         source = """from typing import cast as convert
 from package import *
@@ -361,7 +443,11 @@ z = cast(Foo, cast(Bar, value))
         assert [row.split(":")[:2] for row in violations("", source)] == [
             ["PY-IMPORT-001", "2"],
             ["PY-CAST-001", "4"],
+            ["PY-CAST-001", "4"],
             ["PY-CAST-001", "5"],
+            ["PY-CAST-001", "5"],
+            ["PY-CAST-001", "6"],
+            ["PY-CAST-001", "6"],
         ]
 
     def test_shifted_debt_and_duplicate_new_findings(self) -> None:

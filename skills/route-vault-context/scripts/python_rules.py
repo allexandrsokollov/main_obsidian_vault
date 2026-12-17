@@ -16,6 +16,9 @@ _BROAD_IGNORE = re.compile(
     re.IGNORECASE,
 )
 
+_TYPING_CASTS = {"cast", "typing.cast", "typing_extensions.cast"}
+_CAST_BINDINGS = _TYPING_CASTS | {"typing", "typing_extensions"}
+
 _DISABLE_TEST = {
     "pytest.skip",
     "pytest.xfail",
@@ -176,6 +179,8 @@ class _Validator(ast.NodeVisitor):
         for alias in node.names:
             if alias.asname:
                 self._aliases[alias.asname] = alias.name
+            elif alias.name in _CAST_BINDINGS:
+                self._aliases.pop(alias.name, None)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         for alias in node.names:
@@ -195,8 +200,21 @@ class _Validator(ast.NodeVisitor):
     def _visit_scope(self, node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         nested = self._nested_validator(node)
         nested._check_test_decorators(node.decorator_list)
-        nested.generic_visit(node)
+        nested._visit_definition(node)
         self.findings.extend(nested.findings)
+        self._bind_cast(node.name)
+
+    def _visit_definition(
+        self, node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
+    ) -> None:
+        # Defaults and decorators resolve names before the body binds parameters.
+        for child in ast.iter_child_nodes(node):
+            if not isinstance(child, ast.stmt):
+                self.visit(child)
+        if not isinstance(node, ast.ClassDef):
+            self._bind_parameters(node.args)
+        for statement in node.body:
+            self.visit(statement)
 
     def _nested_validator(
         self, node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
@@ -386,28 +404,38 @@ class _Validator(ast.NodeVisitor):
             self._suggest(node, "Review complex raises for a raise_if_ guard or typed factory.")
         self._raised.add(key)
 
-    def _is_cast(self, expr: ast.expr) -> bool:
-        return (
-            isinstance(expr, ast.Call)
-            and self._symbol(expr.func) in {"cast", "typing.cast", "typing_extensions.cast"}
-            and len(expr.args) == 2
-        )
+    def _bind_cast(self, name: str, symbol: str = "") -> None:
+        if symbol in _CAST_BINDINGS or self._aliases.get(name, name) in _CAST_BINDINGS:
+            self._aliases[name] = symbol
+
+    def _bind_parameters(self, args: ast.arguments) -> None:
+        for argument in ast.iter_child_nodes(args):
+            if isinstance(argument, ast.arg):
+                self._bind_cast(argument.arg)
+
+    def visit_Lambda(self, node: ast.Lambda) -> None:
+        self.visit(node.args)
+        outer = self._aliases.copy()
+        self._bind_parameters(node.args)
+        self.visit(node.body)
+        self._aliases = outer
+
+    def visit_Assign(self, node: ast.Assign) -> None:
+        self.generic_visit(node)
+        symbol = self._symbol(node.value)
+        for target in node.targets:
+            if isinstance(target, ast.Name):
+                self._bind_cast(target.id, symbol)
 
     def visit_Call(self, node: ast.Call) -> None:
         self._check_disabled_test(node, node.func)
-        if self._is_cast(node):
-            inner = node.args[1]
-            if (
-                isinstance(inner, ast.Call)
-                and self._is_cast(inner)
-                and self._symbol(inner.args[0]) in {"object", "builtins.object"}
-            ):
-                self.findings.append(
-                    _Finding(
-                        "PY-CAST-001",
-                        self._scope + ast.unparse(node),
-                        "Fix the incompatible types instead of casting through object.",
-                        node.lineno,
-                    )
+        if self._symbol(node.func) in _TYPING_CASTS:
+            self.findings.append(
+                _Finding(
+                    "PY-CAST-001",
+                    self._scope + ast.unparse(node),
+                    "Supply a value that satisfies the contract instead of using typing.cast.",
+                    node.lineno,
                 )
+            )
         self.generic_visit(node)

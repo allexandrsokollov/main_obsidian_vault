@@ -34,7 +34,8 @@ def _signals(prompt: str) -> dict[str, list[str]]:
     depends_call = re.search(r"\bDepends\(", prompt) is not None
     python = (
         mentions(
-            r"python3?|pytest|mypy|basedpyright|ruff|fastapi|django|drf|sqlalchemy|faststream|httpx"
+            r"python3?|pytest|mypy|(?:based)?pyright|ruff|fastapi|django|drf|"
+            r"sqlalchemy|faststream|httpx"
         )
         or re.search(r"\.pyi?\b", prompt, re.IGNORECASE) is not None
         or depends_call
@@ -156,6 +157,7 @@ EXCERPTS = (
     ("Workflow and Quality Gates", "Non-negotiable workflow", "Behavior fixes"),
     ("Bash Workflow and Quality Gates", "Non-negotiable workflow", "Behavior fixes"),
     ("Clean Code and Architecture", "Forbidden", "Bare `except`"),
+    ("Clean Code and Architecture", "Forbidden", "Do not use `typing.cast`"),
     ("Code Readability", "Required", "Split production functions"),
     ("Dependency Injection", "Provider choice", "Prefer a single `yield`"),
     ("Typing and DTO Contracts", "Function signatures", "Type every argument"),

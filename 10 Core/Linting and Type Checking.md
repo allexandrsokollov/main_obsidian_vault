@@ -267,6 +267,9 @@ diagnostic.
 - [ ] No BasedPyright diagnostic except `reportArgumentType`,
       `reportCallIssue`, and `reportIndexIssue` is disabled.
 - [ ] `reportInvalidCast` is enabled at `error` severity or stricter.
+- [ ] For each type error, trace the supplied value to its source and verify
+      that it meets the receiving contract without a
+      [[Clean Code and Architecture#Forbidden|typing cast]].
 - [ ] A diagnostic added for a specific defect fails on a known-invalid probe
       and passes after correction.
 - [ ] Ruff, mypy, and BasedPyright pass using non-mutating verification

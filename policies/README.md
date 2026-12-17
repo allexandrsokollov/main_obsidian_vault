@@ -182,8 +182,14 @@ looking through calls and constructors for decisions and calculations. The
 syntax tree can miss domain transformations and complex expressions. Review
 the count, names, extraction boundaries and repeated errors even without a hint.
 
-The other nine mapped controls are `PY-ERROR-001`, `PY-TYPES-001`,
-`PY-IMPORT-001`, `PY-IGNORE-001`, `PY-CAST-001`, `FIX-RED-001`,
+`PY-CAST-001` enforces the [typing cast rule](<../10 Core/Clean Code and Architecture.md#forbidden>).
+The scan blocks new direct typing casts, including import aliases, in
+production code and tests. It cannot infer intent. Check the actual binding
+for an ambiguous bare `cast` and review indirect calls and existing casts
+when tracing a type mismatch.
+
+The other eight mapped controls are `PY-ERROR-001`, `PY-TYPES-001`,
+`PY-IMPORT-001`, `PY-IGNORE-001`, `FIX-RED-001`,
 `FEATURE-MUT-001`, `PY-CHECKS-001` and `HUMAN-MERGE-001`.
 `PY-SYNTAX-001` reports a parser error. Inspect actual exception ownership,
 cause preservation, meaningful assertions, architecture, Bash verification,

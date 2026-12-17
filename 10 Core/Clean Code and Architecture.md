@@ -58,22 +58,28 @@ Production code should be easy to read, easy to change, and hard to misuse.
 - Framework and persistence details embedded in core domain functions.
 - Speculative abstractions without repeated need.
 - Broad `noqa`, `type: ignore`, or coverage suppressions.
-- Double casts through `object` that erase the source type to force an otherwise
-  invalid cast past the type checker.
+- Do not use `typing.cast` or `typing_extensions.cast` to silence mypy, Pyright
+  or BasedPyright in production code or tests. Supply the value or dependency
+  the function or class requires. This applies to single casts, aliases and
+  nested casts, even when the checker accepts them.
 - Local imports used to conceal circular dependencies.
 
-Never use an intermediate `cast(object, ...)` to manufacture compatibility:
+Never cast through `object` to hide an incompatible type. A cast leaves the
+runtime value unchanged. For example, a database session cannot perform the
+work of an order repository.
 
 ```python
-client_factory = cast(
-    Callable[[UUID, str], VaultWrapperProtocol],
-    cast(object, create_rpc_client(VaultWrapperProtocol, get_broker())),
-)
+# Forbidden
+service = OrderService(cast(OrderRepository, session))
+
+# Supply the implementation that owns the session.
+service = OrderService(SqlOrderRepository(session))
 ```
 
-`cast()` performs no runtime conversion. The inner cast discards the type
-evidence that the outer cast should validate, defeating the purpose of invalid-
-cast checking. Correct the factory or boundary type instead.
+Use the existing typed provider or factory when available. If the value comes
+from untyped input, validate and narrow it before the call. If the producer's
+annotation is wrong, correct it at the source. In tests, supply a fixture or
+fake that implements the same contract.
 
 ## Shared exception translation
 

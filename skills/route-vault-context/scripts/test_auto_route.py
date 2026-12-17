@@ -15,6 +15,15 @@ VAULT = Path(__file__).resolve().parents[3]
 
 
 class AutoRoutingTest(unittest.TestCase):
+    def test_type_checker_prompts_require_the_real_resource_instead_of_a_cast(self) -> None:
+        for prompt in ("Resolve mypy errors", "Pyright diagnostics", "Run BasedPyright"):
+            with self.subTest(prompt=prompt):
+                result = context(VAULT, prompt)
+                assert "10 Core/Linting and Type Checking.md" in result
+                assert "Do not use `typing.cast`" in result
+                assert "function or class requires" in result
+        assert "typing.cast" not in context(VAULT, "Review Bash")
+
     def test_readability_is_part_of_every_python_route(self) -> None:
         for prompt in ("Refactor orders.py", "Review Python", "Add a FastStream subscriber"):
             with self.subTest(prompt=prompt):

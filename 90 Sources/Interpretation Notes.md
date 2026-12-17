@@ -100,13 +100,13 @@ fixed file-length threshold are local design judgments. They apply after
 explicit user requirements and repository-local conventions, and they do not
 justify changing an established public API merely to reorder a file.
 
-## Casts through `object`
+## Typing casts
 
-The prohibition in [[Clean Code and Architecture]] against double casts through
-`object` is an explicit local policy extension. Such a cast erases the source
-type before asserting the target type, so an invalid-cast checker can no longer
-verify whether the types overlap. Correct the boundary type instead of using
-`object` to make an incompatible cast pass.
+The local rule in [[Clean Code and Architecture#Forbidden]] extends the
+original ban on double casts through `object` to single casts used to bypass
+type errors. Even overlapping types can hide a missing dependency. Runtime
+conversions and SQL expressions such as `sqlalchemy.cast` have different
+semantics and fall outside this rule.
 
 ## Linting and type-checking configuration
 
