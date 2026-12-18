@@ -378,11 +378,11 @@ V-8B94DC983781	forbidden	validator+review	PY-ERROR-001	python	10 Core/Clean Code
 V-20CAF673A0FE	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	588b73f2998716b8
 V-30B20791A402	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	e8982071e15d3f41
 V-9F3DF2600D8A	forbidden	validator+review	PY-IGNORE-001	python	10 Core/Clean Code and Architecture.md	Forbidden	1cbcedda58434375
-V-B40E23ADEEDA	forbidden	validator+review	PY-CAST-001	python	10 Core/Clean Code and Architecture.md	Forbidden	f4be623a41a9956a
+V-B40E23ADEEDA	forbidden	validator+review	PY-CAST-001	python	10 Core/Clean Code and Architecture.md	Forbidden	5121a58cb80c3183
 V-A503AFBCD0C6	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	c3ffd25705d0f473
-V-B32497C81CD0	forbidden	validator+review	PY-CAST-001	python	10 Core/Clean Code and Architecture.md	Forbidden	8663fd84f95b6dd1
-V-91D44B8AC97F	reference	reference	-	python	10 Core/Clean Code and Architecture.md	Forbidden	f979065245c5c779
-V-829BD8811AE0	reference	reference	-	python	10 Core/Clean Code and Architecture.md	Forbidden	82c14a08b99aa7ff
+V-B32497C81CD0	forbidden	validator+review	PY-CAST-001	python	10 Core/Clean Code and Architecture.md	Forbidden	25b3bc0494f33dd4
+V-91D44B8AC97F	reference	reference	-	python	10 Core/Clean Code and Architecture.md	Forbidden	4a700737101659cc
+V-F2305EDC81C7	required	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	e7aad9b15b19c8ad
 V-284B604DB7E3	required	review	-	python	10 Core/Clean Code and Architecture.md	Shared exception translation	fd1bf1a919b0499b
 V-6273DE661469	reference	reference	-	python	10 Core/Clean Code and Architecture.md	Shared exception translation	ad17525a6f968293
 V-0A66EEDA8EE4	reference	reference	-	python	10 Core/Clean Code and Architecture.md	Shared exception translation	6b554a82eeb79104
@@ -546,6 +546,7 @@ V-4F56AAB42C2E	workflow	review	-	python	10 Core/Linting and Type Checking.md	Rev
 V-85CC2972C81E	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	2b8a15eb7286635c
 V-825B2C53498C	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	05bea1fad5d090c5
 V-F9059E909845	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	84fdba31f3cff7e9
+V-C913FAE14636	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	2731c66ccd3ef47d
 V-B1C71758700C	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	95d5112a29557b04
 V-07E04D5260DB	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	ea35cc27e7700533
 V-BF1A4FD010E3	preference	review	-	python	10 Core/Observability and Logging.md	Design target	43235f87db96e745
@@ -1260,7 +1261,7 @@ V-50DBD6C6110A	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tr
 V-6DC5D4486696	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	ae042278b5eaab34
 V-973023F3BE3A	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Python module organization	c6d7d268b9296412
 V-023FD27C05B0	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Python module organization	0f780279af9dea9d
-V-7A843AA8352C	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Casts through `object`	24a1c10ecd5ebc41
+V-7A843AA8352C	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Typing casts	952e8b1673d41720
 V-8843D637D230	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Linting and type-checking configuration	7c3d2ec69fc80595
 V-530F142888C2	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Linting and type-checking configuration	8ce018d08a508acc
 V-1D90EFF2B994	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	e3c7bd23f64be4f2
