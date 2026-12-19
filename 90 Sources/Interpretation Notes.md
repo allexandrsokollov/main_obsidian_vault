@@ -43,6 +43,21 @@ stronger tests or an explicit disposition. This is a local collaboration
 preference, not wording or a universal score threshold from the pinned upstream
 Python guidance.
 
+## Effective tests
+
+The [[Upstream Sources#Effective tests|supplied field guide]] supplements the
+pinned Python rules. The guide specifies one pytest process per suite, no
+sharding, unchanged skip rules and 60% minimum application line coverage for
+the two services it covers. Other suites keep their own execution and coverage
+requirements.
+The guide's fixture names, timings and tuning experiments are examples.
+
+[[Testing Strategy]] adopts the cleanup guarantees in the NATS example.
+The example's `except BaseException` conflicts with
+[[Clean Code and Architecture#Forbidden]]. Use scoped cleanup that preserves
+cancellation and propagates failures. [[Test Performance Evidence]] keeps case
+removal separate from speed work even when a test scores poorly.
+
 ## Tracing standard integration
 
 The user approved integration of the revision 1.3 standard on 2026-10-01.

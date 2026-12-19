@@ -3,7 +3,7 @@ type: map-of-content
 status: active
 scope: python
 source_revision: 885b4e41af02a3c432de5086e74d3bd347cc70ca
-verified: 2026-12-16
+verified: 2026-12-19
 tags:
   - python
   - codex
@@ -86,6 +86,10 @@ flowchart TD
 | Code review | [[Review Checklist]] plus [[Test Quality Rubric]] when tests are in scope, [[Python Module Organization]] when file structure is in scope, and the relevant framework note | Findings tied to observable risk and strict rules |
 | Unclear or conflicting rule | [[Interpretation Notes]] | Apply documented precedence; surface ambiguity |
 
+When a review or optimization touches tests or fixtures, select
+`Test creation or test-quality review` as well. For speedups, also select
+`Test performance` in [[Delivery and Review Context Map]].
+
 ## Precedence
 
 Apply guidance in this order:
@@ -152,7 +156,7 @@ uses this language route first and adds its delivery route only when needed.
 
 ### Review only
 
-[[Clean Code and Architecture]] → [[Linting and Type Checking]] → [[Workflow and Quality Gates]] → [[Review Checklist]] → [[Test Quality Rubric]] when tests are in scope → relevant core/framework note
+[[Clean Code and Architecture]] → [[Linting and Type Checking]] → [[Workflow and Quality Gates]] → [[Review Checklist]] → [[Testing Strategy]] and [[Test Quality Rubric]] when tests are in scope → relevant core/framework note
 
 ## Source boundary
 
