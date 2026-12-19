@@ -142,6 +142,7 @@ V-42EE07FDACAC	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	R
 V-3187CF777001	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	12689cce17c0ca0c
 V-4F801C6EDB53	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	5bfed545d52433c5
 V-FE6BD7065BBC	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	41a0a7d020925a3f
+V-E90E222BE01A	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Routing table	2f58895993d4e3c5
 V-8535DA608F67	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Precedence	f30cca2e5c21a482
 V-E1FE59592779	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Precedence	1bdfd4ae802c671f
 V-F57A07189849	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Precedence	2313b0009917ff11
@@ -159,7 +160,7 @@ V-7E61157F45BD	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	M
 V-98CB027CF6D6	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Logging or diagnostic observability	2064dc80ac93645c
 V-E4E16FCECB08	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Cross-service tracing or telemetry	bc36640cce931d1e
 V-DE080AA7C6AD	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Cross-service tracing or telemetry	4a8242e371403357
-V-82865F2EBA0F	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Review only	e3215736f2932779
+V-82865F2EBA0F	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Minimal context bundles / Review only	f0b34f99126d81c0
 V-84FD8E7BFAD8	routing	route	-	python	00 Maps/Python Guidelines Context Map.md	Source boundary	713d1b1437667a2c
 V-462E57BBC328	preference	review	-	bash	10 Core/Bash Design and Safety.md	Design target	e1c154359f0d6e0b
 V-9A4EC6A992C3	required	review	-	bash	10 Core/Bash Design and Safety.md	Interpreter contract	051d72b317b73fd5
@@ -650,21 +651,40 @@ V-66D8A19E44D3	workflow	review	-	code	10 Core/Test Quality Rubric.md	Post-implem
 V-16B02F0FFB47	workflow	review	-	code	10 Core/Test Quality Rubric.md	Post-implementation mutation protocol	9cce61c8e3ab3add
 V-2CC547C41061	preference	review	-	python	10 Core/Testing Strategy.md	Testing target	66be78432254c56d
 V-3672A1708E3E	required	review	-	python	10 Core/Testing Strategy.md	Testing target	b020315aaa92e9b5
+V-DD1C243339B7	workflow	review	-	python	10 Core/Testing Strategy.md	Testing target	b7f2376df3930178
+V-8335F4CB8988	routing	route	-	python	10 Core/Testing Strategy.md	Testing target	4c916a356e544560
 V-0299C730225E	preference	review	-	python	10 Core/Testing Strategy.md	Preferred entry points	125f6286eaed88d1
 V-8B724ACC5624	preference	review	-	python	10 Core/Testing Strategy.md	Preferred entry points	f5200debc3ca52af
 V-D3CD56229DA0	preference	review	-	python	10 Core/Testing Strategy.md	Preferred entry points	85ea8cd6d94731c8
 V-3A05B5E2C538	preference	review	-	python	10 Core/Testing Strategy.md	Preferred entry points	9bd9cb0ba68a87c5
 V-9F7618136DF6	required	review	-	python	10 Core/Testing Strategy.md	Preferred entry points	bcfa370bbf73798c
+V-A640EADA486C	preference	review	-	python	10 Core/Testing Strategy.md	Preferred entry points	cc5c28dbc832c6ee
 V-7489DDAF570C	required	review	-	python	10 Core/Testing Strategy.md	Dependencies	6062dcc88b77afbc
 V-D4C66F710C92	required	review	-	python	10 Core/Testing Strategy.md	Dependencies	1e7e16339db9cd45
 V-080B10D72DDF	required	review	-	python	10 Core/Testing Strategy.md	Dependencies	e0e4f1c77bf454d7
 V-A5057B6DD713	forbidden	review	-	python	10 Core/Testing Strategy.md	Dependencies	8d981732d816d7fe
+V-3E65531466B1	required	review	-	python	10 Core/Testing Strategy.md	Dependencies	47e8a43b00f0c645
+V-3C3B14084877	preference	review	-	python	10 Core/Testing Strategy.md	Fixture ownership	0867e76b5bf555bd
+V-C9CB972747AF	required	review	-	python	10 Core/Testing Strategy.md	Fixture ownership	71e4c62845b034b8
+V-8D3570764ED4	required	review	-	python	10 Core/Testing Strategy.md	Fixture ownership	9f96ed670d5e7d31
+V-437C45B139C0	preference	review	-	python	10 Core/Testing Strategy.md	Fixture ownership	d3c897ffa482a311
+V-424C9DE90090	preference	review	-	python	10 Core/Testing Strategy.md	Fixture ownership / Database isolation	026466b0f89609a9
+V-85A86E57C183	required	review	-	python	10 Core/Testing Strategy.md	Fixture ownership / Database isolation	a291a772771ffecd
+V-EFF73208C156	required	review	-	python	10 Core/Testing Strategy.md	Fixture ownership / Database isolation	dcaa167be6666b96
+V-364EF2B5E466	required	review	-	python	10 Core/Testing Strategy.md	Fixture ownership / Database isolation	7a1266b19e71d7c3
+V-67A1B36966D0	required	review	-	python	10 Core/Testing Strategy.md	Fixture ownership / Database isolation	cff75193c684c937
+V-7EB695A32678	workflow	review	-	python	10 Core/Testing Strategy.md	Fixture ownership / Database isolation	262aaa1733ef999e
+V-2CE8A1D3A5F4	required	review	-	python	10 Core/Testing Strategy.md	Waiting for asynchronous work	1ff68169244e4c34
+V-476A4A2F2D0B	required	review	-	python	10 Core/Testing Strategy.md	Waiting for asynchronous work	e74d409e67c7c1b8
+V-50F009B3C347	required	review	-	python	10 Core/Testing Strategy.md	Waiting for asynchronous work	d164021b37b0553a
+V-1939469F130B	required	review	-	python	10 Core/Testing Strategy.md	Waiting for asynchronous work	821ff7027d931025
 V-BD8069FD4E9C	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	abc2c1a38709693d
 V-4058C6B2789F	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	a9fb92f724e8eea8
 V-4571BAC3925C	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	d02b08151a5a8604
 V-E9302ACFCB5A	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	f8b26bb438beaccd
 V-0D71DDEBBB90	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	e914c27178828a40
 V-537020D57EE4	preference	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	2d21ac4d5af337ba
+V-1DA72B73FB2E	preference	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	8696d0a02276a2a2
 V-B23173BD35F0	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	742d235c13e017b1
 V-ED4685A362C2	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	b38833de0aca2ae9
 V-C13CE5ADC5FA	required	review	-	python	10 Core/Testing Strategy.md	Scenario requirements	4e27ff6e1147cccf
@@ -680,6 +700,8 @@ V-349AECD01122	required	review	-	python	10 Core/Testing Strategy.md	Scenario req
 V-83CBCDD3949A	required	review	-	python	10 Core/Testing Strategy.md	Assertions	1909f4a51588dfc9
 V-8AC813D69A89	required	review	-	python	10 Core/Testing Strategy.md	Assertions	2fbb7c4498ad4106
 V-14C9B04ADFAC	forbidden	review	-	python	10 Core/Testing Strategy.md	Assertions	0f183f54acb3cb33
+V-30BEB82342EC	required	review	-	python	10 Core/Testing Strategy.md	Assertions	210a3e34b4fbb18a
+V-5BA1D3CB803C	reference	reference	-	python	10 Core/Testing Strategy.md	Assertions	e518e0f526c97ccd
 V-F49D76EB9099	forbidden	review	-	python	10 Core/Testing Strategy.md	Anti-patterns	8f4b9964f0710f3e
 V-FB0570F5B1E7	forbidden	review	-	python	10 Core/Testing Strategy.md	Anti-patterns	39018ae4d90dd7c8
 V-161D0033BEB2	forbidden	review	-	python	10 Core/Testing Strategy.md	Anti-patterns	37b29b4d0cc73f23
@@ -1125,12 +1147,16 @@ V-B77F052B0809	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality
 V-8E465AD43231	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	62ccd44a336d7e12
 V-423C2F53A885	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	41c8ed9a36a0dded
 V-C6BED37690B7	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	d2f13f53e4d87a8a
+V-54ACF442F63B	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Find the recurring cost	d13183f7d6a45982
+V-E1BC7E02127D	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Find the recurring cost	44140b35e931b15a
+V-074EB39D209F	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Find the recurring cost	c5638165b9025129
 V-6C430E66161E	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	7f56f48de33f82d2
-V-5F1683F0B970	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	96684ff6723b1b63
-V-5927A5EEDC01	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	99ae827288f55acb
-V-3701ECD82554	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	a54d3af5f9c539c7
-V-88D06428B8FC	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	2ad7255d3c24e471
-V-AE1F11E0AB6D	reference	reference	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark record	c4177ad99a4ea248
+V-6776D023695C	required	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	024ad2332b14a1f7
+V-5F1683F0B970	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	3dfbd9114d8df5bc
+V-5927A5EEDC01	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	d8982292016c1c13
+V-3701ECD82554	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	2c85b3e46ac7d8a9
+V-88D06428B8FC	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark rules	5ad3664994891013
+V-AE1F11E0AB6D	reference	reference	-	delivery	30 Playbooks/Test Performance Evidence.md	Benchmark record	5ed6d4b1e48b6b5f
 V-C543E9E872A7	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Scope	c9825c3d49b44ddd
 V-EAEF4BC7C482	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Scope	fce5bb30e7508fa9
 V-D9690B922356	workflow	review	-	python	30 Playbooks/Tracing Acceptance.md	Conformance and evidence states	a079da535c51bf92
@@ -1250,6 +1276,8 @@ V-5EA2A84DE557	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Lo
 V-8B3010EA0305	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Local retrospective extensions	80f9cfdb5c02e204
 V-D323150DCD51	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Local retrospective extensions	d4af632c6cffcae5
 V-447D2F01E753	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Local retrospective extensions	422acb00f2e0a422
+V-83CCB8E02A44	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Effective tests	c3e59b76a70d4eae
+V-A575AA33147D	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Effective tests	143cf7d9cb25c445
 V-F651617B9BAA	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	1e1774849bb6675b
 V-DD1FCBFA80E9	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	aec0df2201db221a
 V-C160156663A5	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	a617ac2984995059
@@ -1335,6 +1363,8 @@ V-82ABB92BC834	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supple
 V-EAB8AC27E7BE	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental official Python style sources	8b8ff8d670b33dd2
 V-CC291E512F46	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental official Python style sources	1a11bba073018591
 V-BA81FA155BD5	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental official Python style sources	680d5cd9a270ecc6
+V-CFA6D905CB3D	reference	reference	-	vault	90 Sources/Upstream Sources.md	Effective tests	94a3c591af8099c0
+V-A414BBC41A61	reference	reference	-	vault	90 Sources/Upstream Sources.md	Effective tests	79487262512d1c60
 V-60E01FB0D98E	reference	reference	-	vault	90 Sources/Upstream Sources.md	Supplemental supplied tracing standard	95508155f13d0c8a
 V-EE3E4170474E	workflow	review	-	vault	90 Sources/Upstream Sources.md	Maintenance	dd703f8d3cab4470
 V-0571A2EC136E	workflow	review	-	vault	90 Sources/Upstream Sources.md	Maintenance	4efe41c394bcc248

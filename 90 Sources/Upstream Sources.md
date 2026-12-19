@@ -61,6 +61,19 @@ upstream repository:
   → related-definition grouping, import-time safety, and executable-module
   structure in [[Python Module Organization]]
 
+## Effective tests
+
+The supplied field guide dated 2026-12-17 lives at
+`docs/test-performance/effective-tests.md` in its original workspace.
+The guide and experiment records remain private. The version reviewed on
+2026-12-19 had SHA-256 `942a42a14aba213e2638602905d143f64dca10b58959329b2a881d5c21e068fe`.
+
+Sections 1–4 inform [[Testing Strategy]]. Section 5 and the review record in
+section 7 inform [[Test Performance Evidence]]. Section 6 uses the existing
+[[Test Quality Rubric]]. Consult the original for individual recipes, worked
+examples and historical results. See [[Interpretation Notes#Effective tests]]
+for the scope of the local guidance.
+
 ## Supplemental supplied tracing standard
 
 [[Tracing Sources]] indexes the user-supplied revision 1.3 distributed tracing
