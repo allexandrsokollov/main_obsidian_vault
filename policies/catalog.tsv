@@ -477,9 +477,9 @@ V-0C915078B9CE	required	review	-	python	10 Core/Distributed Tracing.md	Outcomes 
 V-BFAAE6B58048	required	review	-	python	10 Core/Distributed Tracing.md	Outcomes and cancellation	28430345e6c4f101
 V-C3BBD31BEAA8	required	review	-	delivery	10 Core/Git and Review.md	Required	0fa6be7df5112ef4
 V-CAA3E98F8679	required	review	-	delivery	10 Core/Git and Review.md	Required	7cc832d9ad204439
-V-6D0018D726CE	required	review	-	delivery	10 Core/Git and Review.md	Required	27594ca144616011
+V-6D0018D726CE	required	review	-	delivery	10 Core/Git and Review.md	Required	c383c9a213016d5c
 V-AB3051B50C08	required	review	-	delivery	10 Core/Git and Review.md	Required	aea0b3f3adda460a
-V-E39AB979DFCF	required	validator+review	HUMAN-MERGE-001	delivery	10 Core/Git and Review.md	Required	33a4e999e3e402f7
+V-E39AB979DFCF	required	validator+review	HUMAN-MERGE-001	delivery	10 Core/Git and Review.md	Required	0e209a26aaf35dbd
 V-A19E3CBE8A37	forbidden	validator+review	HUMAN-MERGE-001	delivery	10 Core/Git and Review.md	Forbidden	d278f5c24f4d8dfd
 V-EFE32C56E47D	forbidden	validator+review	HUMAN-MERGE-001	delivery	10 Core/Git and Review.md	Forbidden	76b348e818c7d4b5
 V-3076D84C565C	preference	review	-	python	10 Core/Integration Boundaries.md	Design target	fb77ef5c1222b8b9
