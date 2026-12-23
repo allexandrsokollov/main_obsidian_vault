@@ -179,6 +179,14 @@ class AutoRoutingTest(unittest.TestCase):
             assert expected in result
         assert "Python Guidelines" not in result
 
+    def test_new_pull_and_merge_requests_open_ready_for_review(self) -> None:
+        for prompt in ("Create a pull request", "Open a merge request"):
+            with self.subTest(prompt=prompt):
+                result = context(VAULT, prompt)
+                assert "Open new pull requests and merge requests ready for review." in result
+                assert "Do not use draft mode" in result
+                assert "mark an existing draft ready only with user authorization" in result
+
     def test_unknown_language_does_not_assume_python(self) -> None:
         for task in ("Fix HYPERDRIVE-144", "Implement NATS tracing for Hyperdrive"):
             with self.subTest(task=task):
