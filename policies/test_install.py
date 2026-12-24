@@ -72,7 +72,9 @@ class InstallerTests(unittest.TestCase):
         }
         assert groups["Stop"][0] == other
         for event, group in groups.items():
-            if event in ("PreToolUse", "PostToolUse"):
+            if event == "PreToolUse":
+                assert group[-1]["matcher"] == "^(Bash|apply_patch|spawn_agent|Agent)$"
+            if event == "PostToolUse":
                 assert group[-1]["matcher"] == "^(Bash|apply_patch)$"
             assert group[-1]["hooks"][0]["timeout"] == 10
         command = groups["Stop"][-1]["hooks"][0]["command"]
@@ -93,6 +95,54 @@ class InstallerTests(unittest.TestCase):
         assert json.loads(self.config.read_text()) == prior
         assert settings.read_text() == "# unchanged"
         assert not self.target.exists()
+
+    def test_upgrade_preserves_legacy_hook_position_and_enables_agent_preflight(self) -> None:
+        args = ("--scope", str(self.scope))
+        self.run_cli(*args)
+        manifest = self.target / ".vault-policy-install.json"
+        saved = json.loads(manifest.read_bytes())
+        saved.pop("preflight_matcher", None)
+        manifest.write_text(json.dumps(saved))
+        config = json.loads(self.config.read_bytes())
+        hooks = config["hooks"]
+        legacy = hooks["PreToolUse"][0]
+        legacy["matcher"] = "^(Bash|apply_patch)$"
+        other = {"matcher": "Read", "hooks": [{"type": "command", "command": "other"}]}
+        hooks["PreToolUse"].append(other)
+        self.config.write_text(json.dumps(config))
+
+        self.run_cli(*args)
+        upgraded = self.config.read_bytes()
+        current = json.loads(upgraded)["hooks"]
+        assert current["PreToolUse"][0]["matcher"] == "^(Bash|apply_patch|spawn_agent|Agent)$"
+        assert current["PreToolUse"][1:] == [other]
+        assert current["PostToolUse"] == hooks["PostToolUse"]
+        self.run_cli(*args)
+        assert self.config.read_bytes() == upgraded
+        self.run_cli("--uninstall")
+        assert json.loads(self.config.read_bytes()) == {"hooks": {"PreToolUse": [other]}}
+
+    def test_refuses_downgraded_or_duplicate_agent_preflight(self) -> None:
+        args = ("--scope", str(self.scope))
+        self.run_cli(*args)
+        saved = self.config.read_bytes()
+        manifest = self.target / ".vault-policy-install.json"
+        original = manifest.read_bytes()
+        for variant in ("downgrade", "duplicate"):
+            with self.subTest(variant=variant):
+                config = json.loads(saved)
+                groups = config["hooks"]["PreToolUse"]
+                legacy = {**groups[0], "matcher": "^(Bash|apply_patch)$"}
+                if variant == "downgrade":
+                    groups[0] = legacy
+                else:
+                    groups.append(legacy)
+                self.config.write_text(json.dumps(config))
+                edited = self.config.read_bytes()
+                result = self.run_cli(*args, expected=2)
+                assert "Missing, duplicated or edited vault hook for PreToolUse" in result.stderr
+                assert self.config.read_bytes() == edited
+                assert manifest.read_bytes() == original
 
     def test_uninstall_preserves_new_user_entries_and_refuses_local_skill_changes(
         self,

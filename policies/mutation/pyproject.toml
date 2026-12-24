@@ -1,10 +1,18 @@
 [tool.mutmut]
 source_paths = ["src/"]
-only_mutate = ["src/auto_route.py", "src/python_rules.py", "src/quality_gates.py", "src/check_commands.py"]
+only_mutate = [
+    "src/auto_route.py",
+    "src/python_rules.py",
+    "src/quality_gates.py",
+    "src/check_commands.py",
+    "src/task_routes.py",
+    "src/worktree_scope.py",
+]
 also_copy = ["00 Maps", "10 Core", "20 Frameworks", "30 Playbooks", "90 Sources", "skills"]
 pytest_add_cli_args_test_selection = [
     "skills/route-vault-context/scripts/test_auto_route.py",
     "skills/route-vault-context/scripts/test_python_rules.py",
     "skills/route-vault-context/scripts/test_quality_gates.py",
     "skills/route-vault-context/scripts/test_quality_hooks.py",
+    "skills/route-vault-context/scripts/test_worktree_scope.py::LinkedCheckoutTests",
 ]

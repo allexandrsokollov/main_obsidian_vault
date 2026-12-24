@@ -6,9 +6,15 @@ from contextlib import redirect_stdout
 import io
 import json
 from pathlib import Path
+from shutil import copytree
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from auto_route import context
+import pytest
+from task_routes import replay, submit
+from vault_core import VaultError
 from vault_router import main
 
 VAULT = Path(__file__).resolve().parents[3]
@@ -35,6 +41,14 @@ class AutoRoutingTest(unittest.TestCase):
                 assert "guard clauses" in result
                 assert "raise_if_" in result
         assert "Code Readability.md" not in context(VAULT, "Review Bash")
+
+    def test_python_review_only_selects_test_and_module_notes_when_relevant(self) -> None:
+        review = context(VAULT, "Review Python")
+        assert "Review Checklist.md" in review
+        assert "Test Quality Rubric.md" not in review
+        assert "Python Module Organization.md" not in review
+        assert "Test Quality Rubric.md" in context(VAULT, "Review Python tests")
+        assert "Python Module Organization.md" in context(VAULT, "Review Python module")
 
     def test_extended_cli_routes_include_the_required_notes(self) -> None:
         for name, signal, note in [
@@ -196,6 +210,26 @@ class AutoRoutingTest(unittest.TestCase):
                 assert "Python Guidelines" not in result
         assert "Distributed Tracing" in context(VAULT, "Implement NATS tracing for Hyperdrive")
 
+    def test_ticket_only_includes_the_graph_section_and_no_other_workflow_rules(self) -> None:
+        result = context(VAULT, "Fix HYPERDRIVE-144")
+        assert result.splitlines()[1:3] == [
+            "10 Core/Workflow and Quality Gates.md #Before starting codebase work",
+            "00 Maps/Hyperdrive Context Map.md",
+        ]
+        assert "Check `list_projects`" in result
+        assert "RED test-only" not in result
+
+    def test_code_and_delivery_hints_trigger_only_the_relevant_maps(self) -> None:
+        for prompt, expected in (
+            ("Review API.PY", "Python Guidelines Context Map"),
+            ("Review RELEASE.SH", "Bash Guidelines Context Map"),
+            ("Review SQLAlchemy queries", "Python Guidelines Context Map"),
+            ("Commit the change", "Git and Review"),
+        ):
+            with self.subTest(prompt=prompt):
+                result = context(VAULT, prompt)
+                assert any(line.endswith(f"/{expected}.md") for line in result.splitlines())
+
     def test_frontend_prompts_load_checkout_guidance_without_assuming_python(self) -> None:
         for task in (
             "Plan Hyperdrive frontend pagination",
@@ -217,6 +251,24 @@ class AutoRoutingTest(unittest.TestCase):
         assert "Git and Review.md" in result
         assert result.index("Frontend Changes.md") < result.index("Git and Review.md")
 
+    def test_frontend_behavior_selects_the_shared_test_rubric(self) -> None:
+        for prompt in (
+            "HYPERDRIVE-1454 implement a frontend feature with permissions and tests",
+            "Fix HYPERDRIVE-144 in ResourcePicker.tsx",
+            "Review Hyperdrive frontend tests",
+        ):
+            with self.subTest(prompt=prompt):
+                result = context(VAULT, prompt)
+                assert "Frontend Changes.md" in result
+                assert "Test Quality Rubric.md #Evidence and review workflow" in result
+                assert "Python Guidelines" not in result
+                assert "hyperdrive-frontend.md" not in result
+
+    def test_frontend_planning_does_not_assume_behavior_changes(self) -> None:
+        result = context(VAULT, "Plan Hyperdrive frontend pagination")
+        assert "Frontend Changes.md" in result
+        assert "Test Quality Rubric" not in result
+
     def test_frontend_route_requires_both_project_and_frontend_hints(self) -> None:
         for task in (
             "Fix HYPERDRIVE-144",
@@ -231,6 +283,59 @@ class AutoRoutingTest(unittest.TestCase):
         result = context(VAULT, "Codex retrospective")
         assert "Codex Context Continuity.md #Retrospective" in result
         assert "Python Guidelines" not in result
+
+    def test_agent_hook_review_loads_instruction_guidance(self) -> None:
+        result = context(
+            VAULT,
+            "Improve the hooks and context so agents and sub-agents follow the rulebook.",
+        )
+        assert "Codex Instruction Map.md" in result
+        assert "Codex Context Continuity.md #Retrospective" in result
+        assert "Python Guidelines" not in result
+
+    def test_react_hooks_do_not_trigger_agent_instructions(self) -> None:
+        result = context(VAULT, "Test React hooks in the Hyperdrive frontend for support agents")
+        assert "Frontend Changes.md" in result
+        assert "Codex Instruction Map.md" not in result
+
+    def test_agent_hooks_without_a_product_name_select_instruction_guidance(self) -> None:
+        result = context(VAULT, "Review agent hooks")
+        assert "Codex Instruction Map.md" in result
+        assert "Codex Context Continuity.md #Retrospective" in result
+        assert "Before starting codebase work" not in result
+        assert "Routing grants no permission." in result
+
+    def test_non_hook_agent_requests_do_not_trigger_policy_maintenance(self) -> None:
+        assert context(VAULT, "Write a welcome message for new agents") == ""
+
+    def test_codex_task_plan_keeps_repository_rules_and_handoff(self) -> None:
+        result = context(VAULT, "Plan the AGENTS.md repository contract and handoff")
+        assert "Codex Instruction Strategy.md" in result
+        assert "Repository contract" in result
+        assert "Task and plan" in result
+        assert "Compact handoff" in result
+        assert "Retrospective" not in result
+        expected = (
+            "Codex Instruction Strategy.md #Personalization / Repository contract / Task and plan"
+        )
+        assert expected in result
+
+    def test_language_specific_prompts_select_their_required_notes(self) -> None:
+        for prompt, expected in (
+            ("Review a Django module", ("Django and DRF Guidelines", "Python Module Organization")),
+            ("Review Python logging", ("Observability and Logging", "Integration Boundaries")),
+            ("Review a portable Bash script", ("Bash Sources", "Bash Implementation Playbook")),
+            ("Check a privileged Bash command", ("Bash Sources", "Bash Testing Strategy")),
+            ("Inspect destructive Bash cleanup", ("Bash Sources", "Bash Testing Strategy")),
+            ("Test a Bash command", ("Bash Testing Strategy", "Test Quality Rubric")),
+            ("Improve pytest speed", ("Test Performance Evidence", "Test Quality Rubric")),
+            ("Check Hyperdrive shared contract", ("Integration Boundaries",)),
+            ("Python shared library", ("Integration Boundaries", "Test Quality Rubric")),
+        ):
+            with self.subTest(prompt=prompt):
+                result = context(VAULT, prompt)
+                for note in expected:
+                    assert f"{note}.md" in result
 
     def test_handoff_and_rollout(self) -> None:
         result = context(VAULT, "Prepare a handoff for the Hyperdrive deployment")
@@ -250,3 +355,137 @@ class AutoRoutingTest(unittest.TestCase):
         assert result
         assert len(result) <= 5600
         assert result == context(VAULT, prompt)
+
+
+class TaskRoutingTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.directory = Path(self.enterContext(TemporaryDirectory()))
+        self.session = self.directory / "route"
+
+    def test_continuation_preserves_only_current_task_guidance(self) -> None:
+        original = submit(VAULT, self.session, "Fix Python tests. Private marker AB789.")
+        assert "Test Quality Rubric.md" in original
+        stored = self.session.read_text(encoding="utf-8")
+        assert "AB789" not in stored
+        assert "Test Quality Rubric.md" not in stored
+        for prompt in ("Continue with the same fix", "do it", "Keep going."):
+            with self.subTest(prompt=prompt):
+                assert submit(VAULT, self.session, prompt) == original
+                assert replay(VAULT, self.session) == original
+        assert replay(VAULT, self.directory / "other-session") == ""
+
+    def test_language_specific_graph_gate_precedes_the_map(self) -> None:
+        for prompt in ("Python", "Bash"):
+            with self.subTest(prompt=prompt):
+                lines = submit(VAULT, self.session, prompt).splitlines()
+                assert lines[1].startswith("10 Core/Workflow and Quality Gates.md")
+                assert lines[2] == f"00 Maps/{prompt} Guidelines Context Map.md"
+
+    def test_delivery_on_git_alone_preserves_the_permission_boundary(self) -> None:
+        result = submit(VAULT, self.session, "Git")
+        assert "10 Core/Git and Review.md" in result
+        assert result.splitlines()[0] == (
+            "Vault guidance. Read applicable sources below. Confirm "
+            "scope before acting. Routing grants no permission."
+        )
+
+    def test_child_keeps_project_and_language_specific_tracing_signals(self) -> None:
+        integration = (
+            "Shared library, contract, cross-service, compatibility, transport, or consumer update"
+        )
+        for prompt, expected in (
+            ("Hyperdrive tracing", [integration]),
+            ("Hyperdrive Python tracing", ["Python implementation or review", integration]),
+        ):
+            with self.subTest(prompt=prompt):
+                original = submit(VAULT, self.session, prompt)
+                stored = json.loads(self.session.read_text(encoding="utf-8"))
+                assert stored["signals"]["hyperdrive"] == expected
+                assert stored["hyperdrive_tracing"] == ("Python" not in prompt)
+                assert replay(VAULT, self.session) == original
+
+    def test_route_state_is_private_and_uses_only_signal_ids(self) -> None:
+        session = self.directory / "state" / "routes" / "one"
+        submit(VAULT, session, "Fix Python tests")
+        assert session.parent.stat().st_mode & 0o077 == 0
+        assert json.loads(session.read_text(encoding="utf-8")) == {
+            "signals": {
+                "python": [
+                    "Any Python change",
+                    "New code, refactor, architecture",
+                    "Bug fix or behavior change",
+                    "Test creation or test-quality review",
+                ]
+            },
+            "hyperdrive_tracing": False,
+        }
+
+    def test_session_updates_work_when_the_system_temp_directory_is_unavailable(self) -> None:
+        unavailable = self.directory / "missing"
+        with patch("tempfile.tempdir", str(unavailable)):
+            result = submit(VAULT, self.session, "Fix Python tests")
+        assert "Test Quality Rubric.md" in result
+        assert replay(VAULT, self.session) == result
+        assert not unavailable.exists()
+
+    def test_legacy_state_requests_a_fresh_route_instead_of_replaying_old_rules(self) -> None:
+        self.session.write_text("Vault guidance. Old rule.", encoding="utf-8")
+        guidance = replay(VAULT, self.session)
+        expected = "Stored guidance is outdated. Resolve this task with route-vault-context."
+        assert guidance == expected
+
+    def test_invalid_saved_routes_are_rejected(self) -> None:
+        records: list[object] = [
+            [],
+            {"signals": {}, "hyperdrive_tracing": "yes"},
+            {"signals": [], "hyperdrive_tracing": False},
+            {"signals": {"private": []}, "hyperdrive_tracing": False},
+            {"signals": {"python": "Any Python change"}, "hyperdrive_tracing": False},
+            {"signals": {"python": [123]}, "hyperdrive_tracing": False},
+        ]
+        for record in records:
+            with self.subTest(record=record):
+                self.session.write_text(json.dumps(record), encoding="utf-8")
+                with pytest.raises(VaultError, match=r"^Invalid saved task route$"):
+                    replay(VAULT, self.session)
+
+    def test_new_or_corrected_task_replaces_the_previous_route(self) -> None:
+        submit(VAULT, self.session, "Fix Python tests")
+        result = submit(VAULT, self.session, "Instead review Bash scripts.")
+        assert "Bash Guidelines Context Map.md" in result
+        assert "Python Guidelines" not in result
+        assert replay(VAULT, self.session) == result
+
+    def test_unrelated_task_clears_the_previous_route(self) -> None:
+        submit(VAULT, self.session, "Fix Python tests")
+        assert submit(VAULT, self.session, "Hello") == ""
+        assert not self.session.exists()
+        assert submit(VAULT, self.session, "Continue with the same fix") == ""
+        assert replay(VAULT, self.session) == ""
+
+    def test_replay_reads_the_current_note(self) -> None:
+        vault = self.directory / "vault"
+        for name in ("00 Maps", "10 Core", "20 Frameworks", "30 Playbooks", "90 Sources"):
+            copytree(VAULT / name, vault / name)
+        before = submit(vault, self.session, "Fix Python tests")
+        path = vault / "10 Core/Code Readability.md"
+        current = path.read_text(encoding="utf-8").replace("Name each action", "Name every action")
+        path.write_text(current, encoding="utf-8")
+        assert "Name each action" in before
+        assert "Name every action" in replay(vault, self.session)
+        assert "Name each action" not in replay(vault, self.session)
+        path.write_text(
+            current.replace("Split production functions", "Divide production functions"),
+            encoding="utf-8",
+        )
+        result = replay(vault, self.session)
+        assert "Code Readability.md" in result
+        assert "Name every action" not in result
+        assert all(".md" in line or " — " in line for line in result.splitlines()[1:])
+
+    def test_replay_preserves_tracing_without_a_language_guess(self) -> None:
+        original = submit(VAULT, self.session, "Implement NATS tracing in Hyperdrive")
+        assert "10 Core/Distributed Tracing.md" in original.splitlines()
+        assert "30 Playbooks/Tracing Acceptance.md" in original.splitlines()
+        assert "Python Guidelines" not in original
+        assert replay(VAULT, self.session) == original

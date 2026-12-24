@@ -22,8 +22,11 @@ scripts=skills/route-vault-context/scripts
 mkdir -p "$work/src" "$work/$scripts"
 cp "$scripts/auto_route.py" "$scripts/vault_core.py" "$scripts/vault_router.py" "$work/src/"
 cp "$scripts/python_rules.py" "$scripts/quality_gates.py" "$scripts/check_commands.py" "$work/src/"
+cp "$scripts/task_routes.py" "$scripts/worktree_scope.py" "$work/src/"
+cp "$scripts/policy_diff.py" "$work/src/"
 cp "$scripts/test_auto_route.py" "$scripts/test_python_rules.py" "$work/$scripts/"
 cp "$scripts/test_quality_gates.py" "$scripts/test_quality_hooks.py" "$work/$scripts/"
+cp "$scripts/test_worktree_scope.py" "$work/$scripts/"
 cp policies/mutation/pyproject.toml "$work/"
 for dir in '00 Maps' '10 Core' '20 Frameworks' '30 Playbooks' '90 Sources'; do
   mkdir "$work/$dir"

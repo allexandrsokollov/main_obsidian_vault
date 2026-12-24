@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from itertools import dropwhile, pairwise
 from pathlib import Path
 import re
@@ -30,14 +31,50 @@ def shell_segments(command: str) -> list[tuple[list[str], str]]:
     return segments
 
 
-def _unwrap_uv(argv: list[str]) -> list[str]:
-    if Path(argv[0]).name != "uv" or argv[1:2] != ["run"]:
-        return argv
-    return list(dropwhile(lambda part: part in {"--locked", "--frozen"}, argv[2:]))
+def _is_uv_option(word: str, arguments: Iterator[str]) -> bool:
+    if word in {"--locked", "--frozen", "--offline", "--no-sync"}:
+        return True
+    name, separator, value = word.partition("=")
+    if name != "--extra":
+        return False
+    if not separator:
+        value = next(arguments, "")
+    return bool(value.strip()) and not value.startswith("-")
+
+
+def _split_uv_run(argv: list[str]) -> tuple[list[str], list[str]]:
+    """Consume only known wrapper options, leaving the tool arguments intact."""
+    arguments = iter(argv[2:])
+    options: list[str] = []
+    for word in arguments:
+        if word == "--":
+            break
+        if not _is_uv_option(word, arguments):
+            return options, [word, *arguments]
+        options.append(word)
+    return options, list(arguments)
+
+
+def _is_uv_run(argv: list[str]) -> bool:
+    return Path(argv[0]).name == "uv" and argv[1:2] == ["run"]
+
+
+def verification_command(argv: list[str]) -> list[str]:
+    """Identify the tool without changing the command sent to the subprocess."""
+    if not argv:
+        return []
+    if not _is_uv_run(argv):
+        return [Path(argv[0]).name, *argv[1:]]
+    options, tool = _split_uv_run(argv)
+    if "--locked" not in options and "--frozen" not in options:
+        raise ValueError("Use uv run --locked or --frozen for verification")
+    if "--no-sync" in options or not tool or tool[0].startswith("-"):
+        raise ValueError("Use uv run with supported options and a verification tool")
+    return tool
 
 
 def _check_command(argv: list[str]) -> list[str]:
-    args = _unwrap_uv(argv)
+    args = _split_uv_run(argv)[1] if _is_uv_run(argv) else argv
     if not args:
         return []
     program = Path(args[0]).name

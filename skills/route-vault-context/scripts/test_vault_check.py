@@ -83,6 +83,7 @@ class VerificationTest(unittest.TestCase):
         )
         assert self.cli("run", "red", "--", *self.pytest) == 0
         assert "red" not in checks.pending(self.root)
+        self.confirm_red()
         self.source.write_text("value = 15\n")
         assert sorted(checks.changed(self.root)) == sorted([self.source, self.test_file])
         assert self.cli("run", "test", "--", *self.pytest[:-1]) != 0
@@ -90,7 +91,8 @@ class VerificationTest(unittest.TestCase):
         assert "test" not in checks.pending(self.root)
         self.git("add", ".")
         self.git("commit", "-qm", "fix")
-        assert "test" not in checks.pending(self.root)
+        assert "test" in checks.pending(self.root)
+        assert self.cli("run", "test", "--", *self.pytest) == 0
         Path("uv.lock").write_text("revision = 1\n")
         assert "test" in checks.pending(self.root)
         self.test_file.write_text(self.test_file.read_text() + "# Explain the boundary.\n")
@@ -108,8 +110,9 @@ class VerificationTest(unittest.TestCase):
         self.test_file.write_text(self.test_file.read_text().replace("== 15", ">= 0"))
         assert "review changed RED test" in checks.pending(self.root)
         assert "test" in checks.pending(self.root)
-        assert self.cli("begin", "change") == 0
-        assert token != checks.token(self.root)
+        assert self.cli("begin", "change") != 0
+        assert self.cli("begin", "change", "--replace", token) != 0
+        assert token == checks.token(self.root)
 
     def test_unborn_checkout_and_malformed_record(self) -> None:
         child = self.root / "empty"
@@ -136,6 +139,66 @@ class VerificationTest(unittest.TestCase):
         self.source.write_text("value = 20\n")
         assert self.cli("run", "red", "--", *self.pytest) != 0
         assert "red" in checks.pending(self.root)
+
+    def test_tracked_fixture_change_invalidates_all_final_checks(self) -> None:
+        fixture = self.root / "inputs.json"
+        fixture.write_text("15")
+        self.git("add", fixture.name)
+        self.git("commit", "-qm", "Test input")
+        assert self.cli("begin", "change") == 0
+        self.pass_required_checks()
+        assert "test" not in checks.pending(self.root)
+        fixture.write_text("8")
+        assert "test" in checks.pending(self.root)
+        assert "mypy" in checks.pending(self.root)
+
+    def test_new_begin_cannot_discard_an_active_failure(self) -> None:
+        assert self.cli("begin", "fix") == 0
+        task = checks.token(self.root)
+        assert self.cli("report", "failed", "--reason", "API mismatch") == 0
+        assert self.cli("begin", "fix") == 0
+        self.assert_status("FAILED", "API mismatch")
+        assert checks.token(self.root) == task
+        assert self.cli("begin", "change") != 0
+        with patch.dict(os.environ, CODEX_THREAD_ID="other"):
+            assert self.cli("begin", "fix") != 0
+            assert self.cli("report", "failed", "--reason", "stale writer") != 0
+        assert checks.token(self.root) == task
+
+    def test_feature_needs_observed_red_review_and_related_suite(self) -> None:
+        assert self.cli("begin", "feature") == 0
+        assert "red" in checks.pending(self.root)
+        self.record_red()
+        assert "review red" in checks.pending(self.root)
+        assert self.cli("review", "red", "--reason", "Failed as expected") != 0
+        self.confirm_red()
+        self.source.write_text("value = 15\n")
+        assert self.cli("run", "test", "--", *self.pytest) == 0
+        assert "related" in checks.pending(self.root)
+        assert self.cli("run", "mutation", "--", "make", "mutation") != 0
+        assert self.cli("run", "related", "--", *self.pytest) != 0
+        assert self.cli("run", "test", "--", *self.pytest) == 0
+        assert self.cli("run", "related", "--", *self.pytest[:-1], "test_counter.py") == 0
+        assert "related" not in checks.pending(self.root)
+
+    def record_red(self) -> None:
+        self.test_file.write_text(
+            "from counter import value\ndef test_value() -> None:\n    assert value == 15\n"
+        )
+        assert self.cli("run", "red", "--", *self.pytest) == 0
+
+    def confirm_red(self) -> None:
+        assert (
+            self.cli("review", "red", "--reason", "Expected 15, got 0", "--report", "turn-1") == 0
+        )
+
+    def test_required_suite_rejects_a_partial_selection(self) -> None:
+        assert self.cli("begin", "change", "--suite", "tests") == 0
+        with patch.object(checks, "_run_tool", return_value=(0, "3 passed")):
+            assert self.cli("run", "suite", "--", "pytest", "tests/test_small.py") != 0
+            assert "suite" in checks.pending(self.root)
+            assert self.cli("run", "suite", "--", "pytest", "tests") == 0
+        assert "suite" not in checks.pending(self.root)
 
     def test_serial_writes_and_stale_results(self) -> None:
         assert self.cli("begin", "change") == 0
@@ -169,11 +232,11 @@ class VerificationTest(unittest.TestCase):
     def test_feature_requires_tests_before_mutation_and_separate_review(self) -> None:
         self.cli("begin", "feature")
         assert self.cli("run", "mutation", "--", "make", "mutation") != 0
-        self.test_file.write_text(
-            "import unittest\nclass Example(unittest.TestCase):\n   "
-            " def test_x(self) -> None:\n        self.assertTrue(True)\n"
-        )
-        assert self.cli("run", "test", "--", sys.executable, "-m", "unittest", "discover") == 0
+        self.record_red()
+        self.confirm_red()
+        self.source.write_text("value = 15\n")
+        assert self.cli("run", "test", "--", *self.pytest) == 0
+        assert self.cli("run", "related", "--", *self.pytest[:-1], "test_counter.py") == 0
         assert "test" not in checks.pending(self.root)
         with patch.object(checks, "_run_tool", return_value=(0, "")):
             assert self.cli("run", "mutation", "--", "make", "mutation") == 0
@@ -191,11 +254,32 @@ class VerificationTest(unittest.TestCase):
             assert self.cli(*review, reason) != 0
             assert "mutation" in checks.pending(self.root)
 
+    def test_changed_source_cannot_be_certified_by_test_only_static_checks(self) -> None:
+        assert self.cli("begin", "change") == 0
+        self.source.write_text("value = 11\n")
+        for gate, command in (
+            ("format", "ruff format --check"),
+            ("lint", "ruff check --no-fix"),
+            ("mypy", "mypy"),
+            ("basedpyright", "basedpyright"),
+        ):
+            with (
+                self.subTest(gate=gate),
+                patch.object(checks, "_run_tool", return_value=(0, "Success")) as run,
+            ):
+                assert self.cli("run", gate, "--", *command.split(), "tests") != 0
+                run.assert_not_called()
+                assert self.cli("run", gate, "--", *command.split(), "tests", "counter.py") == 0
+                assert gate not in checks.pending(self.root)
+
     def test_static_result_requires_unchanged_tree_and_successful_exit(self) -> None:
         self.cli("begin", "change")
         with patch.object(checks, "_run_tool", return_value=(0, "")):
             assert (
-                self.cli("run", "format", "--", "uv", "run", "ruff", "format", "--check", ".") == 0
+                self.cli(
+                    "run", "format", "--", "uv", "run", "--locked", "ruff", "format", "--check", "."
+                )
+                == 0
             )
         assert "format" not in checks.pending(self.root)
         with patch.object(checks, "_run_tool", return_value=(1, "")):
@@ -216,12 +300,63 @@ class VerificationTest(unittest.TestCase):
         for gate, command in (
             ("test", "pytest"),
             ("format", "ruff format --check ."),
-            ("lint", "ruff check ."),
+            ("lint", "ruff check --no-fix ."),
             ("mypy", "mypy ."),
             ("basedpyright", "basedpyright"),
         ):
             with patch.object(checks, "_run_tool", return_value=(0, "2 passed")):
                 assert self.cli("run", gate, "--", *command.split()) == 0
+
+    def requirements(self, reason: str) -> int:
+        return self.cli(
+            "review",
+            "requirements",
+            "--reason",
+            reason,
+            "--requirement",
+            "counter=tests/test_value",
+            "--scope",
+            "Reviewed changed files for counter behavior",
+        )
+
+    def resolve_findings(self) -> None:
+        result = checks.status(self.root)
+        for finding in result.failed + result.blocked:
+            item = finding.split()[0]
+            assert item.startswith("manual-")
+            assert self.cli("resolve", item, "--reason", "Restored coverage and reran checks") == 0
+
+    def test_change_of_task_preserves_prior_record(self) -> None:
+        assert self.cli("begin", "change") == 0
+        task = checks.token(self.root)
+        assert self.cli("begin", "fix", "--replace", "wrong") != 0
+        assert self.cli("begin", "fix", "--replace", task, "--suite", "../outside") != 0
+        assert self.cli("begin", "fix", "--replace", task) == 0
+        assert task != checks.token(self.root)
+        history = self.root.parent / "vault-checks" / "history"
+        assert json.loads((history / f"{task}.json").read_text())["nonce"] == task
+
+    def test_requirements_need_scope_requirements_and_test_review(self) -> None:
+        assert self.cli("begin", "change") == 0
+        self.test_file.write_text("def test_example() -> None:\n    assert 1 == 1\n")
+        self.pass_required_checks()
+        assert self.requirements("Missing review") != 0
+        assert (
+            self.cli(
+                "review",
+                "requirements",
+                "--reason",
+                "All changed lines checked",
+                "--scope",
+                "test_counter.py",
+                "--requirement",
+                "R1=case 1",
+                "--test-review",
+                "test_counter.py=rubric-1",
+            )
+            == 0
+        )
+        self.assert_status("PASSED")
 
     def test_acceptance_requires_review_and_all_checks_after_failure(self) -> None:
         review = ("review", "requirements", "--reason", "Inspected coverage and scope.")
@@ -230,17 +365,19 @@ class VerificationTest(unittest.TestCase):
         assert self.cli(*review) != 0
         self.pass_required_checks()
         self.assert_status("BLOCKED", "review requirements")
-        assert self.cli(*review) == 0
+        assert self.cli(*review) != 0
+        assert self.requirements("Inspected coverage and scope") == 0
         self.assert_status("PASSED")
         with patch.object(checks, "_run_tool", return_value=(1, "error")):
-            assert self.cli("run", "lint", "--", "ruff", "check", ".") != 0
+            assert self.cli("run", "lint", "--", "ruff", "check", "--no-fix", ".") != 0
         self.assert_status("FAILED", "lint")
         assert set(checks.REQUIRED) <= set(checks.pending(self.root))
         with patch.object(checks, "_run_tool", return_value=(0, "")):
-            assert self.cli("run", "lint", "--", "ruff", "check", ".") == 0
+            assert self.cli("run", "lint", "--", "ruff", "check", "--no-fix", ".") == 0
         self.assert_status("BLOCKED", "test")
         self.pass_required_checks()
-        assert self.cli(*review) == 0
+        assert self.cli(*review) != 0
+        assert self.requirements("Inspected coverage and scope") == 0
         self.assert_status("PASSED")
         Path("pyproject.toml").write_text("[tool.mypy]\nstrict = true\n")
         self.assert_status("BLOCKED", "test", "basedpyright")
@@ -272,7 +409,9 @@ class VerificationTest(unittest.TestCase):
         self.assert_status("FAILED", "Coverage was reduced", "Runner unavailable")
         assert self.cli("review", "requirements", "--reason", "Reviewed") != 0
         self.pass_required_checks()
-        assert self.cli("review", "requirements", "--reason", "Verified original coverage") == 0
+        assert self.requirements("Generic claim") != 0
+        self.resolve_findings()
+        assert self.requirements("Verified original coverage") == 0
         self.assert_status("PASSED")
 
     def test_reject_weakened_verification_commands_before_execution(self) -> None:
@@ -312,7 +451,9 @@ class VerificationTest(unittest.TestCase):
         self.pass_required_checks()
         assert self.cli("review", "requirements", "--reason", "  ") != 0
         self.assert_status("BLOCKED", "Unavailable integration runner")
-        assert self.cli("review", "requirements", "--reason", "Integration suite passed") == 0
+        assert self.requirements("Integration suite passed") != 0
+        self.resolve_findings()
+        assert self.requirements("Integration suite passed") == 0
         self.assert_status("PASSED")
 
     def assert_rejected(self, reason: str, *args: str) -> None:
@@ -328,7 +469,10 @@ class VerificationTest(unittest.TestCase):
         assert self.cli(*report, "Unapproved exclusion") == 0
         assert self.cli(*report, "Disabled assertion") == 0
         result = checks.status(self.root)
-        assert result.failed == ["Unapproved exclusion\nDisabled assertion"]
+        assert [item.split(" ", 1)[1] for item in result.failed] == [
+            "Unapproved exclusion",
+            "Disabled assertion",
+        ]
         self.assert_rejected(
             "Resolve violations and rerun all mandatory checks before review",
             "review",
@@ -345,7 +489,7 @@ class VerificationTest(unittest.TestCase):
             contextlib.redirect_stderr(error),
             patch.object(checks, "_run_tool", return_value=(1, "")),
         ):
-            assert checks.main(["run", "lint", "--", "ruff", "check", "app"]) == 1
+            assert checks.main(["run", "lint", "--", "ruff", "check", "--no-fix", "app"]) == 1
         assert error.getvalue() == "lint failed (exit 1)\n"
         self.pass_required_checks()
         self.assert_rejected(
@@ -369,7 +513,11 @@ class VerificationTest(unittest.TestCase):
 
     def test_mutation_success_requires_separate_review(self) -> None:
         self.cli("begin", "feature")
-        self.pass_required_checks()
+        self.record_red()
+        self.confirm_red()
+        self.source.write_text("value = 15\n")
+        assert self.cli("run", "test", "--", *self.pytest) == 0
+        assert self.cli("run", "related", "--", *self.pytest[:-1], "test_counter.py") == 0
         output = io.StringIO()
         with (
             contextlib.redirect_stdout(output),

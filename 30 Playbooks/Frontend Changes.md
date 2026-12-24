@@ -35,6 +35,14 @@ tags:
 
 ## Completion evidence
 
+- For permission changes, exercise allowed and denied actions through the UI.
+  Check menu visibility and the action itself. For multi-step forms, verify
+  forward and back navigation and draft retention where required.
+- Compare the final diff with every accepted requirement. Link each requirement
+  to a test or direct observation. Identify the owner of each changed file.
+  Explain shared API changes and remove unrelated edits you introduced.
+  Repeat the comparison after formatting and commit hooks. Keep deferred work
+  open until the user explicitly accepts the scope change.
 - For implementation, run focused behavior tests and the applicable review
   lint, standard lint, type and build checks from the target repository.
   Inspect new warnings even when CI suppresses them. Report blocked checks

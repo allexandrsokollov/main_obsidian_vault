@@ -43,11 +43,12 @@ Report the outcome for the final revision.
 - Use [[Git and Review]] for Git and review-request delivery. Approval and
   merge are human actions.
 - Tests are written or updated with every behavior change.
-- Behavior fixes use RED and GREEN stages. Keep RED test-only: change
-  only the focused behavior test, run it, record the expected behavior failure,
-  confirm there is no production-code diff, and report that evidence. Start
-  production implementation under the task's existing authorization unless
-  the user requested a pause or implementation is out of scope.
+- Behavior fixes and new behavior use RED and GREEN stages. Keep RED test-only.
+  Change only the focused test. Confirm the test reached the intended path
+  and failed on the expected assertion. Record the failure, verify the absence
+  of a production-code diff and report the evidence before implementation.
+  Continue under the existing authorization unless the user requested a pause
+  or implementation is out of scope. Run the same test for GREEN.
 - After implementing a feature and passing its focused and related tests, run
   targeted mutation testing against the changed production behavior before
   claiming the mutation gate passed.
@@ -87,9 +88,10 @@ review, implementation planning, or editing.
 
 - Change only files and lines required by the request.
 - Add or update tests in the same change.
-- Assess each new or materially changed test with [[Test Quality Rubric]]. Use
-  the pre-fix RED failure as primary sensitivity evidence for a behavior fix;
-  use the rubric's post-implementation mutation protocol for a feature.
+- Assess each new or materially changed test with [[Test Quality Rubric]].
+  Record the review once and reference it from the task. Use the original RED
+  failure as sensitivity evidence and the rubric's post-implementation
+  mutation protocol for a feature.
 - Avoid unrelated formatting, renaming, cleanup, and refactoring.
 - Keep suppressions exceptional; solve the underlying design issue where practical.
 
@@ -117,9 +119,11 @@ Report the exact command and blocker when a check cannot run. Do not claim compl
 - Another repository's virtual environment, a `PYTHONPATH` override, a sibling
   source checkout, or unpublished code carrying an existing released version
   does not verify the target repository.
-- For every claimed gate, preserve enough evidence to identify the repository,
-  command, checked paths, and dependency source or version. Report deviations
-  and resulting risk instead of describing the gate as passed.
+- For every claimed gate, record the checkout, revision, checked inputs,
+  policy version, command, paths, dependency source or version and result.
+  Record focused and related tests separately. Invalidate stale results when
+  any checked input changes. Report deviations and resulting risk instead of
+  describing the gate as passed.
 - Report unrelated baseline failures. If a required check fails on the
   baseline, reject the change and record the failure. Get user authorization
   before making a correction outside the requested scope.
@@ -137,7 +141,9 @@ Report the exact command and blocker when a check cannot run. Do not claim compl
   passed gate.
 - Changed behavior is verified through a real entry point when practical.
 - `ruff`, `mypy`, and `basedpyright` pass without weakened configuration.
-- Every changed line serves the request.
+- Every changed line serves an accepted requirement. Compare the combined
+  final diff with the requirements and link each to a test or observation.
+  Review the diff again after formatting and commit hooks.
 - No user-owned or unrelated work was reverted.
 
 Related: [[Linting and Type Checking]] · [[Testing Strategy]] ·

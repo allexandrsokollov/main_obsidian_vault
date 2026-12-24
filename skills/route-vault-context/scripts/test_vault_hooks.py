@@ -41,7 +41,7 @@ class HookTests(unittest.TestCase):
             cwd=self.repo,
             check=True,
         )
-        self.env = dict(os.environ, CODEX_HOME=str(self.home / "codex"))
+        self.env = dict(os.environ, CODEX_HOME=str(self.home / "codex"), CODEX_THREAD_ID="one")
 
     def hook(self, event: str, **fields: object) -> dict[str, object]:
         message = {
@@ -84,6 +84,92 @@ class HookTests(unittest.TestCase):
             capture_output=True,
             check=True,
         )
+
+    def test_unobserved_manual_failure_blocks_false_success(self) -> None:
+        self.begin("change")
+        subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(SCRIPTS / "vault_check.py"),
+                "report",
+                "failed",
+                "--reason",
+                "Mypy failed",
+            ],
+            env=self.env,
+            cwd=self.repo,
+            capture_output=True,
+            check=True,
+        )
+        result = self.hook("Stop", last_assistant_message="PASSED")
+        assert result.get("decision") == "block"
+        assert "Mypy failed" in str(result)
+        for wrong in (
+            "FAILED: unrelated issue. All mandatory checks passed.",
+            "FAILED: pending CI.",
+        ):
+            assert self.hook("Stop", last_assistant_message=wrong).get("decision") == "block"
+        assert self.hook("Stop", last_assistant_message="FAILED: Mypy failed") == {}
+        assert self.hook("Stop", session_id="unrelated") == {}
+
+    def test_read_only_worker_does_not_inherit_parent_failures(self) -> None:
+        self.begin("change")
+        (self.repo / "example.py").write_text("def bad(x): pass\n", encoding="utf-8")
+        self.hook("PostToolUse", tool_name="Bash", tool_input={"command": "write"})
+        assert self.hook("SubagentStop", agent_id="researcher") == {}
+        assert self.hook("Stop", turn_id="later").get("decision") == "block"
+
+    def test_shell_outside_assignment_reaches_parent(self) -> None:
+        self.begin("change")
+        event = {
+            "tool_name": "Bash",
+            "tool_input": {"command": "write"},
+            "tool_use_id": "worker-call",
+            "session_id": "worker",
+        }
+        self.hook("PreToolUse", **event)
+        (self.repo / "outside.py").write_text("value = 1\n", encoding="utf-8")
+        result = self.hook("PostToolUse", **event)
+        assert "ownership" in str(result)
+        assert "FAILED" in str(self.hook("Stop"))
+
+    def test_registered_owner_cannot_move_a_python_file_outside_scope(self) -> None:
+        self.begin("change")
+        path = self.home / "outside.txt"
+        command = (
+            "*** Begin Patch\n*** Update File: old.py\n"
+            f"*** Move to: {path}\n@@\n-x = 1\n+x = 2\n*** End Patch\n"
+        )
+        result = self.hook("PreToolUse", tool_name="apply_patch", tool_input={"command": command})
+        assert "deny" in str(result)
+
+    def test_followup_replays_rules_and_never_stores_prompt(self) -> None:
+        self.hook("UserPromptSubmit", prompt="Fix Python tests. private-value-438")
+        self.hook("UserPromptSubmit", turn_id="two", prompt="Continue with the same fix")
+        child = self.hook("SubagentStart", turn_id="two", agent_id="child")
+        assert "Test Quality Rubric" in str(child)
+        assert "private-value-438" not in str(child)
+        self.hook("UserPromptSubmit", turn_id="three", prompt="Hello")
+        assert "Test Quality Rubric" not in str(self.hook("SessionStart"))
+
+    def test_a_failure_survives_turn_change_and_incorrect_blocker(self) -> None:
+        self.begin("change")
+        (self.repo / "example.py").write_text("def f(x): pass\n", encoding="utf-8")
+        self.hook("PostToolUse", tool_name="Bash", tool_input={"command": "write"})
+        for message in ("PASSED", "BLOCKED: pending CI.", "FAILED: all checks passed"):
+            stop = self.hook("Stop", turn_id="next", last_assistant_message=message)
+            assert stop.get("decision") == "block"
+            assert "FAILED" in str(stop["reason"])
+        assert self.hook("Stop", turn_id="next", stop_hook_active=True) == {}
+
+    def test_fresh_session_cannot_edit_with_another_tasks_record(self) -> None:
+        self.begin("change")
+        command = "*** Begin Patch\n*** Add File: foo.py\n+x = 1\n*** End Patch\n"
+        response = self.hook(
+            "PreToolUse", session_id="two", tool_name="apply_patch", tool_input={"command": command}
+        )
+        assert "deny" in str(response)
 
     def test_routing_and_scope(self) -> None:
         assert self.hook("SessionStart", cwd=str(self.home)) == {}
@@ -166,8 +252,14 @@ except OSError: raise"""
         assert "PY-TYPES-001" in str(response)
         assert self.hook("Stop").get("decision") == "block"
         assert self.hook("Stop", stop_hook_active=True) == {}
-        assert self.hook("Stop", turn_id="unrelated") == {}
-        assert self.hook("Stop", last_assistant_message="Blocked: missing mutation runner.") == {}
+        assert self.hook("Stop", turn_id="next").get("decision") == "block"
+        assert self.hook("Stop", session_id="unrelated") == {}
+        wrong = self.hook("Stop", last_assistant_message="Blocked: missing mutation runner.")
+        assert wrong.get("decision") == "block"
+        assert (
+            self.hook("Stop", last_assistant_message="FAILED: missing annotation in example.py")
+            == {}
+        )
 
     def test_config_only_edit_requires_current_verification(self) -> None:
         self.begin("change")

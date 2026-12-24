@@ -40,8 +40,11 @@ tags:
 
 ## 3. Establish evidence
 
-- Bug fix: reproduce the bug with a focused failing test or command.
-- New behavior: write a focused scenario that states the required outcome.
+- For a bug fix, reproduce the defect with a focused failing test and
+  complete the test-only RED checkpoint before editing production code.
+- For new behavior, write a focused test for the required outcome.
+  Complete the test-only RED checkpoint under
+  [[Workflow and Quality Gates#Non-negotiable workflow]] before editing production code.
 - Refactor: capture behavior before changing structure.
 
 ## 4. Implement minimally
@@ -68,11 +71,16 @@ tags:
 
 ## 5. Verify progressively
 
-1. Run the focused behavior test.
-2. Run the related module or package tests.
-3. Run broader tests when risk warrants it.
+1. Rerun the focused behavior test and apply [[Test Quality Rubric]] to each
+   new or materially changed test.
+2. Run the related module or package tests. For features, follow the
+   [[Test Quality Rubric#Post-implementation mutation protocol]] after both
+   test runs pass.
+3. Run broader tests when risk or project practice requires them.
 4. Run `ruff`, `mypy`, and `basedpyright` on the changed scope.
-5. Inspect the final diff with read-only Git commands such as `git diff` and `git status`; confirm every changed line is in scope.
+5. Inspect the final diff with read-only Git commands such as `git diff` and
+   `git status`. Compare every changed line and every accepted requirement
+   against the acceptance matrix.
 
 ## 6. Hand off
 
