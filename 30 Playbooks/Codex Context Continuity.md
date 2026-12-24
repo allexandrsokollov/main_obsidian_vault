@@ -46,13 +46,18 @@ Pause only for open material decisions.
 After noisy exploration or before a fresh task, replace history with:
 
 ```text
+Task ID: <shared task identifier>
 Goal: <one observable outcome>
+Checkout: <verified worktree and base revision>
+Assignment: <owner, allowed files, exclusions and authorized actions>
+Rules: <applicable source sections and policy version>
+Baseline: <shared record and owner, if applicable>
 Updated: <date, time zone, and owner or responsible role>
 Current state: <what is true now>
 Accepted decisions: <choices not to reopen>
 Constraints: <invariants and non-goals>
 Evidence: <exact refs, links, observed results, and time last verified>
-Verification: <passed, pending, and blocked checks by evidence category>
+Verification: <required checks, results and remaining gaps by category>
 Risks: <unresolved facts or None>
 Next action: <one precise step, owner, and any human action needed>
 ```
@@ -66,6 +71,12 @@ the previous handoff; do not summarize summaries.
 
 A fresh agent must be able to identify success, current state, fixed decisions,
 boundaries, evidence, risks, and the next action from the handoff alone.
+For delegated work, give each worker its assignment before it starts. Before
+editing, confirm the checkout, ownership and shared record for the task.
+Use one baseline per checkout and task. Return the changed paths, results and
+open findings to the parent. The parent reconciles each result against the
+combined final diff and reports all affected checkouts.
+
 When a new decision invalidates earlier evidence, identify the affected result
 and record the earliest checkpoint that needs to be repeated.
 

@@ -56,7 +56,7 @@ Review every unsafe fix. Verification and CI must use non-mutating commands:
 
 ```bash
 uv run ruff format --check ${CODE_DIRS} ${TEST_DIRS}
-uv run ruff check ${CODE_DIRS} ${TEST_DIRS}
+uv run ruff check --no-fix ${CODE_DIRS} ${TEST_DIRS}
 uv run mypy ${CODE_DIRS} ${TEST_DIRS}
 uv run basedpyright
 ```

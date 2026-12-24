@@ -111,7 +111,9 @@ Neither installs Codebase Memory.
   Python 3.11+, review the [scoped installer](policies/README.md#install-once-on-a-local-machine).
   It installs its own skill snapshot and hook definitions. From the vault
   root, replace the example path with an existing project directory. Repeat
-  `--scope` for each additional workspace or separate worktree.
+  `--scope` for each additional approved workspace. The installer also
+  covers Git-registered linked worktrees under `$CODEX_HOME/worktrees`
+  belonging to approved repositories.
 
   ```bash
   python3 -B policies/install.py --scope "/absolute/path/to/project"
@@ -146,7 +148,8 @@ the response for an existing user unchanged.”
 1. **Establish the baseline.** Follow the pre-work check, inspect existing
    changes and find the project's test command. If you use the Codex recorder,
    run the following once in the target checkout before editing. Workers on
-   that checkout share the record for this task.
+   that checkout [join the parent’s record](policies/README.md#share-a-checkout)
+   before editing their assigned files.
 
    ```bash
    CHECK="${CODEX_HOME:-$HOME/.codex}/skills/route-vault-context/scripts/vault_check.py"
@@ -155,7 +158,8 @@ the response for an existing user unchanged.”
 
 2. **Reproduce the bug.** Add only the focused regression test. Run it and
    confirm it fails on the unexpected response. Report the failure and
-   verify the diff is test-only before touching production code.
+   verify the diff is test-only before touching production code. Record
+   the expected assertion and report reference with `review red`.
 3. **Verify the fix.** Make the smallest change, rerun the same test and
    run the related tests, including the existing-user case. Run the project's
    formatting, lint and type checks. The [recorder walkthrough](policies/README.md#agent-workflow)
@@ -166,7 +170,8 @@ the response for an existing user unchanged.”
    delivery, follow [Git and Review](<10 Core/Git and Review.md>). Approval
    and merge belong to a human.
 
-For **new features**, use `begin feature` with the recorder. After focused
+For **new features**, use `begin feature` and the same test-only RED
+checkpoint before implementing the behavior. After focused
 and related tests pass, run the target project's mutation tests against the
 changed behavior. Review surviving and uncovered mutants using the
 [Test Quality Rubric](<10 Core/Test Quality Rubric.md>). Use `begin change`

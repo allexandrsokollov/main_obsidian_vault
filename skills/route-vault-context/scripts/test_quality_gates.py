@@ -9,6 +9,38 @@ from quality_gates import Verification, complete_test_run, require_project_polic
 
 
 class AcceptanceTest(unittest.TestCase):
+    def test_lint_verification_requires_explicitly_non_mutating_ruff(self) -> None:
+        for args in (["."], ["--", "--no-fix"]):
+            with self.subTest(args=args), pytest.raises(ValueError, match="--no-fix"):
+                require_project_policy(["ruff", "check", *args])
+        require_project_policy(["ruff", "check", "--no-fix", "."])
+
+    def test_recorded_tests_reject_selection_filters(self) -> None:
+        for option in (
+            "-k",
+            "-m",
+            "-kfast",
+            "-msmoke",
+            "-qkfast",
+            "--lf",
+            "--last-failed",
+            "--sw",
+            "--stepwise",
+            "--sw-skip",
+            "--stepwise-skip",
+            "--sw-reset",
+            "--stepwise-reset",
+            "--deselect=tests/test_slow.py",
+        ):
+            with self.subTest(option=option), pytest.raises(ValueError, match="canonical command"):
+                require_project_policy(["pytest", option, "tests"])
+        require_project_policy(["pytest", "-q", "tests/test_api.py::test_visible"])
+        require_project_policy(["mypy", "-m", "app"])
+
+    def test_unittest_discovery_must_not_filter_cases(self) -> None:
+        with pytest.raises(ValueError, match="canonical command"):
+            require_project_policy(["unittest", "discover", "-k", "visible"])
+
     def test_outcome_precedence(self) -> None:
         assert Verification([]).outcome == "PASSED"
         assert Verification(["test"]).outcome == "BLOCKED"

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from itertools import takewhile
 import re
 
 # A narrower command may be useful for diagnosis. It cannot certify the full gate.
@@ -47,9 +48,31 @@ class Verification:
         return "PASSED"
 
 
+def _is_test_filter(tool: str, option: str) -> bool:
+    if tool == "unittest":
+        return option.startswith("-k")
+    if tool != "pytest":
+        return False
+    if option in {
+        "--lf",
+        "--last-failed",
+        "--sw",
+        "--stepwise",
+        "--sw-skip",
+        "--stepwise-skip",
+        "--sw-reset",
+        "--stepwise-reset",
+    }:
+        return True
+    return bool(re.match(r"^-[qvs]*[km]", option))
+
+
 def require_project_policy(parts: list[str]) -> None:
-    for option in parts[1:]:
-        if option.partition("=")[0] in _BYPASS:
+    options = list(takewhile(lambda arg: arg != "--", parts[1:]))
+    if parts[:2] == ["ruff", "check"] and "--no-fix" not in options:
+        raise ValueError("Use ruff check --no-fix for verification")
+    for option in options:
+        if option.partition("=")[0] in _BYPASS or _is_test_filter(parts[0], option):
             raise ValueError("Use the canonical command without verification overrides")
 
 

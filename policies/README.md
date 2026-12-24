@@ -9,7 +9,11 @@ Only reviewed checks can block work. The catalog never executes Markdown.
 
 Use Python 3.11+ on macOS or Linux, Git and a trusted checkout. From the vault
 root, replace the example project path with an existing absolute directory.
-Repeat `--scope` for each root, including separate worktrees when needed.
+Repeat `--scope` for each approved root. Under `$CODEX_HOME/worktrees`,
+a linked checkout also qualifies when Git confirms its registered path,
+administrative directory and common directory under an approved root.
+Independent clones need their own explicit scope. Never enroll a whole
+worktrees directory just to reach one project.
 
 ~~~bash
 python3 -B policies/install.py --scope "$PWD" --scope "/absolute/project/path"
@@ -40,12 +44,42 @@ personal route to this guide, remove that route when retiring the integration.
 
 Use only the applicable context. Scope each Python task to its real Git checkout.
 Before code work, follow [the graph gate](<../10 Core/Workflow and Quality Gates.md#before-starting-codebase-work>).
-Inspect the initial branch, staged, unstaged and untracked work. Begin once
-before the first edit, even if the previous task recorded a passing result.
-Choose `fix` for a behavior fix, `feature` for new functionality or `change`
-for other Python edits. Never restart a baseline to hide an earlier change.
-Share the same record across workers editing one checkout. Use distinct
-checkouts for independent tasks. Serialize verification commands.
+Inspect the initial branch, staged, unstaged and untracked work. The parent
+runs `begin fix`, `begin feature` or `begin change` before the first
+Python edit. Use `change` only for work without new or corrected behavior.
+Declare each mandatory broader suite path with `--suite PATH` at begin.
+The related suite is already mandatory for a fix or feature.
+
+The owner is the Codex thread (`CODEX_THREAD_ID`). Outside Codex the
+recorder uses a local CLI identity. Repeating the same begin resumes the
+record. For another task in a clean checkout, inspect `status` and use
+`begin KIND --replace PREVIOUS_TASK`. An outstanding failure or recorded
+blocker prevents replacement. The prior record is archived. Use another
+checkout for independent work. Never reset a baseline to erase history.
+Before upgrading, finish active tasks with the version that began them.
+Older records have no thread owner and cannot authorize writes.
+
+### Share a checkout
+
+Read-only research can start immediately. For Python edits include one
+`Vault-Write:` line in the delegation message, using the task and base
+from `status`. Give each worker a unique owner name, exact relative files,
+exclusions and checks. Include the required behavior and approval limits in
+the surrounding brief. For example, substitute real values here.
+
+~~~text
+Vault-Write: {"task":"TASK","checkout":"/absolute/checkout","base":"BASE","owner":"routes","files":["tests/test_users.py"],"exclusions":["app"],"checks":["pytest"]}
+~~~
+
+From the checkout root the assigned worker runs
+`python3 -B "$HOME/.codex/skills/route-vault-context/scripts/assignments.py" join TASK routes`.
+Verify the join and assigned files before editing. Report observed results,
+the test-only diff and missing evidence to the parent. Only the parent
+records gates and final reviews. Keep shell writes serialized. When two
+tools overlap, a file stamp cannot establish who changed a file.
+Use `$CODEX_HOME` in place of `$HOME/.codex` for a custom installation.
+
+### Record the checks
 
 The example assumes the target uses uv, pytest and an `app` package.
 Adapt commands to its actual environment, paths and frozen dependencies.
@@ -63,11 +97,18 @@ Confirm the expected assertion failed and no production code changed.
 Report the failure and test-only delta before implementing the fix.
 A verified expected failure returns success from the wrapper and preserves
 the original tool exit. A collection error cannot satisfy this checkpoint.
-Then rerun the same node and the applicable related suite.
+After reporting the actual assertion and confirming it reached the intended
+path, record the report reference and the expected failure. This is a
+reviewer's attestation. The recorder cannot verify a chat message. Only
+then edit production code. Rerun the same node and the applicable related
+suite. Run any additional declared suite with `run suite --` and the
+same paths. Keep configuration options and dependencies locked.
 
 ~~~bash
+python3 -B "$CHECK" review red --report turn-1 --reason "Missing user returned 500. Expected 404."
+# Implement the behavior after the RED report.
 python3 -B "$CHECK" run test -- uv run --locked pytest -q tests/test_users.py::test_missing_user
-uv run --locked pytest -q tests/test_users.py
+python3 -B "$CHECK" run related -- uv run --locked pytest -q tests/test_users.py
 python3 -B "$CHECK" run format -- uv run --locked ruff format --check app tests
 python3 -B "$CHECK" run lint -- uv run --locked ruff check --no-fix app tests
 python3 -B "$CHECK" run mypy -- uv run --locked mypy app tests
@@ -85,7 +126,11 @@ mandatory checks outside the recorder. Document the evidence. Never put
 credentials, private data or command output in review reasons.
 
 ~~~bash
-python3 -B "$CHECK" review requirements --reason "Reviewed the diff and coverage. All required suites and external checks passed on this revision."
+python3 -B "$CHECK" review requirements \
+  --scope "Reviewed all changed handlers and tests after commit hooks" \
+  --requirement "missing-user=tests/test_users.py::test_missing_user" \
+  --test-review "tests/test_users.py=review-7" \
+  --reason "The related suite passed and the 404 case covers the reported failure."
 python3 -B "$CHECK" status
 ~~~
 
@@ -97,9 +142,14 @@ run cannot clear the failure. An expected test-only RED remains historical.
 
 Use `report failed --reason "…"` for a confirmed manual violation and
 `report blocked --reason "…"` for a missing required check. Record the
-exact command and cause safely. Both invalidate the final results. Resolve
-these reports before attesting to the requirements again. A new review
-records that resolution. Reporting a blocker never permits merge.
+exact command and cause safely. Both invalidate the final results. After correcting
+each cause, rerun every check. Resolve each ID printed
+by the recorder with `resolve ID --reason "evidence of the resolution"`.
+A generic review cannot clear findings. Provide one `--requirement ID=REF`
+per accepted requirement, a final scope review and one `--test-review PATH=REF`
+per changed test file pointing to the per-test rubric. Review actual evidence
+before attesting. A reference alone cannot establish its correctness.
+Reporting a blocker never permits merge.
 
 ### Verification evidence
 
@@ -107,7 +157,7 @@ records that resolution. Reporting a blocker never permits merge.
   Use `review red-test --reason "..."` only after confirming continued sensitivity.
   Preserve the historical RED checkpoint. Replaying a test later cannot
   prove the original order.
-- For a feature, run focused and related tests first. Use `run mutation --`
+- For a feature, record RED and GREEN and run related tests first. Use `run mutation --`
   with the repository's own `mutmut run` or `make mutation` target. Resolve
   relevant surviving or uncovered mutants and rerun the tests and mutation
   target. Record the actual disposition with `review mutation --reason "..."`.
@@ -137,7 +187,7 @@ PYTHON=3.13 python3 -B "$CHECK" run mutation -- make mutation
 ~~~
 
 The target runs `policies/mutation/run.sh` and mutates `auto_route.py`,
-`python_rules.py`, `quality_gates.py` and `check_commands.py`. This covers
+`python_rules.py`, `quality_gates.py`, `check_commands.py`, `task_routes.py` and `worktree_scope.py`. This covers
 routing, Python findings, acceptance decisions and command recognition.
 Use the CLI and hook integration tests to verify the file and process boundaries.
 
@@ -161,10 +211,10 @@ temporary directory is cleaned up.
 |---|---|
 | SessionStart | Check catalog freshness and provide startup guidance, including after resume or compaction. |
 | UserPromptSubmit | Match signals across five maps and supply a bounded set of paths and excerpts. Confirm ambiguous or unmatched requests manually. |
-| SubagentStart | Supply the last resolved parent guidance when available. Confirm assignment-specific scope separately. |
-| PreToolUse | For previewable Python patches, check baseline, RED and new syntax-tree or suppression findings. Reject common direct GitHub and GitLab approval, merge and automatic merge commands. |
+| SubagentStart | Resolve stored parent route IDs against current notes. Confirm assignment-specific scope separately. |
+| PreToolUse | Validate Python writer assignments at spawn. For previewable Python patches, check checkout, owner, baseline, reviewed RED and new syntax-tree or suppression findings. Reject common direct GitHub and GitLab approval, merge and automatic merge commands. |
 | PostToolUse | Recheck observed Python changes from patch and shell calls. A shell write already happened. Return corrective feedback. |
-| Stop and SubagentStop | Request a bounded corrective pass for missing evidence or unresolved findings in an observed turn. A report starting with `FAILED` or `BLOCKED` and a reason can end the turn without certifying the change. |
+| Stop and SubagentStop | Request a bounded corrective pass for missing evidence or unresolved findings across turns of an observed task. A matching report starting with `FAILED` or `BLOCKED` and a reason can end the turn without certifying the change. |
 
 `QUALITY-001` covers shared acceptance. The hooks flag new explicit
 pytest or unittest skips and expected failures, and deny common direct
@@ -196,7 +246,7 @@ cause preservation, meaningful assertions, architecture, Bash verification,
 deployment authorization and live results separately.
 
 **Boundaries.** Local hooks depend on [Codex hook coverage and trust](https://learn.chatgpt.com/docs/hooks).
-Scope depends on session working directory. Fuzzy patches, external paths,
+Scope uses the session directory and recognized tool destinations. Fuzzy patches, external paths,
 file links, large files, unsupported encodings, shell indirection, tools outside
 the matchers and timeouts can escape inspection. An agent can misclassify a
 task. Shell matching is not a permissions system. A stop hook can request
@@ -205,12 +255,26 @@ and independent checks on the server. Never use an agent to approve or merge.
 
 The recorder uses `$CODEX_HOME/vault-checks` for local per-checkout file and
 command hashes, baseline findings, revisions, test nodes, results and review
-reasons. Configured inputs include Python files, common configuration files
-and lockfiles. Changes invalidate matching execution receipts. Other languages,
-external environments and all runtime inputs cannot be inferred from these
-hashes. `vault-hook-state` holds scoped routing excerpts, transient file stamps
-and checkout markers. No prompt archive, command output archive, analytics
-or compliance measurement is added.
+reasons. Final receipts depend on the checkout, commit, tracked and
+non-ignored untracked files, installed policy scripts and the observable
+project virtual environment. Verification in a different environment,
+untracked external dependencies and ignored runtime inputs need separate
+review. `vault-hook-state` holds route identifiers, transient file stamps
+and checkout markers. Local worker records contain assignments and paths.
+Keep evidence references free of secrets. Never save prompts or raw tool
+output in the recorder.
+
+### Pilot after renewed trust
+
+Use a fresh parent and child in a disposable checkout to verify live
+assignment, write and stop events before relying on them. Include a registered
+linked worktree and an unrelated checkout. Test one permitted case for each
+refusal. For the next 20 comparable tasks, record covered writes / eligible
+writes, joined workers / writing workers, contradictory passes, unrelated
+blocks, corrections, regressions, retries and extra time. Report unknowns
+separately. Target full coverage and zero contradictory passes or unrelated
+blocks. A missing hook event cannot prove compliance. Keep any pilot notes
+local and omit private contents.
 
 ## Maintain or verify a rule
 

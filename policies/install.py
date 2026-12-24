@@ -17,6 +17,8 @@ VAULT = Path(__file__).resolve().parents[1]
 SKILL = Path("skills/route-vault-context")
 ENTRY = Path("scripts/vault_hooks.py")
 MANIFEST = ".vault-policy-install.json"
+TOOL_MATCHER = "^(Bash|apply_patch)$"
+PREFLIGHT_MATCHER = "^(Bash|apply_patch|spawn_agent|Agent)$"
 EVENTS = (
     "SessionStart",
     "SubagentStart",
@@ -31,6 +33,7 @@ EVENTS = (
 class Snapshot(TypedDict):
     command: str
     digest: str
+    preflight_matcher: str
     had_file: bool
     had_hooks: bool
     empty_events: list[str]
@@ -78,9 +81,13 @@ def _snapshot(target: Path) -> Snapshot:
     empty = saved["empty_events"]
     if not isinstance(empty, list) or any(event not in EVENTS for event in empty):
         raise ValueError(f"Invalid hook manifest at {marker}")
+    matcher = saved.get("preflight_matcher", TOOL_MATCHER)
+    if not isinstance(matcher, str) or matcher not in (TOOL_MATCHER, PREFLIGHT_MATCHER):
+        raise ValueError(f"Invalid preflight matcher at {marker}")
     return Snapshot(
         command=command,
         digest=str(saved["digest"]),
+        preflight_matcher=matcher,
         had_file=saved["had_file"] is True,
         had_hooks=saved["had_hooks"] is True,
         empty_events=empty,
@@ -119,11 +126,28 @@ def _command(target: Path, scopes: list[Path], digest: str) -> str:
     return f"VAULT_HOOK_REVISION={digest} {shlex.join(args)}"
 
 
-def _group(event: str, command: str) -> dict[str, object]:
+def _group(
+    event: str, command: str, *, preflight_matcher: str = PREFLIGHT_MATCHER
+) -> dict[str, object]:
     group: dict[str, object] = {"hooks": [{"type": "command", "command": command, "timeout": 10}]}
-    if event in ("PreToolUse", "PostToolUse"):
-        group["matcher"] = "^(Bash|apply_patch)$"
+    if event == "PreToolUse":
+        group["matcher"] = preflight_matcher
+    if event == "PostToolUse":
+        group["matcher"] = TOOL_MATCHER
     return group
+
+
+def _owned_position(groups: list[object], event: str, prior: Snapshot) -> int:
+    command = prior["command"]
+    owned = _group(event, command, preflight_matcher=prior["preflight_matcher"])
+    # An upgrade must also reject a second copy using the other matcher.
+    variants = [
+        _group(event, command, preflight_matcher=matcher)
+        for matcher in (TOOL_MATCHER, PREFLIGHT_MATCHER)
+    ]
+    if [group for group in groups if group in variants] != [owned]:
+        raise ValueError(f"Missing, duplicated or edited vault hook for {event}")
+    return groups.index(owned)
 
 
 def _update(
@@ -140,10 +164,7 @@ def _update(
             raise TypeError(f"Invalid hooks for {event}")
         position = len(groups)
         if prior:
-            owned = _group(event, prior["command"])
-            if groups.count(owned) != 1:
-                raise ValueError(f"Missing, duplicated or edited vault hook for {event}")
-            position = groups.index(owned)
+            position = _owned_position(groups, event, prior)
             groups.pop(position)
         if command:
             groups.insert(position, _group(event, command))
@@ -178,6 +199,7 @@ def _configure(home: Path, scopes: list[Path]) -> None:
             manifest = Snapshot(
                 command=command,
                 digest=digest,
+                preflight_matcher=PREFLIGHT_MATCHER,
                 had_file=had_file,
                 had_hooks=prior["had_hooks"] if prior else "hooks" in document,
                 empty_events=prior["empty_events"]

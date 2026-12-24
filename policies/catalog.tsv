@@ -92,6 +92,7 @@ V-6D0C95548E5D	routing	route	-	delivery	00 Maps/Delivery and Review Context Map.
 V-C6CCD3526CBA	routing	route	-	hyperdrive	00 Maps/Hyperdrive Context Map.md	Hyperdrive Context Map	906b6db3e7d3b4ea
 V-10DA02DC92A8	routing	route	-	hyperdrive	00 Maps/Hyperdrive Context Map.md	Hyperdrive Context Map	7ea7ada511100031
 V-521FEDE384C2	routing	route	-	hyperdrive	00 Maps/Hyperdrive Context Map.md	Hyperdrive Context Map	4bd08b5c5052a60f
+V-C5FFE7F14584	routing	route	-	hyperdrive	00 Maps/Hyperdrive Context Map.md	Hyperdrive Context Map	b916642c1ee3a06b
 V-1A3B4B94D931	routing	route	-	hyperdrive	00 Maps/Hyperdrive Context Map.md	Hyperdrive Context Map	cec51ecda62f6d10
 V-1B3BD3C0230C	routing	route	-	hyperdrive	00 Maps/Hyperdrive Context Map.md	Hyperdrive Context Map	ddc7ee1f7ebc7b98
 V-5B923B813E1F	routing	route	-	hyperdrive	00 Maps/Hyperdrive Context Map.md	Hyperdrive Context Map	efafa668b4f1f538
@@ -526,7 +527,7 @@ V-7F8C4E4A6096	workflow	review	-	python	10 Core/Linting and Type Checking.md	Com
 V-0D8C65932BCD	workflow	review	-	python	10 Core/Linting and Type Checking.md	Commands	3aa68f53300a4d68
 V-BAA0A1D9787D	reference	reference	-	python	10 Core/Linting and Type Checking.md	Commands	da1238bfacd05cbb
 V-261B86F4EBCE	workflow	review	-	python	10 Core/Linting and Type Checking.md	Commands	6fe5e1fb7ef115e1
-V-D2AD0EF5646A	reference	reference	-	python	10 Core/Linting and Type Checking.md	Commands	fcf030668774b7ff
+V-D2AD0EF5646A	reference	reference	-	python	10 Core/Linting and Type Checking.md	Commands	77d5a633aeb0ef61
 V-74B148EFE305	required	review	-	python	10 Core/Linting and Type Checking.md	Minimum tooling dependencies	ffb93b19be5c4ca6
 V-1A5BF871FBBA	required	review	-	python	10 Core/Linting and Type Checking.md	Minimum tooling dependencies	97099783e3cf544f
 V-FE4BE3EF1721	required	review	-	python	10 Core/Linting and Type Checking.md	Minimum Ruff configuration	7fc6d91120a2292f
@@ -749,7 +750,7 @@ V-B4EB7C3BE2D2	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Qu
 V-4FF3B69AD555	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	4ababefad1e23dc5
 V-CC76D261F7AD	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	ef33efeff583d6ef
 V-5715BE802EB5	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	99aed17cb557caf5
-V-3924F43B7E31	workflow	evidence+review	FIX-RED-001	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	4f9ce64570c6c1ff
+V-3924F43B7E31	workflow	evidence+review	FIX-RED-001	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	731366f2736e4123
 V-E189473ABE7E	workflow	evidence+review	FEATURE-MUT-001	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	4718fc67acda9ff1
 V-E3C4FC5832CE	required	evidence+review	PY-CHECKS-001	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	2fa3a4e61c551475
 V-38A32F156D88	forbidden	review	-	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	9a4799a789692ce6
@@ -767,7 +768,7 @@ V-832E3E925181	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Be
 V-0892B32DB9E3	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Before editing	3985f8ab454f6c5d
 V-9964F0892ABC	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	17a4d00204adf72b
 V-5BA10172FE23	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	efb160a27d2e0f44
-V-7D160F508F7D	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	107332dadb14a1f6
+V-7D160F508F7D	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	6fb41f3244e74953
 V-622AD7802206	forbidden	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	ce5bd68f8bc56537
 V-5A59B28461D3	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	5f0cfb4e9e5be280
 V-CF3C8167690C	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	03031e6d07d19614
@@ -782,7 +783,7 @@ V-4D10C8E02DE8	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Ve
 V-9B9907A5DB49	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	7096a82fa3ef6308
 V-F0056AAA55CA	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification provenance	b51c329ade3accb3
 V-4CF23DC2A28C	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification provenance	f91f05ff32ee2e53
-V-4E0A34827908	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification provenance	8583c15d67ffeec8
+V-4E0A34827908	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification provenance	aa1d41970b0b1f6f
 V-C8D2BEF34179	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification provenance	3c6a37e3a2b925b0
 V-8EF257F38824	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	829675f7be521432
 V-832DD134E032	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	2cc2f11b4044e876
@@ -790,7 +791,7 @@ V-6DC92FFF0252	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Do
 V-355F494E193C	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	6de735f58b184c68
 V-DB588C75B519	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	83792f3724101a13
 V-D34492246D07	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	eff203803385e9a4
-V-57EF623BADEC	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	e94ea1f71aa54b56
+V-57EF623BADEC	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	75c2bb67e63af6ae
 V-D7BF3684FF77	forbidden	review	-	python	10 Core/Workflow and Quality Gates.md	Done criteria	ae41c003f9bdfce4
 V-B3A4B28A0665	routing	route	-	python	20 Frameworks/Dependency Injection.md	Dependency Injection	aa715b371055d550
 V-5E728818BB1F	preference	review	-	python	20 Frameworks/Dependency Injection.md	Provider choice	a3bd5e03ee82cc67
@@ -1029,9 +1030,10 @@ V-F2EEAE0336E8	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	
 V-3A5C6E39A86A	reference	reference	-	codex	30 Playbooks/Codex Context Continuity.md	Decision checkpoint	10e4174d19b3f0a2
 V-F539A07C56CB	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Decision checkpoint	ca545be50c24d166
 V-7D1ACAE30B81	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Compact handoff	02804f7e8568c018
-V-4438D39A9A12	reference	reference	-	codex	30 Playbooks/Codex Context Continuity.md	Compact handoff	f0330b1200bedf95
+V-4438D39A9A12	reference	reference	-	codex	30 Playbooks/Codex Context Continuity.md	Compact handoff	a09af176d4b7c38f
 V-8D1E48A8F58E	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Compact handoff	9d90d395a55e4dfd
-V-D2B08F9BE0E2	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Compact handoff	09998d47670e768b
+V-D2B08F9BE0E2	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Compact handoff	d657f611b306d27d
+V-9AF8CFE3487B	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Compact handoff	1c30983bcd06062b
 V-97006D49710F	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Retrospective	fb8ec364c707f78a
 V-8E18854128B3	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Retrospective	78cd23f014a831c3
 V-A6384A0C2630	workflow	review	-	codex	30 Playbooks/Codex Context Continuity.md	Retrospective	eff5cea36d4b5a27
@@ -1069,6 +1071,8 @@ V-07A41BDD533C	preference	review	-	frontend	30 Playbooks/Frontend Changes.md	Rev
 V-20B2761DAB34	preference	review	-	frontend	30 Playbooks/Frontend Changes.md	Review the changed behavior	56d2f1a97d7b44a5
 V-DA5F567C851E	preference	review	-	frontend	30 Playbooks/Frontend Changes.md	Review the changed behavior	cc3fbc7ccba9a774
 V-A6BBE206AA66	preference	review	-	frontend	30 Playbooks/Frontend Changes.md	Review the changed behavior	1821ff081504adad
+V-4880B425FA4E	workflow	review	-	frontend	30 Playbooks/Frontend Changes.md	Completion evidence	97f756e6261dbfa7
+V-9412FCE4AE3F	workflow	review	-	frontend	30 Playbooks/Frontend Changes.md	Completion evidence	4d897925d46f308c
 V-CD7AB6A816A8	workflow	review	-	frontend	30 Playbooks/Frontend Changes.md	Completion evidence	3198e7e3facab912
 V-5AF7BBD20D74	workflow	review	-	frontend	30 Playbooks/Frontend Changes.md	Completion evidence	27ca5c78d19c5d80
 V-7D41BD81F7F2	workflow	review	-	frontend	30 Playbooks/Frontend Changes.md	Check instruction loading	2ce03e2a181c2d1b
@@ -1086,8 +1090,8 @@ V-FD1E46D2F7BD	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	
 V-21045D424194	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	2. Inspect locally / FastAPI endpoints and FastStream subscribers	bee3d944b50fbb79
 V-C584577C72E8	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	2. Inspect locally / FastAPI endpoints and FastStream subscribers	bdf426f9982ab4a5
 V-D4CB75909AA5	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	2. Inspect locally / FastAPI endpoints and FastStream subscribers	43b721aad2d67b4e
-V-695802D77C4E	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	3. Establish evidence	afef3fb75b9a730c
-V-83A1507FD0FD	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	3. Establish evidence	82e7cd1dc70ffa9b
+V-695802D77C4E	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	3. Establish evidence	966b332379b61469
+V-83A1507FD0FD	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	3. Establish evidence	f1f3684efcf00ab5
 V-4588B4A2AD21	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	3. Establish evidence	f328798e0ff15066
 V-09F334A0122C	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	cab32c39d643b7b6
 V-AD1C3DBD82A4	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally	85e3479f7d0c0c89
@@ -1098,11 +1102,11 @@ V-C1C96A46374F	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	
 V-09C3345E14DF	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally / Review readability	064045361febe9e6
 V-A02C20EFF481	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally / Review readability	d0547e5c2f201b7b
 V-BEA90689F1CC	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	4. Implement minimally / Review readability	ac752c54135e3b4a
-V-A9563DFEA2B6	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	0396a6f049c21fb3
-V-9282FA4B96F4	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	2fe8362373b37fe1
-V-997C1CC8022C	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	3b89504a10662206
+V-A9563DFEA2B6	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	403708ba6c1d2667
+V-9282FA4B96F4	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	fb23f09b76add03e
+V-997C1CC8022C	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	f50d4f27a80d2956
 V-1B942D7ED3C3	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	600ecdb4fd79ad6c
-V-1F61C0D7E53D	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	11cda68dcf0bf8b7
+V-1F61C0D7E53D	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	5. Verify progressively	82229db700889b16
 V-3F3903A290A6	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	36e39dede8a4a5f3
 V-236D8B3ADD56	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	fdb3311113b2e13c
 V-594926CAAF08	workflow	review	-	python	30 Playbooks/Implementation Playbook.md	6. Hand off	a068fcca7ce04744
