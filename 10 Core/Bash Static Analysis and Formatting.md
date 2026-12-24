@@ -23,7 +23,7 @@ tags:
 - Use a repository-pinned tool version in CI. Local versions may be newer, but
   CI must be reproducible.
 - Do not weaken or globally exclude diagnostics to make a failure disappear.
-  Fix the issue or use the narrowest justified suppression.
+  Fix the issue under [[Workflow and Quality Gates#Mandatory acceptance]].
 - Formatting may follow an established repository configuration. New
   repositories use the baseline below unless the team documents another
   consistent style.
@@ -88,10 +88,10 @@ also be included deliberately.
   source paths can be resolved.
 - Correct source relationships with a narrow `# shellcheck source=...`
   directive when a runtime-computed source path prevents analysis.
-- Put a rule suppression immediately before the smallest affected command or
-  function and explain why the flagged behavior is intentional and safe.
-- Do not add global excludes or blanket file disables unless generated or
-  vendored code is outside the maintained source boundary.
+- Never use `# shellcheck disable=...` to silence a finding, even for one
+  command. A `source=` directive must point to the actual dependency.
+- Do not add global excludes unless generated or vendored code is outside
+  the maintained source boundary.
 - Treat quoting, array, redirection, masked-status, portability, and destructive
   command findings as correctness or safety issues, not cosmetic style.
 
@@ -101,8 +101,6 @@ Example of making a dynamic source path analyzable without disabling a rule:
 # shellcheck source=lib/common.bash
 source "$script_dir/lib/common.bash"
 ```
-
-Prefer restructuring code so that no suppression is necessary.
 
 ## Dialect and version checks
 
@@ -122,7 +120,7 @@ Prefer restructuring code so that no suppression is necessary.
       and sourced libraries.
 - [ ] The declared interpreter and configured dialect match.
 - [ ] `bash -n` passes using the minimum supported Bash version.
-- [ ] ShellCheck passes without unexplained or broad exclusions.
+- [ ] ShellCheck passes without suppression comments or broad exclusions.
 - [ ] `shfmt` passes using one repository-wide configuration.
 - [ ] Bats or other shell test syntax is checked with its supported dialect.
 - [ ] CI pins tool versions and uses non-mutating verification commands.

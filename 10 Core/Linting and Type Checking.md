@@ -32,8 +32,9 @@ tags:
 - Project paths and the Python target **MUST** match the repository. Changing
   only `app`/`src` paths or the declared Python version is an adaptation, not a
   relaxation; all production and test packages must remain in scope.
-- Suppressions must be local, narrow, and explained. Do not weaken shared
-  configuration to make a failure disappear.
+- Follow [[Workflow and Quality Gates#Mandatory acceptance]] for every
+  diagnostic. Correct the code, annotation or fixture. Never silence a
+  finding with a comment or weaken shared configuration to make it disappear.
 - When configuration is added or changed to detect a specific defect, prove the
   diagnostic with a positive control: the canonical command must fail on a
   minimal known violation and pass after that violation is corrected. A green
@@ -258,7 +259,7 @@ diagnostic.
 
 - [ ] Ruff formats and checks every production and test package.
 - [ ] The complete Ruff rule baseline remains enabled.
-- [ ] Every ignore is no broader than the baseline and is actually required.
+- [ ] Every configuration ignore is necessary and within the baseline.
 - [ ] mypy checks every production and test package with `strict = true`.
 - [ ] Explicit mypy strictness flags are not disabled by an override.
 - [ ] Missing third-party typing is handled rather than globally ignored.

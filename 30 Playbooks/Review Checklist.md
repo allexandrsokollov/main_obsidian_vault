@@ -82,6 +82,6 @@ does not establish conformance.
 - [ ] `ruff` passes without weakened rules.
 - [ ] `mypy` passes without broad escapes.
 - [ ] `basedpyright` passes with the required mode, paths, and invalid-cast diagnostic.
-- [ ] Suppressions are local, specific, and explained.
+- [ ] No comment suppresses a type check or lint rule, even for one line.
 
 Report actionable findings with file and line, expected impact, and the smallest credible correction. If there are no findings, state that explicitly and mention any verification gap.

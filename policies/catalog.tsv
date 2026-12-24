@@ -219,7 +219,7 @@ V-29097539C84F	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidd
 V-ADFEFE12348B	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	abf911ffcf70b1b4
 V-07E1D38AB58C	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	a644eab246ee0210
 V-C2829D147877	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	147712dc2e2c523c
-V-DE65F43DC40C	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	4241abe1e942bb9d
+V-DE65F43DC40C	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	aad4c01147c1e180
 V-7479C78F26CE	forbidden	review	-	bash	10 Core/Bash Design and Safety.md	Forbidden	24940c951ca98656
 V-7DEFD09B0F8D	reference	reference	-	bash	10 Core/Bash Design and Safety.md	Minimal executable shape	3c138ef63fda4711
 V-B71F6F2077B1	reference	reference	-	bash	10 Core/Bash Design and Safety.md	Minimal executable shape	4218f728bd8903d2
@@ -233,7 +233,7 @@ V-C0AD4A75FF78	workflow	review	-	bash	10 Core/Bash Design and Safety.md	Design r
 V-BB997431A1E1	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Required policy	e69c88b9ac4b32c9
 V-2F260EC4F6CC	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Required policy	db5981c81c839b86
 V-D98B9B9AA78B	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Required policy	6d4657b7eb8154aa
-V-52FE09343218	forbidden	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Required policy	a86b057404ce943e
+V-52FE09343218	forbidden	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Required policy	d01aaf2003e3d76f
 V-8E82989F2187	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Required policy	07f7963c62984511
 V-F033FD8CC824	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Verification commands	45ab8130ec26b71c
 V-FBB8EC3E4C48	reference	reference	-	bash	10 Core/Bash Static Analysis and Formatting.md	Verification commands	3662af6dbc2b1d0d
@@ -248,12 +248,11 @@ V-6B317482F8CD	required	review	-	bash	10 Core/Bash Static Analysis and Formattin
 V-DDA139937543	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Minimum formatting profile	190b1cff1f02b769
 V-C32F7A81292D	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	da336e0f27f5d9af
 V-F14B8C724766	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	e1e23a74d0a9df20
-V-D583B3D00EAE	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	c7029dc7fcb546ad
-V-CBAC52A38475	forbidden	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	a28ad8404b347d37
+V-D583B3D00EAE	forbidden	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	d29d5fa071c0ccca
+V-CBAC52A38475	forbidden	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	60b95343e2d9b9c9
 V-8B11389DF4B8	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	3dc6f2ff1282d5a2
 V-D4B669394D0D	reference	reference	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	2176e34bcf242959
 V-6061BC7554F4	reference	reference	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	0010ffcf9a846f8d
-V-4DCA5A024C14	preference	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	ShellCheck policy	d3d03f504a2fbb55
 V-48F8580F83D8	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Dialect and version checks	baab722654957dee
 V-3795D242D433	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Dialect and version checks	b9cb6b41e11e14fb
 V-045A1E55F29E	required	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Dialect and version checks	951599f0e524207e
@@ -261,7 +260,7 @@ V-D173B45A1F8C	required	review	-	bash	10 Core/Bash Static Analysis and Formattin
 V-75AD9CCC9BC0	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	5561e131101b45cd
 V-59E51905649D	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	8797c39c49a3ede8
 V-6F5C92501F9B	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	2790df95d57a63ec
-V-D66693280F72	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	2729d4f1889f8f1a
+V-D66693280F72	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	a7fc4c8b9785f588
 V-F0EC10741834	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	5c4f4d573184c9ed
 V-1F39031495C5	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	fe68cb1200eeac6e
 V-0A5A46B45D36	workflow	review	-	bash	10 Core/Bash Static Analysis and Formatting.md	Review checklist	3662ca2b4d29fb2a
@@ -317,7 +316,6 @@ V-BBABC9D17011	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md
 V-F9DADFD368F3	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	0f3f1868b8ab1692
 V-66BED8024D4D	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	dae7299a2069437b
 V-F06359D5DA92	forbidden	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	9a4799a789692ce6
-V-D2EF54EE1ED6	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Non-negotiable workflow	dde4c7a5bf4921bc
 V-3404822B4E1F	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Before editing	6613a67b41ffafe8
 V-AB09F2243F0F	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Before editing	93b53845d43edbf8
 V-D112E5C2F6FC	workflow	review	-	bash	10 Core/Bash Workflow and Quality Gates.md	Before editing	8727caed9378ea02
@@ -379,7 +377,8 @@ V-985CAE8719E2	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	
 V-8B94DC983781	forbidden	validator+review	PY-ERROR-001	python	10 Core/Clean Code and Architecture.md	Forbidden	d95b22542c3c15ee
 V-20CAF673A0FE	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	588b73f2998716b8
 V-30B20791A402	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	e8982071e15d3f41
-V-9F3DF2600D8A	forbidden	validator+review	PY-IGNORE-001	python	10 Core/Clean Code and Architecture.md	Forbidden	1cbcedda58434375
+V-9F3DF2600D8A	forbidden	validator+review	PY-IGNORE-001	python	10 Core/Clean Code and Architecture.md	Forbidden	ba1e2bb813a9ada1
+V-8D24E4CFC243	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	31d6896e0c91c76e
 V-B40E23ADEEDA	forbidden	validator+review	PY-CAST-001	python	10 Core/Clean Code and Architecture.md	Forbidden	5121a58cb80c3183
 V-A503AFBCD0C6	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	c3ffd25705d0f473
 V-B32497C81CD0	forbidden	validator+review	PY-CAST-001	python	10 Core/Clean Code and Architecture.md	Forbidden	25b3bc0494f33dd4
@@ -521,7 +520,7 @@ V-6134310C61E5	required	review	-	python	10 Core/Linting and Type Checking.md	Req
 V-DEC9CDC9941A	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	20b677808a401a73
 V-32C7C6805297	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	e439e5d503a0ad0b
 V-1B77A21DFB71	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	f1d44f1afb53a908
-V-67CCB21961CB	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	d8140ad20069bd9d
+V-67CCB21961CB	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	50c85488a2f3582f
 V-5D08C0B03584	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	9dae0fbb293aa2c1
 V-7F8C4E4A6096	workflow	review	-	python	10 Core/Linting and Type Checking.md	Commands	e9cea7b416ed7d54
 V-0D8C65932BCD	workflow	review	-	python	10 Core/Linting and Type Checking.md	Commands	3aa68f53300a4d68
@@ -540,7 +539,7 @@ V-C30B4DAD8F93	required	review	-	python	10 Core/Linting and Type Checking.md	Min
 V-D3C0593489EB	required	review	-	python	10 Core/Linting and Type Checking.md	Minimum BasedPyright configuration	08dec1d6d339b232
 V-3B3D8436272A	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	decf77b823156c19
 V-2AA65895D6AB	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	e0c75cca1be13c03
-V-E96892EA74E5	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	0043d1dc79736fb8
+V-E96892EA74E5	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	9813a3927306ac46
 V-4D7A16338086	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	2e9f8a651846573c
 V-5B64D94C1D7B	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	8d091964d009c1be
 V-F0A843574EBA	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	7171c6f3ec725f00
@@ -741,6 +740,7 @@ V-69A95389B5B6	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Revi
 V-1CE79D330622	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	cee02c956eefa09f
 V-60569888C524	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	3859d4148e714c9f
 V-519B80D5864D	forbidden	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	07938e2ac94575be
+V-0CFA5CE0E776	forbidden	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	81d6c6c0742c7884
 V-26E109895AFF	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	f282623c8470f9d4
 V-18AA0FE10486	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	a315af85ad2a595a
 V-50CC480DBE9F	required	evidence+review	QUALITY-001	code	10 Core/Workflow and Quality Gates.md	Mandatory acceptance	cd5d5b6c34d2fd05
@@ -754,7 +754,7 @@ V-3924F43B7E31	workflow	evidence+review	FIX-RED-001	python	10 Core/Workflow and 
 V-E189473ABE7E	workflow	evidence+review	FEATURE-MUT-001	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	4718fc67acda9ff1
 V-E3C4FC5832CE	required	evidence+review	PY-CHECKS-001	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	2fa3a4e61c551475
 V-38A32F156D88	forbidden	review	-	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	9a4799a789692ce6
-V-488E046C7BED	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	b42dc0813c1144e4
+V-488E046C7BED	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Non-negotiable workflow	c67ba6fcd15031cf
 V-1C9908AF7FF9	workflow	review	-	code	10 Core/Workflow and Quality Gates.md	Before starting codebase work	a45b2462bcd8c706
 V-E0EB4A1B903A	workflow	review	-	code	10 Core/Workflow and Quality Gates.md	Before starting codebase work	288af41430757c0d
 V-1E8AF100B0D7	workflow	review	-	code	10 Core/Workflow and Quality Gates.md	Before starting codebase work	e4fa50dcd37da303
@@ -770,7 +770,6 @@ V-9964F0892ABC	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Du
 V-5BA10172FE23	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	efb160a27d2e0f44
 V-7D160F508F7D	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	6fb41f3244e74953
 V-622AD7802206	forbidden	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	ce5bd68f8bc56537
-V-5A59B28461D3	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	During editing	5f0cfb4e9e5be280
 V-CF3C8167690C	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	03031e6d07d19614
 V-5711906DDFF3	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	425805d5a1f5cb10
 V-C972C59ACD88	workflow	review	-	python	10 Core/Workflow and Quality Gates.md	Verification ladder	8200a071049ed869
@@ -1015,7 +1014,7 @@ V-6E7F44609AC9	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Test
 V-0D7EDC0647A4	required	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	1ffc068c1376d0bb
 V-632ED97E4138	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	6fc560902370e7d2
 V-B56C82ADB7F7	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	9a6fc0ac8bad7fb5
-V-573B522259DA	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	0ddf0eafa6ff9585
+V-573B522259DA	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	a7fc4c8b9785f588
 V-AE9DADAF8A2F	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	443e955819a839ff
 V-51FD6CAF495A	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	028ffc187b34d6f4
 V-65398BA8188B	workflow	review	-	bash	30 Playbooks/Bash Review Checklist.md	Quality gates	d2f13f53e4d87a8a
@@ -1149,7 +1148,7 @@ V-1CB493DC2C8C	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality
 V-DE00BA4FD203	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	1e0d8354e7e71881
 V-B77F052B0809	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	d002618c33885ee4
 V-8E465AD43231	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	62ccd44a336d7e12
-V-423C2F53A885	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	41c8ed9a36a0dded
+V-423C2F53A885	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	53b92e7e35af7ada
 V-C6BED37690B7	workflow	review	-	python	30 Playbooks/Review Checklist.md	Quality gates	d2f13f53e4d87a8a
 V-54ACF442F63B	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Find the recurring cost	d13183f7d6a45982
 V-E1BC7E02127D	workflow	review	-	delivery	30 Playbooks/Test Performance Evidence.md	Find the recurring cost	44140b35e931b15a
@@ -1258,6 +1257,7 @@ V-96BC450E4D02	reference	reference	-	bash	90 Sources/Bash Sources.md	Static anal
 V-ACAD0374A517	reference	reference	-	bash	90 Sources/Bash Sources.md	Testing and security	f66aa53ad315badc
 V-DC28E1D24081	reference	reference	-	bash	90 Sources/Bash Sources.md	Testing and security	ba6ae5e5c0d74995
 V-D5D8EFA65DAA	reference	reference	-	bash	90 Sources/Bash Sources.md	Testing and security	6bb06015fcf6dc09
+V-4404E726EC2F	workflow	review	-	bash	90 Sources/Bash Sources.md	Local interpretations / ShellCheck directives	29fb46be7158eeac
 V-F9F64FCD95F7	workflow	review	-	bash	90 Sources/Bash Sources.md	Local interpretations / RED-before-GREEN checkpoints	13a9582e7fecb802
 V-B70B97CE694A	workflow	review	-	bash	90 Sources/Bash Sources.md	Local interpretations / Post-implementation mutation checks	aff410c09babfd32
 V-4ADAC6E96C02	workflow	review	-	bash	90 Sources/Bash Sources.md	Local interpretations / Bash versus POSIX `sh`	baaeb48542de9e1a
@@ -1294,6 +1294,7 @@ V-6DC5D4486696	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tr
 V-973023F3BE3A	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Python module organization	c6d7d268b9296412
 V-023FD27C05B0	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Python module organization	0f780279af9dea9d
 V-7A843AA8352C	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Typing casts	952e8b1673d41720
+V-283A896782FD	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Linting and type-checking configuration	03c4730bddbc0e78
 V-8843D637D230	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Linting and type-checking configuration	7c3d2ec69fc80595
 V-530F142888C2	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Linting and type-checking configuration	8ce018d08a508acc
 V-1D90EFF2B994	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Function argument threshold	e3c7bd23f64be4f2

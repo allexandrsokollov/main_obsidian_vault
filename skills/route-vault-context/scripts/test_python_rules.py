@@ -337,17 +337,65 @@ def standalone(cls) -> None: ...
                 )
                 assert violations("", source) == []
 
-    def test_comments_are_tokenized_and_suppressions_must_be_specific(self) -> None:
-        source = """example = "# noqa"
-x = 1  # noqa: F401
-y = 2  # type: ignore[arg-type]
-z = 3  # noqa
-a = 4  # type: ignore
-b = 5  # pyright: ignore
-# ruff: noqa
-"""
-        assert [row.split(":")[:2] for row in violations("", source)] == [
-            ["PY-IGNORE-001", line] for line in ("4", "5", "6", "7")
+    def test_rejects_blanket_and_targeted_suppression_comments(self) -> None:
+        for line in (
+            "import os  # noqa: F401",
+            "import os  #noqa",
+            "import os  # needed for registration  # NOQA: F401",
+            "send(value)  # type: ignore[arg-type]  # legacy client",
+            "send(value)  # type: ignore",
+            "send(value)  # pyright: ignore",
+            "send(value)  # pyright: ignore[reportArgumentType]",
+            "# pyright: strict, reportArgumentType=false",
+            "# basedpyright: reportCallIssue=none",
+            "# mypy: ignore_errors",
+            "# mypy: ignore-missing-imports = True",
+            "# mypy: no-ignore-errors=False",
+            "# mypy: disallow-untyped-defs, disable-error-code=arg-type",
+            "# ruff: noqa",
+            "# ruff: noqa: F401",
+            "# flake8: noqa",
+            "# ruff: ignore[F401]",
+            "# ruff: disable[E501]",
+            "# ruff: file-ignore[F401]",
+            "# pylint: disable=unused-import",
+            "# pylint: disable-next=unused-import",
+            "# pylint: skip-file",
+            "# isort: skip_file",
+            "import os  # isort: skip",
+            "# isort: off",
+            "# noinspection PyTypeChecker",
+        ):
+            assert violations("", f"# module\n{line}\n") == [
+                "PY-IGNORE-001:2: Remove the suppression comment and fix the underlying issue."
+            ], line
+
+    def test_allows_literals_explanations_and_comments_that_keep_checks_enabled(self) -> None:
+        source = '''example = "# noqa: F401"
+message = """# type: ignore[arg-type]
+# ruff: disable[E501]"""
+count = 1  # type: int
+# This explains why mypy rejected the previous argument.
+# pyright: strict, reportArgumentType=error
+# mypy: ignore_errors=False
+# mypy: no-ignore-errors
+# mypy: no-ignore-missing-imports
+# mypy: disallow-untyped-defs, ignore-missing-imports=off
+# mypy: disallow-untyped-defs
+# ruff: enable[E501]
+# pylint: enable=unused-import
+# isort: on
+'''
+        assert violations("", source) == []
+
+    def test_reports_only_new_instances_of_a_targeted_suppression(self) -> None:
+        original = "import os  # noqa: F401\n"
+        assert violations(original, "\n" + original) == []
+        assert violations(original, "import sys  # noqa: F401\n") == [
+            "PY-IGNORE-001:1: Remove the suppression comment and fix the underlying issue."
+        ]
+        assert violations(original, original * 2) == [
+            "PY-IGNORE-001:2: Remove the suppression comment and fix the underlying issue."
         ]
 
     def test_typing_cast_cannot_supply_a_missing_dependency(self) -> None:

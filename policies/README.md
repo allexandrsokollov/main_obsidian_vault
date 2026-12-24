@@ -238,8 +238,14 @@ production code and tests. It cannot infer intent. Check the actual binding
 for an ambiguous bare `cast` and review indirect calls and existing casts
 when tracing a type mismatch.
 
-The other eight mapped controls are `PY-ERROR-001`, `PY-TYPES-001`,
-`PY-IMPORT-001`, `PY-IGNORE-001`, `FIX-RED-001`,
+`PY-IGNORE-001` flags new Python comments that suppress lint or typing
+diagnostics, including single-code ignores. It checks comment tokens for
+common directives such as `noqa`, `type: ignore`, `pyright: ignore` and
+`pylint: disable`. Review existing comments, other tool options and other
+languages under [Mandatory acceptance](<../10 Core/Workflow and Quality Gates.md#mandatory-acceptance>).
+
+The other seven mapped controls are `PY-ERROR-001`, `PY-TYPES-001`,
+`PY-IMPORT-001`, `FIX-RED-001`,
 `FEATURE-MUT-001`, `PY-CHECKS-001` and `HUMAN-MERGE-001`.
 `PY-SYNTAX-001` reports a parser error. Inspect actual exception ownership,
 cause preservation, meaningful assertions, architecture, Bash verification,

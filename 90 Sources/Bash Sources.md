@@ -57,6 +57,12 @@ workflow and safety contract.
 
 ## Local interpretations
 
+### ShellCheck directives
+
+The vault's [[Workflow and Quality Gates#Mandatory acceptance|local rule]]
+forbids silencing findings. A [ShellCheck directive](https://github.com/koalaman/shellcheck/wiki/Directive)
+that identifies a sourced file helps ShellCheck analyze it.
+
 ### RED-before-GREEN checkpoints
 
 The separate, test-only RED checkpoint in [[Bash Workflow and Quality Gates]]

@@ -21,6 +21,10 @@ These rules apply to developers and agents in every language.
 - Developers and agents must get explicit user authorization before changing
   requirements, weakening checks, reducing required coverage, or disabling
   required tests. Document any authorized change. Never hide failures.
+- Never use comments to suppress type-checker or linter diagnostics in
+  production code or tests. This includes a single rule on one line, a block
+  or a whole file, even with a justification. Fix the cause and rerun the
+  check. If you cannot fix it, report the diagnostic and keep merge blocked.
 - Fix the cause of every violation or failure and rerun every applicable
   mandatory acceptance check against the final revision. Keep an expected
   test-only RED failure as intermediate evidence.
@@ -55,7 +59,7 @@ Report the outcome for the final revision.
 - Applicable tests, `ruff`, `mypy`, and `basedpyright` must pass before
   completion.
 - Do not weaken, disable, or reconfigure quality rules to silence failures.
-- Keep any unavoidable suppression local and specific, with a concrete explanation.
+- Keep any unavoidable coverage exclusion local, specific and explained.
 
 ## Before starting codebase work
 
@@ -93,7 +97,6 @@ review, implementation planning, or editing.
   failure as sensitivity evidence and the rubric's post-implementation
   mutation protocol for a feature.
 - Avoid unrelated formatting, renaming, cleanup, and refactoring.
-- Keep suppressions exceptional; solve the underlying design issue where practical.
 
 ## Verification ladder
 

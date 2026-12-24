@@ -187,6 +187,8 @@ class HookTests(unittest.TestCase):
             with self.subTest(event=event):
                 guidance = str(self.hook(event, **fields))
                 assert "mandatory" in guidance
+                rule = "Never use comments to suppress type-checker or linter diagnostics."
+                assert rule in guidance
                 assert "BLOCKED" in guidance
 
     def test_readability_review_is_advisory_but_third_handler_blocks(self) -> None:

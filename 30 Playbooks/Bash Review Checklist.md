@@ -74,7 +74,7 @@ Apply [[Workflow and Quality Gates#Mandatory acceptance]] to the entire change.
 
 - [ ] Relevant tests pass.
 - [ ] `bash -n` passes on the declared minimum version.
-- [ ] ShellCheck passes without broad exclusions.
+- [ ] ShellCheck passes without suppression comments or broad exclusions.
 - [ ] `shfmt` passes using the repository profile.
 - [ ] Skipped checks and remaining platform/tool assumptions are reported.
 

@@ -33,8 +33,6 @@ tags:
 - Destructive or privileged behavior requires a safe test boundary and explicit
   verification of refusal paths before any live-path verification.
 - Do not weaken, disable, or reconfigure quality rules to silence failures.
-- Keep unavoidable suppressions local and specific, with a concrete safety
-  explanation.
 
 ## Before editing
 

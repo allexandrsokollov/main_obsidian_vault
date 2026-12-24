@@ -175,7 +175,7 @@ fi
   working directory as an undocumented import side effect.
 - Destructive commands whose target can be empty, `.`/`..`, a filesystem root,
   or outside the declared boundary.
-- Broad ShellCheck exclusions used to hide findings.
+- ShellCheck exclusions used to hide findings, including single-rule disables.
 - Clever one-liners that obscure status propagation, quoting, or side effects.
 
 ## Minimal executable shape
