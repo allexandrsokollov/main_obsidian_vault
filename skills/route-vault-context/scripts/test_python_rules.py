@@ -349,6 +349,8 @@ def standalone(cls) -> None: ...
             "# pyright: strict, reportArgumentType=false",
             "# basedpyright: reportCallIssue=none",
             "# mypy: ignore_errors",
+            "# mypy: ignore-missing-imports = True",
+            "# mypy: no-ignore-errors=False",
             "# mypy: disallow-untyped-defs, disable-error-code=arg-type",
             "# ruff: noqa",
             "# ruff: noqa: F401",
@@ -376,6 +378,9 @@ count = 1  # type: int
 # This explains why mypy rejected the previous argument.
 # pyright: strict, reportArgumentType=error
 # mypy: ignore_errors=False
+# mypy: no-ignore-errors
+# mypy: no-ignore-missing-imports
+# mypy: disallow-untyped-defs, ignore-missing-imports=off
 # mypy: disallow-untyped-defs
 # ruff: enable[E501]
 # pylint: enable=unused-import

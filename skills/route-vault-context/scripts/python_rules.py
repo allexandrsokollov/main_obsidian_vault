@@ -10,14 +10,16 @@ import io
 import re
 import tokenize
 
+_MYPY_IGNORE = r"ignore[-_](?:errors|missing[-_]imports)\b"
+_FALSE_SETTING = r"\s*=\s*(?:false|no|off|0)\b"
 _SUPPRESSION = re.compile(
     r"#\s*(?:"
     r"(?:(?:ruff|flake8)\s*:\s*)?noqa\b"
     r"|ruff\s*:\s*(?:ignore|file-ignore|disable)\["
     r"|(?:type|(?:based)?pyright)\s*:\s*ignore\b"
     r"|(?:based)?pyright\s*:[^#]*\breport\w+\s*=\s*(?:false|none)\b"
-    r"|mypy\s*:[^#]*\b(?:disable[-_]error[-_]code\s*="
-    r"|ignore[-_](?:errors|missing[-_]imports)\b(?!\s*=\s*(?:false|no|0)\b))"
+    r"|mypy\s*:(?:[^#]*,)?\s*(?:disable[-_]error[-_]code\s*="
+    rf"|{_MYPY_IGNORE}(?!{_FALSE_SETTING})|no[-_]{_MYPY_IGNORE}{_FALSE_SETTING})"
     r"|pylint\s*:\s*(?:disable(?:-next)?\s*=|skip-file\b)"
     r"|isort\s*:\s*(?:skip(?:_file)?|off)\b"
     r"|noinspection\b)",
