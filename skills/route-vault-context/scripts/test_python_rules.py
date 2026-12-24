@@ -391,6 +391,9 @@ count = 1  # type: int
     def test_reports_only_new_instances_of_a_targeted_suppression(self) -> None:
         original = "import os  # noqa: F401\n"
         assert violations(original, "\n" + original) == []
+        assert violations(original, "import sys  # noqa: F401\n") == [
+            "PY-IGNORE-001:1: Remove the suppression comment and fix the underlying issue."
+        ]
         assert violations(original, original * 2) == [
             "PY-IGNORE-001:2: Remove the suppression comment and fix the underlying issue."
         ]
