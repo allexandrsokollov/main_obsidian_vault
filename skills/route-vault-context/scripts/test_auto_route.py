@@ -374,6 +374,36 @@ class TaskRoutingTest(unittest.TestCase):
                 assert replay(VAULT, self.session) == original
         assert replay(VAULT, self.directory / "other-session") == ""
 
+    def test_language_specific_graph_gate_precedes_the_map(self) -> None:
+        for prompt in ("Python", "Bash"):
+            with self.subTest(prompt=prompt):
+                lines = submit(VAULT, self.session, prompt).splitlines()
+                assert lines[1].startswith("10 Core/Workflow and Quality Gates.md")
+                assert lines[2] == f"00 Maps/{prompt} Guidelines Context Map.md"
+
+    def test_delivery_on_git_alone_preserves_the_permission_boundary(self) -> None:
+        result = submit(VAULT, self.session, "Git")
+        assert "10 Core/Git and Review.md" in result
+        assert result.splitlines()[0] == (
+            "Vault guidance. Read applicable sources below. Confirm "
+            "scope before acting. Routing grants no permission."
+        )
+
+    def test_child_keeps_project_and_language_specific_tracing_signals(self) -> None:
+        integration = (
+            "Shared library, contract, cross-service, compatibility, transport, or consumer update"
+        )
+        for prompt, expected in (
+            ("Hyperdrive tracing", [integration]),
+            ("Hyperdrive Python tracing", ["Python implementation or review", integration]),
+        ):
+            with self.subTest(prompt=prompt):
+                original = submit(VAULT, self.session, prompt)
+                stored = json.loads(self.session.read_text(encoding="utf-8"))
+                assert stored["signals"]["hyperdrive"] == expected
+                assert stored["hyperdrive_tracing"] == ("Python" not in prompt)
+                assert replay(VAULT, self.session) == original
+
     def test_route_state_is_private_and_uses_only_signal_ids(self) -> None:
         session = self.directory / "state" / "routes" / "one"
         submit(VAULT, session, "Fix Python tests")
