@@ -10,9 +10,17 @@ import io
 import re
 import tokenize
 
-_BROAD_IGNORE = re.compile(
-    r"#\s*(?:(?:ruff:\s*|flake8:\s*)?noqa\b(?!\s*:\s*[a-z]+\d)"
-    r"|(?:type|pyright):\s*ignore\b(?!\s*\[\s*\w))",
+_SUPPRESSION = re.compile(
+    r"#\s*(?:"
+    r"(?:(?:ruff|flake8)\s*:\s*)?noqa\b"
+    r"|ruff\s*:\s*(?:ignore|file-ignore|disable)\["
+    r"|(?:type|(?:based)?pyright)\s*:\s*ignore\b"
+    r"|(?:based)?pyright\s*:[^#]*\breport\w+\s*=\s*(?:false|none)\b"
+    r"|mypy\s*:[^#]*\b(?:disable[-_]error[-_]code\s*="
+    r"|ignore[-_](?:errors|missing[-_]imports)\b(?!\s*=\s*(?:false|no|0)\b))"
+    r"|pylint\s*:\s*(?:disable(?:-next)?\s*=|skip-file\b)"
+    r"|isort\s*:\s*(?:skip(?:_file)?|off)\b"
+    r"|noinspection\b)",
     re.IGNORECASE,
 )
 
@@ -76,12 +84,12 @@ def _inspect(source: str) -> list[_Finding]:
     validator = _Validator(set())
     validator.visit(tree)
     for token in tokenize.generate_tokens(io.StringIO(source).readline):
-        if token.type == tokenize.COMMENT and _BROAD_IGNORE.search(token.string):
+        if token.type == tokenize.COMMENT and _SUPPRESSION.search(token.string):
             validator.findings.append(
                 _Finding(
                     "PY-IGNORE-001",
                     token.line.strip(),
-                    "Remove the blanket suppression or specify the diagnostic code.",
+                    "Remove the suppression comment and fix the underlying issue.",
                     token.start[0],
                 )
             )

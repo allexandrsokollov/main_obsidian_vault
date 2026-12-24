@@ -42,7 +42,8 @@ BEGIN = (
 MANDATORY = (
     "QUALITY-001: Follow 10 Core/Workflow and Quality Gates.md#Mandatory acceptance. "
     "Every mandatory rule and check must pass for the final revision. Fix every failure "
-    "and rerun all mandatory checks. Never weaken checks or conceal failures. Report PASSED, "
+    "and rerun all mandatory checks. Never weaken checks or conceal failures. "
+    "Never use comments to suppress type-checker or linter diagnostics. Report PASSED, "
     "FAILED or BLOCKED as appropriate. Explain failures and unavailable checks before ending."
 )
 Response = dict[str, object]

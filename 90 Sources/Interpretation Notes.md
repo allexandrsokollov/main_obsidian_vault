@@ -125,6 +125,11 @@ semantics and fall outside this rule.
 
 ## Linting and type-checking configuration
 
+The ban on diagnostic suppression comments in
+[[Workflow and Quality Gates#Mandatory acceptance]] is local policy.
+It covers targeted and blanket directives across languages. It leaves
+the configuration baseline below unchanged.
+
 Keep the mypy `plugins` key in `[tool.mypy]` so relevant plugins apply to
 production and test code rather than only a test override. Package paths,
 first-party module names, applicable framework plugins, and the declared

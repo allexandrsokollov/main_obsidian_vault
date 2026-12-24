@@ -57,7 +57,9 @@ Production code should be easy to read, easy to change, and hard to misuse.
   statement or to turn unexpected failures into a success or expected fallback.
 - Framework and persistence details embedded in core domain functions.
 - Speculative abstractions without repeated need.
-- Broad `noqa`, `type: ignore`, or coverage suppressions.
+- Comments that suppress lint or type errors, including `# noqa: F401`,
+  `# type: ignore[arg-type]`, `# pyright: ignore` and `# ruff: noqa`.
+- Broad coverage suppressions.
 - Do not use `typing.cast` or `typing_extensions.cast` to silence mypy, Pyright
   or BasedPyright in production code or tests. Supply the value or dependency
   the function or class requires. This applies to single casts, aliases and
