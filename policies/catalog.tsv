@@ -367,6 +367,16 @@ V-A01C67CCF4DA	required	review	-	python	10 Core/Clean Code and Architecture.md	R
 V-D6E5B92605CF	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	659cd54bcc377255
 V-C81491A055B7	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	70d4f455f15fd920
 V-D7EFC1D43BB8	required	review	-	python	10 Core/Clean Code and Architecture.md	Required	8b22931a98c05301
+PY-LAYERS-001	required	review	-	python	10 Core/Clean Code and Architecture.md	Application layers	650ffc1395ac5153
+PY-LAYERS-002	required	review	-	python	10 Core/Clean Code and Architecture.md	Application layers	749da3f53ace01a9
+PY-LAYERS-003	required	review	-	python	10 Core/Clean Code and Architecture.md	Application layers	ff57d04d3c139282
+PY-LAYERS-004	required	review	-	python	10 Core/Clean Code and Architecture.md	Application layers	fad635b56b64eaa2
+PY-LAYERS-005	required	review	-	python	10 Core/Clean Code and Architecture.md	Application layers	9883719db48e1a3d
+PY-LAYERS-007	required	review	-	python	10 Core/Clean Code and Architecture.md	Application layers	689a7598d785e9ae
+PY-LAYERS-008	required	review	-	python	10 Core/Clean Code and Architecture.md	Python project layout	8a2bddd84e9c2000
+V-4691B8DAA813	reference	reference	-	python	10 Core/Clean Code and Architecture.md	Python project layout	b74e668e1d8d5036
+PY-ORM-001	preference	review	-	python	10 Core/Clean Code and Architecture.md	SQLAlchemy ORM	5757870945585512
+PY-LAYERS-006	required	review	-	python	10 Core/Clean Code and Architecture.md	Layer review	a7463f8182325c03
 V-92ED2C6A8B2C	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	f7a14095c99bf219
 V-67C9D1DF9A2B	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	f3f521f42c406907
 V-4B9892C5A0EA	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	0b049b97e11e7cf6
@@ -727,7 +737,7 @@ V-A9EB6D5361ED	required	review	-	python	10 Core/Typing and DTO Contracts.md	Prot
 V-73F49908335A	required	review	-	python	10 Core/Typing and DTO Contracts.md	Protocol conformance	e91a19d175dfbfef
 V-22269336D28E	forbidden	review	-	python	10 Core/Typing and DTO Contracts.md	Protocol conformance	a0b50c044d3e1a3d
 V-9EB430A20EE1	required	review	-	python	10 Core/Typing and DTO Contracts.md	ORM query filters	93704b25bbecbd35
-V-087BBE13347F	required	review	-	python	10 Core/Typing and DTO Contracts.md	ORM query filters	23be2ec8395bdecb
+V-087BBE13347F	required	review	-	python	10 Core/Typing and DTO Contracts.md	ORM query filters	ea59248a3022eaa8
 V-D7A987CE7890	required	review	-	python	10 Core/Typing and DTO Contracts.md	ORM query filters	9d0bf9d5f1be3b90
 V-17C5E47526C3	required	review	-	python	10 Core/Typing and DTO Contracts.md	ORM query filters	60764edf9f4f4a0c
 V-5DE7D7B835E1	workflow	review	-	python	10 Core/Typing and DTO Contracts.md	Review checklist	4053f8151d035559
@@ -854,7 +864,7 @@ V-F672F10474EF	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Req
 V-2BCB5682346E	preference	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Request dependencies	6c5da7011f6f1289
 V-4BAC8B5B9FF4	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Request dependencies	967eb6382da3fd8e
 V-221F642E0C60	reference	reference	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Request dependencies / Shared client translation	8e0b50dbcc5e3626
-V-73EE91A2E94D	reference	reference	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Request dependencies / Shared client translation	6635f43d1d62d23b
+V-73EE91A2E94D	reference	reference	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Request dependencies / Shared client translation	787e6640461b01cf
 V-E475F788AED9	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	82804ff4a4bdd643
 V-A9F8084C8B3A	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	edd3219be5c15b36
 V-07A03C74E813	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Error handling	6540205b171f07f2
@@ -872,7 +882,7 @@ V-0260F9DF5958	required	review	-	fastapi	20 Frameworks/FastAPI Guidelines.md	Err
 V-8BAAE82EE25B	required	review	-	faststream	20 Frameworks/FastStream Guidelines.md	Message dependencies	914d93cf13f4bea2
 V-1B5D60E3FF53	preference	review	-	faststream	20 Frameworks/FastStream Guidelines.md	Message dependencies	c500bf14bbe2a5af
 V-AA2166663691	reference	reference	-	faststream	20 Frameworks/FastStream Guidelines.md	Message dependencies / Native subscriber example	7e9154e636cb9a67
-V-CCDB19BFCC50	reference	reference	-	faststream	20 Frameworks/FastStream Guidelines.md	Message dependencies / Native subscriber example	33a3ee1983a68a4c
+V-CCDB19BFCC50	reference	reference	-	faststream	20 Frameworks/FastStream Guidelines.md	Message dependencies / Native subscriber example	2d7a798b92f3905e
 V-AED27FB93CAC	required	review	-	faststream	20 Frameworks/FastStream Guidelines.md	RPC replies and event delivery	8767cef2f9aae6ab
 V-1529988AD690	required	review	-	faststream	20 Frameworks/FastStream Guidelines.md	RPC replies and event delivery	906dd24e1eee5d1d
 V-CDA427ABBCE8	required	review	-	faststream	20 Frameworks/FastStream Guidelines.md	RPC replies and event delivery	af0a6d81799d1ec2
@@ -1295,6 +1305,7 @@ V-50DBD6C6110A	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tr
 V-6DC5D4486696	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	ae042278b5eaab34
 V-973023F3BE3A	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Python module organization	c6d7d268b9296412
 V-023FD27C05B0	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Python module organization	0f780279af9dea9d
+V-D7682A3FBD51	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Application layers	d2b4a1f915650d15
 V-7A843AA8352C	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Typing casts	952e8b1673d41720
 V-AE1CD171EEAE	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Linting and type-checking configuration	f4116c49ac87c05a
 V-283A896782FD	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Linting and type-checking configuration	03c4730bddbc0e78

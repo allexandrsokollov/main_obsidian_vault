@@ -70,14 +70,21 @@ async def provide_catalog(pool: PoolDependency, actor: ActorDependency) -> Async
 CatalogDependency = Annotated[Catalog, Depends(provide_catalog)]
 
 
+def provide_items(catalog: CatalogDependency) -> ItemService:
+    return ItemService(catalog)
+
+
+ItemsDependency = Annotated[ItemService, Depends(provide_items)]
+
+
 @router.get("/items/{item_id}")
-async def get_item(item_id: int, catalog: CatalogDependency) -> Item:
-    return await catalog.get(item_id)
+async def get_item(item_id: int, items: ItemsDependency) -> Item:
+    return await items.get_item(item_id)
 
 
 @router.get("/items")
-async def list_items(catalog: CatalogDependency) -> list[Item]:
-    return await catalog.list_items()
+async def list_items(items: ItemsDependency) -> list[Item]:
+    return await items.list_items()
 ```
 
 ## Error handling

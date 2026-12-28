@@ -53,7 +53,8 @@ Treat `Any` as a local escape hatch for framework internals, untyped libraries, 
 ## ORM query filters
 
 - Represent query criteria with dedicated, typed filter DTOs.
-- Centralize conversion from the DTO to raw ORM filter syntax inside the DTO or repository boundary.
+- Convert typed filters to ORM expressions inside the repository boundary.
+  Only a DTO private to that boundary may construct ORM expressions.
 - Keep string-based query construction out of higher-level services.
 - Make supported filters discoverable from the filter class.
 

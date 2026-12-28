@@ -115,6 +115,15 @@ fixed file-length threshold are local design judgments. They apply after
 explicit user requirements and repository-local conventions, and they do not
 justify changing an established public API merely to reorder a file.
 
+## Application layers
+
+The user selected the layout from “Структура python проектов”.
+[[Clean Code and Architecture#Python project layout]] uses the local name
+`persistence/` in place of the source's tentative `db/`. The three layers
+and SQLAlchemy ORM preference are local policy. Existing package names may
+express the same boundaries. Framework-specific persistence such as Django
+ORM retains its established implementation.
+
 ## Typing casts
 
 The local rule in [[Clean Code and Architecture#Forbidden]] extends the
