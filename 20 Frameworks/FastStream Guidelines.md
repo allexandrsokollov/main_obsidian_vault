@@ -45,7 +45,7 @@ SessionDependency = Annotated[Session, Depends(provide_session)]
 
 
 def provide_orders(session: SessionDependency, actor: ActorDependency) -> OrderService:
-    return OrderService(session, actor)
+    return OrderService(SqlOrderRepository(session), actor)
 
 
 OrdersDependency = Annotated[OrderService, Depends(provide_orders)]

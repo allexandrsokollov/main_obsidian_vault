@@ -43,6 +43,96 @@ Production code should be easy to read, easy to change, and hard to misuse.
 - Keep imports at module level except for a justified optional or measured heavy dependency.
 - Keep naming, typing, DTO, error, logging, and return conventions consistent within a repository.
 
+## Application layers
+
+- Use the project layout below for new Python applications. Keep equivalent
+  names in existing projects. Create packages as their responsibilities arise.
+- **Presentation** (`app/api/`) owns routes, request and response models,
+  API filters and dependencies. Validate inputs, map filters to typed service
+  criteria, call the application service and translate its result or errors.
+  Handlers must not query the database, call remote services or make business
+  decisions.
+- **Application** (`app/services/`) owns use cases, business decisions and
+  the order of operations. Group services and DTOs by related entities. Inject
+  typed repositories and integration clients. Pass domain objects or typed
+  DTOs across these boundaries. Keep SQL, ORM objects, database sessions and
+  transport details out of application services.
+- **Infrastructure** uses two sibling packages. In `app/persistence/`, keep
+  ORM models in `orm/` and database reads, writes, query construction and
+  mapping to application types in `repositories/`. Only repositories convert
+  filter criteria to ORM expressions. In `app/integrations/`, give each remote
+  service its own client and DTOs for outbound requests and response mapping.
+- Set the transaction scope for the use case. Give one infrastructure resource
+  manager or scoped provider responsibility for commit and rollback. Repositories
+  sharing a transaction must not commit independently. Wire dependencies in
+  providers or at startup.
+- Keep `app/utils/` for shared, domain-independent helpers. Place business
+  logic, database access and remote calls in their owning packages.
+
+## Python project layout
+
+The three logical layers use four sibling packages under `app/`. Group
+related entities in one ORM module and give each entity its own repository
+and service. Put shared ORM bases and mixins such as `Deletable` in
+`base_orm.py` and shared repository behavior in `base_repository.py` when
+needed.
+
+```text
+app/
+├── api/
+│   ├── models/
+│   │   └── orders.py
+│   ├── filters/
+│   │   └── orders.py
+│   ├── dependencies/
+│   │   ├── common.py
+│   │   └── orders.py
+│   └── routes/
+│       └── orders.py
+├── persistence/
+│   ├── orm/
+│   │   ├── base_orm.py
+│   │   └── orders.py
+│   └── repositories/
+│       ├── base_repository.py
+│       ├── order_item_repository.py
+│       └── order_repository.py
+├── integrations/
+│   └── catalog/
+│       ├── dtos.py
+│       └── client.py
+├── services/
+│   └── orders/
+│       ├── dtos.py
+│       ├── order_item_service.py
+│       └── order_service.py
+└── utils/
+tests/
+├── unit/
+│   └── api/
+│       └── orders/
+│           └── test_list_orders.py
+├── integration/
+├── factories/
+└── support/  (optional)
+migrations/
+k8s/
+```
+
+## SQLAlchemy ORM
+
+Strongly prefer SQLAlchemy ORM for Python persistence. Use mapped models and
+ORM queries for ordinary reads and writes. If an operation needs lower-level
+control, prefer SQLAlchemy Core. For raw SQL, explain the concrete need in
+review and bind values as parameters. Keep the statement in the repository.
+
+## Layer review
+
+Trace each changed operation from its handler through the service to the
+repository or integration client. Check imports, arguments and return types
+for leaked implementation details. Verify who commits or rolls back and
+inspect any raw SQL and its bound parameters.
+
 ## Forbidden
 
 - Clever compression that obscures intent.
