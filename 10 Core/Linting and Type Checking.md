@@ -35,6 +35,11 @@ tags:
 - Follow [[Workflow and Quality Gates#Mandatory acceptance]] for every
   diagnostic. Correct the code, annotation or fixture. Never silence a
   finding with a comment or weaken shared configuration to make it disappear.
+- Do not use `if TYPE_CHECKING:`, `if typing.TYPE_CHECKING:` or an equivalent
+  guard to silence a lint or type error in production code or tests. This
+  includes hiding imports, type aliases such as `_Handler` or local protocols
+  such as `_Subscriber` behind the guard. Fix the underlying import, dependency
+  or signature and rerun the check that reported the error.
 - When configuration is added or changed to detect a specific defect, prove the
   diagnostic with a positive control: the canonical command must fail on a
   minimal known violation and pass after that violation is corrected. A green
@@ -263,6 +268,9 @@ diagnostic.
 - [ ] mypy checks every production and test package with `strict = true`.
 - [ ] Explicit mypy strictness flags are not disabled by an override.
 - [ ] Missing third-party typing is handled rather than globally ignored.
+- [ ] For each changed `TYPE_CHECKING` guard, verify why the import must be
+      type-only. Compare the original diagnostic with the actual API and
+      confirm that the fix resolves the mismatch.
 - [ ] BasedPyright checks all production and test packages.
 - [ ] BasedPyright uses `basic`, `standard`, or `strict` mode.
 - [ ] No BasedPyright diagnostic except `reportArgumentType`,
