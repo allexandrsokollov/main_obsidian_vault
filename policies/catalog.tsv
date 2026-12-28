@@ -521,6 +521,7 @@ V-DEC9CDC9941A	required	review	-	python	10 Core/Linting and Type Checking.md	Req
 V-32C7C6805297	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	e439e5d503a0ad0b
 V-1B77A21DFB71	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	f1d44f1afb53a908
 V-67CCB21961CB	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	50c85488a2f3582f
+V-633790F30F23	forbidden	review	-	python	10 Core/Linting and Type Checking.md	Required policy	85f06909c2be7b75
 V-5D08C0B03584	required	review	-	python	10 Core/Linting and Type Checking.md	Required policy	9dae0fbb293aa2c1
 V-7F8C4E4A6096	workflow	review	-	python	10 Core/Linting and Type Checking.md	Commands	e9cea7b416ed7d54
 V-0D8C65932BCD	workflow	review	-	python	10 Core/Linting and Type Checking.md	Commands	3aa68f53300a4d68
@@ -543,6 +544,7 @@ V-E96892EA74E5	workflow	review	-	python	10 Core/Linting and Type Checking.md	Rev
 V-4D7A16338086	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	2e9f8a651846573c
 V-5B64D94C1D7B	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	8d091964d009c1be
 V-F0A843574EBA	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	7171c6f3ec725f00
+V-8C19086134C2	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	e336c7888ddedea2
 V-4F56AAB42C2E	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	354bfc12905134de
 V-85CC2972C81E	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	2b8a15eb7286635c
 V-825B2C53498C	workflow	review	-	python	10 Core/Linting and Type Checking.md	Review checklist	05bea1fad5d090c5
@@ -1294,6 +1296,7 @@ V-6DC5D4486696	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tr
 V-973023F3BE3A	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Python module organization	c6d7d268b9296412
 V-023FD27C05B0	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Python module organization	0f780279af9dea9d
 V-7A843AA8352C	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Typing casts	952e8b1673d41720
+V-AE1CD171EEAE	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Linting and type-checking configuration	f4116c49ac87c05a
 V-283A896782FD	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Linting and type-checking configuration	03c4730bddbc0e78
 V-8843D637D230	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Linting and type-checking configuration	7c3d2ec69fc80595
 V-530F142888C2	workflow	review	-	vault	90 Sources/Interpretation Notes.md	Linting and type-checking configuration	8ce018d08a508acc

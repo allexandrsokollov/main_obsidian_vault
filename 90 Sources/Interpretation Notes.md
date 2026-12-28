@@ -125,6 +125,10 @@ semantics and fall outside this rule.
 
 ## Linting and type-checking configuration
 
+The `TYPE_CHECKING` rule in [[Linting and Type Checking#Required policy]] is
+local policy. [[Python Module Organization#Default order]] still allows
+exceptional type-only imports with an independent runtime justification.
+
 The ban on diagnostic suppression comments in
 [[Workflow and Quality Gates#Mandatory acceptance]] is local policy.
 It covers targeted and blanket directives across languages. It leaves
