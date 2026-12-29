@@ -260,6 +260,26 @@ class HookTests(unittest.TestCase):
         assert failed.get("decision") == "block"
         assert "A new check failed" in str(failed["reason"])
 
+        self.hook("UserPromptSubmit", turn_id="blocked", prompt="Open the browser")
+        subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(SCRIPTS / "vault_check.py"),
+                "report",
+                "blocked",
+                "--reason",
+                "New missing evidence",
+            ],
+            cwd=self.repo,
+            env=self.env,
+            check=True,
+            capture_output=True,
+        )
+        blocked = self.hook("Stop", turn_id="blocked", last_assistant_message=reply)
+        assert blocked.get("decision") == "block"
+        assert "New missing evidence" in str(blocked["reason"])
+
     def test_new_checkout_during_unrelated_turn_still_requires_verification(self) -> None:
         self.begin("change")
         self.report_failure("Mypy failed")
