@@ -11,10 +11,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from auto_route import context
+from auto_route import context, render_routes, select_routes
 import pytest
-from task_routes import replay, submit
-from vault_core import VaultError
+from task_routes import combine, replay, submit
+from vault_core import VaultError, VaultIndex
 from vault_router import main
 
 VAULT = Path(__file__).resolve().parents[3]
@@ -346,6 +346,28 @@ class AutoRoutingTest(unittest.TestCase):
     def test_non_code_prompt_skips_vault_access(self) -> None:
         assert context(VAULT / "missing", "Help me plan my next holiday") == ""
 
+    def test_render_reuses_supplied_snapshot_without_a_second_vault_read(self) -> None:
+        snapshot = VaultIndex.build(VAULT)
+        plan = select_routes("Review Python tests")
+
+        with patch.object(VaultIndex, "build", side_effect=AssertionError("Unexpected rescan")):
+            guidance = render_routes(VAULT, plan, index=snapshot)
+
+        assert "Python Guidelines Context Map.md" in guidance
+        assert "Test Quality Rubric.md" in guidance
+        assert "Review Checklist.md" in guidance
+
+    def test_combined_review_and_test_routes_include_the_rubric_in_either_order(self) -> None:
+        review = select_routes("Review Python")
+        tests = select_routes("Python tests")
+
+        for first, second in ((review, tests), (tests, review)):
+            with self.subTest(first=first):
+                guidance = render_routes(VAULT, combine(first, second))
+                assert guidance.count("Test Quality Rubric.md") == 1
+                assert "Review Checklist.md" in guidance
+                assert "Python Module Organization.md" not in guidance
+
     def test_large_prompts_stay_bounded_and_repeatable(self) -> None:
         prompt = (
             "Review Hyperdrive logging and tracing in FastAPI, NATS "
@@ -361,6 +383,99 @@ class TaskRoutingTest(unittest.TestCase):
     def setUp(self) -> None:
         self.directory = Path(self.enterContext(TemporaryDirectory()))
         self.session = self.directory / "route"
+
+    def test_same_task_delivery_preserves_confirmed_language(self) -> None:
+        submit(VAULT, self.session, "Fix Python tests")
+
+        delivery = submit(VAULT, self.session, "Push")
+
+        assert "Python Guidelines Context Map.md" in delivery
+        assert "Test Quality Rubric.md" in delivery
+        assert "Delivery and Review Context Map.md" in delivery
+        assert "Routing grants no permission." in delivery
+        assert replay(VAULT, self.session) == delivery
+
+    def test_bash_fix_followup_adds_testing_without_inventing_other_scopes(self) -> None:
+        submit(VAULT, self.session, "Review Bash")
+
+        guidance = submit(VAULT, self.session, "Fix them")
+
+        assert "Bash Testing Strategy.md" in guidance
+        assert "Test Quality Rubric.md" in guidance
+        assert "Python Guidelines" not in guidance
+        assert "Hyperdrive Context Map" not in guidance
+        assert replay(VAULT, self.session) == guidance
+
+    def test_tracing_delivery_preserves_project_and_mixed_language_context(self) -> None:
+        submit(VAULT, self.session, "Review Hyperdrive tracing and Bash scripts")
+
+        guidance = submit(VAULT, self.session, "Push")
+
+        assert "Bash Guidelines Context Map.md" in guidance
+        assert "10 Core/Distributed Tracing.md" in guidance
+        assert "30 Playbooks/Tracing Acceptance.md" in guidance
+        assert "Delivery and Review Context Map.md" in guidance
+        assert "Python Guidelines" not in guidance
+        assert "Routing grants no permission." in guidance
+        assert replay(VAULT, self.session) == guidance
+        signals = json.loads(self.session.read_text(encoding="utf-8"))["signals"]
+        assert "Branch, worktree, push, or merge-request work" in signals["hyperdrive"]
+
+    def test_switch_to_bash_discards_previous_tracing_and_delivery(self) -> None:
+        submit(VAULT, self.session, "Review Hyperdrive Python tracing")
+        submit(VAULT, self.session, "Push")
+
+        corrected = submit(VAULT, self.session, "Instead review Bash scripts")
+        followup = submit(VAULT, self.session, "Implement")
+
+        assert "Bash Testing Strategy.md" in followup
+        for guidance in (corrected, followup):
+            assert "Bash Guidelines Context Map.md" in guidance
+            assert "Python Guidelines" not in guidance
+            assert "Hyperdrive Context Map" not in guidance
+            assert "Distributed Tracing.md" not in guidance
+            assert "Delivery and Review Context Map.md" not in guidance
+        assert replay(VAULT, self.session) == followup
+
+    def test_fix_followup_adds_behavior_guidance_to_python_review(self) -> None:
+        submit(VAULT, self.session, "Review Python")
+
+        guidance = submit(VAULT, self.session, "Fix them")
+
+        assert "Python Guidelines Context Map.md" in guidance
+        assert "Testing Strategy.md" in guidance
+        assert "Test Quality Rubric.md" in guidance
+        assert replay(VAULT, self.session) == guidance
+
+    def test_ambiguous_confirmation_cannot_restore_old_guidance(self) -> None:
+        for reply in ("yes", "<user_input>yes</user_input>"):
+            with self.subTest(reply=reply):
+                submit(VAULT, self.session, "Fix Python tests")
+
+                guidance = submit(VAULT, self.session, reply)
+
+                assert (
+                    guidance == "Confirm the current task and scope. Routing grants no permission."
+                )
+                assert "Python Guidelines" not in guidance
+                assert "Routing grants no permission." in guidance
+                assert replay(VAULT, self.session) == ""
+                assert submit(VAULT, self.session, "continue") == ""
+
+    def test_structured_answer_cannot_select_language_from_quoted_question(self) -> None:
+        submit(VAULT, self.session, "Review Bash")
+        reply = (
+            "<send_user_message_question_reply>Should we push the Python fix?\n"
+            "No</send_user_message_question_reply>"
+        )
+
+        guidance = submit(VAULT, self.session, reply)
+
+        assert "Confirm" in guidance
+        assert "Routing grants no permission." in guidance
+        assert "Python Guidelines" not in guidance
+        assert "Delivery and Review" not in guidance
+        assert replay(VAULT, self.session) == ""
 
     def test_continuation_preserves_only_current_task_guidance(self) -> None:
         original = submit(VAULT, self.session, "Fix Python tests. Private marker AB789.")

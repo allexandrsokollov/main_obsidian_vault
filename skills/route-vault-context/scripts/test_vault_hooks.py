@@ -113,6 +113,249 @@ class HookTests(unittest.TestCase):
         assert self.hook("Stop", last_assistant_message="FAILED: Mypy failed") == {}
         assert self.hook("Stop", session_id="unrelated") == {}
 
+    def test_late_stop_for_archived_task_does_not_report_new_task_failure(self) -> None:
+        recorder = [sys.executable, "-B", str(SCRIPTS / "vault_check.py")]
+        task = subprocess.check_output(
+            [*recorder, "begin", "change"], env=self.env, cwd=self.repo, text=True
+        ).strip()
+        second_owner = dict(self.env, CODEX_THREAD_ID="two")
+        subprocess.run(
+            [*recorder, "begin", "change", "--replace", task],
+            env=second_owner,
+            cwd=self.repo,
+            capture_output=True,
+            check=True,
+        )
+        subprocess.run(
+            [*recorder, "report", "failed", "--reason", "Second task failed"],
+            env=second_owner,
+            cwd=self.repo,
+            capture_output=True,
+            check=True,
+        )
+        archive = Path(self.env["CODEX_HOME"]) / "vault-checks" / "history" / f"{task}.json"
+        archived = archive.read_bytes()
+
+        late = self.hook("Stop", last_assistant_message="Review complete")
+        current = self.hook("Stop", session_id="two", last_assistant_message="PASSED")
+
+        assert current.get("decision") == "block"
+        assert "Second task failed" in str(current["reason"])
+        assert "Second task failed" not in str(late)
+        assert archive.read_bytes() == archived
+
+    def test_overlapping_owner_write_does_not_blame_reader(self) -> None:
+        self.begin("change")
+        writer = {
+            "tool_name": "Bash",
+            "tool_use_id": "owner-write",
+            "tool_input": {"command": "printf value > note.txt"},
+        }
+        for order in ("reader-first", "writer-first"):
+            with self.subTest(order=order):
+                reader = {
+                    "tool_name": "Bash",
+                    "session_id": "reader",
+                    "agent_id": "reader",
+                    "tool_use_id": order,
+                    "tool_input": {"command": "git status --short"},
+                }
+                self.hook("PreToolUse", **reader)
+                subprocess.check_output(["git", "status", "--short"], cwd=self.repo)
+                self.hook("PreToolUse", **writer)
+                (self.repo / "note.txt").write_text(order, encoding="utf-8")
+                if order == "reader-first":
+                    observed = self.hook("PostToolUse", **reader)
+                    self.hook("PostToolUse", **writer)
+                else:
+                    self.hook("PostToolUse", **writer)
+                    observed = self.hook("PostToolUse", **reader)
+
+                assert "ownership" not in str(observed)
+                assert "BLOCKED" in str(self.hook("Stop"))
+                assert self.hook("SubagentStop", agent_id="reader") == {}
+
+    def test_begin_does_not_report_existing_files_as_production_changes(self) -> None:
+        (self.repo / "notes.md").write_text("existing input", encoding="utf-8")
+        command = f"{sys.executable} -B {SCRIPTS / 'vault_check.py'} begin fix"
+        fields = {
+            "tool_name": "Bash",
+            "tool_input": {"command": command},
+            "tool_use_id": "begin",
+        }
+        self.hook("PreToolUse", **fields)
+        self.begin("fix")
+        response = self.hook("PostToolUse", **fields)
+
+        assert response == {}
+        stop = self.hook("Stop")
+        assert "BLOCKED" in str(stop)
+        assert "red" in str(stop)
+
+    def test_read_only_worker_does_not_repeat_an_unrelated_failure(self) -> None:
+        self.begin("change")
+        subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(SCRIPTS / "vault_check.py"),
+                "report",
+                "failed",
+                "--reason",
+                "Sender latency exceeded budget",
+            ],
+            env=self.env,
+            cwd=self.repo,
+            capture_output=True,
+            check=True,
+        )
+        for actor in ("reviewer", "researcher", "observer"):
+            fields = {
+                "tool_name": "Bash",
+                "tool_input": {"command": "git status --short"},
+                "tool_use_id": actor,
+                "agent_id": actor,
+            }
+            self.hook("PreToolUse", **fields)
+            subprocess.check_output(["git", "status", "--short"], cwd=self.repo)
+            self.hook("PostToolUse", **fields)
+            result = self.hook(
+                "SubagentStop", agent_id=actor, last_assistant_message="Review complete."
+            )
+            assert result == {}
+            claim = self.hook(
+                "SubagentStop", agent_id=actor, last_assistant_message="All mandatory checks passed"
+            )
+            assert claim.get("decision") == "block"
+
+        owner = self.hook("Stop", last_assistant_message="PASSED")
+        assert owner.get("decision") == "block"
+        assert "Sender latency exceeded budget" in str(owner["reason"])
+
+    def test_missing_pre_tool_event_requires_owner_reconciliation(self) -> None:
+        self.begin("change")
+        (self.repo / "example.py").write_text("value = 1\n", encoding="utf-8")
+
+        feedback = self.hook(
+            "PostToolUse",
+            tool_name="Bash",
+            tool_input={"command": "write"},
+            tool_use_id="missing-pre",
+        )
+        (self.repo / "example.py").unlink()
+        owner = self.hook("Stop", last_assistant_message="PASSED")
+
+        assert "missing" in str(feedback).lower()
+        assert owner.get("decision") == "block"
+        assert "missing" in str(owner["reason"]).lower()
+
+    def test_first_confirmed_python_target_requests_missing_guidance_before_edit(self) -> None:
+        self.hook("SessionStart")
+        self.hook("UserPromptSubmit", prompt="Fix the failing tests")
+        self.begin("change")
+
+        first = self.patch("example.py", "value = 1")
+
+        assert "deny" in first
+        assert "Python Guidelines Context Map.md" in first
+        assert self.patch("example.py", "value = 1") == "{}"
+
+    def test_overlapping_unknown_writers_require_review_without_accusing_a_worker(self) -> None:
+        self.begin("change")
+        first = {
+            "tool_name": "Bash",
+            "tool_input": {"command": "write"},
+            "tool_use_id": "first",
+        }
+        second = {**first, "tool_use_id": "second", "agent_id": "reviewer"}
+        self.hook("PreToolUse", **first)
+        self.hook("PreToolUse", **second)
+        (self.repo / "shared.py").write_text("value = 1\n", encoding="utf-8")
+        self.hook("PostToolUse", **second)
+        self.hook("PostToolUse", **first)
+
+        owner = self.hook("Stop")
+
+        assert owner.get("decision") == "block"
+        assert "BLOCKED" in str(owner["reason"])
+        assert "reconciliation" in str(owner["reason"])
+        assert "ownership of shell edits" not in str(owner["reason"])
+
+    def test_observed_writer_restoring_a_witnessed_change_requires_review(self) -> None:
+        self.begin("change")
+        writer = {
+            "tool_name": "Bash",
+            "tool_input": {"command": "write"},
+            "tool_use_id": "write",
+        }
+        reader = {
+            "tool_name": "Bash",
+            "tool_input": {"command": "git status --short"},
+            "tool_use_id": "read",
+            "agent_id": "reader",
+        }
+        self.hook("PreToolUse", **writer)
+        self.hook("PreToolUse", **reader)
+        target = self.repo / "example.py"
+        target.write_text("value = 1\n", encoding="utf-8")
+        self.hook("PostToolUse", **reader)
+        target.unlink()
+        self.hook("PostToolUse", **writer)
+
+        owner = self.hook("Stop")
+
+        assert "BLOCKED" in str(owner["reason"])
+        assert "reconciliation" in str(owner["reason"])
+
+    def test_worker_must_report_a_confirmed_out_of_scope_write(self) -> None:
+        self.begin("change")
+        fields = {
+            "tool_name": "Bash",
+            "tool_input": {"command": "printf value > other.py"},
+            "tool_use_id": "write",
+            "agent_id": "worker",
+        }
+        self.hook("PreToolUse", **fields)
+        (self.repo / "other.py").write_text("value = 1\n", encoding="utf-8")
+        self.hook("PostToolUse", **fields)
+
+        worker = self.hook("SubagentStop", agent_id="worker", last_assistant_message="Done")
+        parent = self.hook("Stop", last_assistant_message="PASSED")
+
+        for outcome in (worker, parent):
+            assert outcome.get("decision") == "block"
+            assert "FAILED" in str(outcome["reason"])
+            assert "ownership" in str(outcome["reason"])
+
+    def test_worker_assignment_supplies_language_without_changing_parent_route(self) -> None:
+        recorder = [sys.executable, "-B", str(SCRIPTS / "vault_check.py")]
+        task = subprocess.check_output(
+            [*recorder, "begin", "change"], cwd=self.repo, env=self.env, text=True
+        ).strip()
+        base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.repo, text=True)
+        assignment = {
+            "task": task,
+            "checkout": str(self.repo),
+            "base": base.strip(),
+            "owner": "writer",
+            "files": ["example.py"],
+            "exclusions": [],
+            "checks": ["pytest"],
+        }
+        self.hook("UserPromptSubmit", prompt="Review Bash scripts")
+
+        result = self.hook(
+            "PreToolUse",
+            tool_name="spawn_agent",
+            tool_input={"message": "Vault-Write: " + json.dumps(assignment)},
+        )
+
+        assert "Python Guidelines Context Map.md" in str(result)
+        assert "Bash Guidelines Context Map.md" not in str(result)
+        current = self.hook("SessionStart")
+        assert "Bash Guidelines Context Map.md" in str(current)
+        assert "Python Guidelines Context Map.md" not in str(current)
+
     def test_read_only_worker_does_not_inherit_parent_failures(self) -> None:
         self.begin("change")
         (self.repo / "example.py").write_text("def bad(x): pass\n", encoding="utf-8")

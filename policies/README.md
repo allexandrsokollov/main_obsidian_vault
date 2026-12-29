@@ -52,12 +52,58 @@ The related suite is already mandatory for a fix or feature.
 
 The owner is the Codex thread (`CODEX_THREAD_ID`). Outside Codex the
 recorder uses a local CLI identity. Repeating the same begin resumes the
-record. For another task in a clean checkout, inspect `status` and use
+record. Preserve the ID printed on standard output. For another task in a
+clean checkout, inspect `status` and use
 `begin KIND --replace PREVIOUS_TASK`. An outstanding failure or recorded
 blocker prevents replacement. The prior record is archived. Use another
 checkout for independent work. Never reset a baseline to erase history.
 Before upgrading, finish active tasks with the version that began them.
 Older records have no thread owner and cannot authorize writes.
+
+In Codex set the tool working directory to the checkout root. Run the
+recorder directly in one command, using the path shown here for a default
+installation or the absolute installed path for a custom home. A shell
+variable, command chain or multiline wrapper can leave an observation open
+during the command itself. This prevents final review and closure. The
+examples below show separate commands.
+
+### Check the selected context
+
+Confirm the checkout, task and applicable sources before editing. A short
+follow-up such as “fix them” can extend a Python review in the same task.
+Delivery guidance for “push” grants no permission. Reconfirm scope after
+an ambiguous reply or a change of checkout, task or environment. Children
+can inherit applicable guidance and make their own selections.
+
+If the first file target reveals a missing language map, read it and resolve
+the applicable sources before retrying the edit. Use the manual router when
+the tool does not expose a target. Use project instructions for languages
+without a map. A reminder cannot prove that an agent followed a rule.
+
+The requirements review records fingerprints of the core Python policies
+and selected guidance for this task, including worker selections. Recheck
+the affected guidance after note edits. Inspect `status`, rerun the required
+checks and renew the review before accepting the result.
+
+### Finish a verified task
+
+A passing result applies to the checked inputs. Keep the task active through
+the last authorized change, including commit hooks when applicable. Repeat
+the checks and final review if any input changes. When all writers have
+finished, the owner can close the exact task from its checkout.
+
+~~~bash
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py status
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py close --task TASK_ID
+~~~
+
+Replace `TASK_ID` with the ID from the current record. A successful close
+preserves the final evidence under `$CODEX_HOME/vault-checks/history`.
+The next task must establish its own baseline. An archived replacement
+without a successful close does not certify earlier work. Retain the original
+record if the checkout disappeared, its registration changed or another
+owner has unfinished work. Reconcile the discrepancy before proceeding.
+Do not copy receipts to a recreated checkout.
 
 ### Share a checkout
 
@@ -79,18 +125,43 @@ records gates and final reviews. Keep shell writes serialized. When two
 tools overlap, a file stamp cannot establish who changed a file.
 Use `$CODEX_HOME` in place of `$HOME/.codex` for a custom installation.
 
+Keep each tool call paired with its own completion event. A checkout-wide
+file change can be visible to several overlapping calls. A verified writer
+can account for a change observed by a reader. Reconcile any unexplained
+changes with the owner before acceptance. Give parallel writers separate
+registered worktrees if their changes cannot be serialized. Recheck the
+integrated checkout after combining work.
+
+Workers report what they verified and any findings within their assignment.
+The parent remains responsible for the full result, including failures a
+worker cannot address. Never claim a project passed on the strength of a
+worker's assignment alone.
+
 ### Record the checks
 
 The example assumes the target uses uv, pytest and an `app` package.
 Adapt commands to its actual environment, paths and frozen dependencies.
 The hooks never run project tests on their own.
 
+The recorder prints task-specific command hints on standard error at
+`begin`. Inspect `state` (`active`, `idle` or `unavailable`), `kind` and
+`commands` in `status` separately from the verdict. A `change` has no focused RED
+node. Run its focused tests through `run test` and any broader suites
+declared at begin through `run suite`. The recorder refuses an inapplicable
+`run related` request before starting verification. Fixes and features
+require the exact RED node for GREEN, followed by the related file or
+directory. A feature also requires mutation and a review of the results.
+For an older `change` record blocked by an inapplicable related selection,
+the owner must inspect the original evidence and rerun the applicable gates.
+Use `resolve related --reason "evidence of the selection error"` only for
+that legacy blocker. A real failed check still requires correction and a
+successful rerun.
+
 ~~~bash
-CHECK="$HOME/.codex/skills/route-vault-context/scripts/vault_check.py"
-python3 -B "$CHECK" begin fix
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py begin fix
 
 # Write only the focused regression test, then inspect all working tree changes.
-python3 -B "$CHECK" run red -- uv run --locked pytest -q tests/test_users.py::test_missing_user
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py run red -- uv run --locked pytest -q tests/test_users.py::test_missing_user
 ~~~
 
 Confirm the expected assertion failed and no production code changed.
@@ -105,15 +176,15 @@ suite. Run any additional declared suite with `run suite --` and the
 same paths. Keep configuration options and dependencies locked.
 
 ~~~bash
-python3 -B "$CHECK" review red --report turn-1 --reason "Missing user returned 500. Expected 404."
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py review red --report turn-1 --reason "Missing user returned 500. Expected 404."
 # Implement the behavior after the RED report.
-python3 -B "$CHECK" run test -- uv run --locked pytest -q tests/test_users.py::test_missing_user
-python3 -B "$CHECK" run related -- uv run --locked pytest -q tests/test_users.py
-python3 -B "$CHECK" run format -- uv run --locked ruff format --check app tests
-python3 -B "$CHECK" run lint -- uv run --locked ruff check --no-fix app tests
-python3 -B "$CHECK" run mypy -- uv run --locked mypy app tests
-python3 -B "$CHECK" run basedpyright -- uv run --locked basedpyright
-python3 -B "$CHECK" status
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py run test -- uv run --locked pytest -q tests/test_users.py::test_missing_user
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py run related -- uv run --locked pytest -q tests/test_users.py
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py run format -- uv run --locked ruff format --check app tests
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py run lint -- uv run --locked ruff check --no-fix app tests
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py run mypy -- uv run --locked mypy app tests
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py run basedpyright -- uv run --locked basedpyright
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py status
 ~~~
 
 ### Final acceptance
@@ -126,12 +197,8 @@ mandatory checks outside the recorder. Document the evidence. Never put
 credentials, private data or command output in review reasons.
 
 ~~~bash
-python3 -B "$CHECK" review requirements \
-  --scope "Reviewed all changed handlers and tests after commit hooks" \
-  --requirement "missing-user=tests/test_users.py::test_missing_user" \
-  --test-review "tests/test_users.py=review-7" \
-  --reason "The related suite passed and the 404 case covers the reported failure."
-python3 -B "$CHECK" status
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py review requirements --scope "Reviewed all changed handlers and tests after commit hooks" --requirement "missing-user=tests/test_users.py::test_missing_user" --test-review "tests/test_users.py=review-7" --reason "The related suite passed and the 404 case covers the reported failure."
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py status
 ~~~
 
 Only `PASSED` returns zero. `FAILED` takes precedence over `BLOCKED` when
@@ -180,10 +247,10 @@ Each run prints the selected version. The first run downloads mutmut 3.10.0
 and the pinned development dependencies into an isolated environment.
 
 After normal tests, record a feature check through the verification wrapper.
-Set the version before the command to keep the recorded target unchanged.
+Choose the interpreter in the environment before starting the recorder.
 
 ~~~bash
-PYTHON=3.13 python3 -B "$CHECK" run mutation -- make mutation
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py run mutation -- make mutation
 ~~~
 
 The target runs `policies/mutation/run.sh` and mutates `auto_route.py`,
@@ -281,6 +348,37 @@ blocks, corrections, regressions, retries and extra time. Report unknowns
 separately. Target full coverage and zero contradictory passes or unrelated
 blocks. A missing hook event cannot prove compliance. Keep any pilot notes
 local and omit private contents.
+
+### Evaluate a pilot locally
+
+Run `python3 -B policies/pilot.py --help` for the observation format.
+Supply a local JSON file on standard input.
+
+~~~bash
+python3 -B policies/pilot.py < "$OBSERVATIONS"
+~~~
+
+Use one numeric identifier per user task, counting its workers and follow-ups
+with that task. Record three fixes, three features, four read-only reviews,
+one policy update, one Python vault task, two worktree starts, two checkout
+switches and four outside-scope controls. The outside controls cover two
+docs-as-code Python tasks and two Go tasks. Assign worktree
+cases first. Include at least two delegated fixes or features. Record any
+exclusions separately so a missing case stays visible.
+
+Use `synthetic` for fixtures and `replay` for historical observations.
+Use `live` only for observations from the reviewed installed version.
+Compare repeated guidance characters on the same event sequence. Target
+at least a 30% reduction while retaining all applicable mandatory guidance.
+Record unknown observations honestly. A successful simulation cannot
+establish live behavior. The evaluator reads the supplied observations only.
+It neither installs hooks nor grants permission to expand their scope.
+
+On a regression, pause expansion and preserve the evidence. Before restoring
+a reviewed installation, check compatibility with active records and obtain
+authorization. Recheck hook trust and exercise a fresh parent, a worker, a
+registered worktree and an unrelated clone. Rerun applicable checks on any
+affected revision before relying on its results.
 
 ## Maintain or verify a rule
 

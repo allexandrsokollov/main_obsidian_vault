@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 import fcntl
 import hashlib
 import json
@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -19,8 +20,12 @@ if __name__ == "__main__" and sys.flags.isolated:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from check_commands import verification_command
+from hook_observation import locked as observation_lock, pending_calls
 from policy_diff import debt, findings
 from quality_gates import Verification, complete_test_run, require_project_policy
+from route_guidance import policy_baseline, policy_fingerprints
+import task_lifecycle
+from vault_core import VaultError
 
 MODES = ("change", "fix", "feature")
 REQUIRED = ("test", "format", "lint", "mypy", "basedpyright")
@@ -52,7 +57,7 @@ CONFIG = {
     ".python-version",
     "mutmut_config.py",
 }
-READ_ERRORS = (OSError, ValueError, TypeError, subprocess.SubprocessError)
+READ_ERRORS = (OSError, ValueError, TypeError, subprocess.SubprocessError, VaultError)
 
 
 @dataclass(slots=True)
@@ -70,6 +75,8 @@ class Record:
     suite: list[str] = field(default_factory=list)
     resolved: dict[str, str] = field(default_factory=dict)
     baseline_findings: dict[str, list[str]] = field(default_factory=dict)
+    checkout: str = ""
+    closed_digest: str = ""
 
 
 def _record_path(root: Path) -> Path:
@@ -82,6 +89,15 @@ def _read(root: Path) -> Record | None:
     path = _record_path(root)
     if not path.is_file():
         return None
+    state = _read_record(path)
+    if state.closed_digest:
+        raise ValueError("A closed record cannot authorize work")
+    if state.checkout and state.checkout != task_lifecycle.checkout_identity(root):
+        raise ValueError("Checkout identity changed. Preserve the original task.")
+    return state
+
+
+def _read_record(path: Path) -> Record:
     state = Record(**json.loads(path.read_text(encoding="utf-8")))
     if (
         state.kind not in MODES
@@ -97,6 +113,8 @@ def _read(root: Path) -> Record | None:
         or not isinstance(state.resolved, dict)
         or not isinstance(state.node, str)
         or not isinstance(state.red_hash, str)
+        or not re.fullmatch(r"(?:[a-f0-9]{64})?", state.checkout)
+        or not re.fullmatch(r"(?:[a-f0-9]{64})?", state.closed_digest)
     ):
         raise ValueError("Invalid verification record")
     for name in state.files:
@@ -117,15 +135,54 @@ def _save(root: Path, state: Record) -> None:
         json.dump(asdict(state), stream)
     os.replace(stream.name, path)
     if state.owner and state.owner != "local-cli":
-        remember_checkout(path.parent.parent / "vault-hook-state", state.owner, root)
+        home = actor_directory(path.parent.parent / "vault-hook-state", state.owner)
+        task_lifecycle.save_marker(home, root, state.nonce)
 
 
-def remember_checkout(directory: Path, actor: str, root: Path) -> None:
-    home = actor_directory(directory, actor)
-    home.mkdir(mode=0o700, parents=True, exist_ok=True)
-    marker = home / hashlib.sha256(os.fsencode(root)).hexdigest()
-    if not marker.exists():
-        marker.write_text(str(root), encoding="utf-8")
+def remember_checkout(
+    directory: Path, actor: str, root: Path, *, expected_task: str | None = None
+) -> None:
+    path = _record_path(root)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with path.with_suffix(".lock").open("a", encoding="utf-8") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        state = _read(root)
+        task = state.nonce if state else ""
+        if expected_task is not None and expected_task != task:
+            raise ValueError("The observed task is no longer active")
+        task_lifecycle.save_marker(actor_directory(directory, actor), root, task)
+
+
+def marker_root(marker: Path) -> Path:
+    return task_lifecycle.marker_root(marker)
+
+
+def marker_task(marker: Path, root: Path) -> str | None:
+    """Resolve only this actor's task. Never attach a delayed event to a successor."""
+    task = task_lifecycle.marker_id(marker)
+    state = _read(root)
+    if not task:
+        return _legacy_marker_task(marker, state)
+    if state and state.nonce == task:
+        return task
+    archive = task_lifecycle.archive_path(_record_path(root).parent, task)
+    if archive.is_file() and _read_record(archive).nonce == task:
+        return None
+    raise ValueError("The remembered task is missing. Review the checkout history.")
+
+
+def _legacy_marker_task(marker: Path, state: Record | None) -> str | None:
+    if any(marker.parent.glob(f"{marker.name}-*")):
+        return None
+    if not state:
+        return ""
+    if (
+        not state.checkout
+        and state.owner
+        and marker.parent == actor_directory(marker.parent.parent, state.owner)
+    ):
+        return state.nonce
+    raise ValueError("Unbound checkout marker. Review ownership and task history.")
 
 
 def actor_directory(directory: Path, actor: str) -> Path:
@@ -185,6 +242,20 @@ def _digest(root: Path, files: dict[str, str]) -> str:
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
 
 
+def _vault_root() -> Path:
+    folder = Path(__file__).resolve().parent
+    manifest = folder.parent / ".vault-policy-install.json"
+    if not manifest.exists():
+        return folder.parents[2]
+    command = shlex.split(json.loads(manifest.read_text(encoding="utf-8"))["command"])
+    if command.count("--vault") != 1 or command[-1] == "--vault":
+        raise ValueError("Expected a single vault in the managed installation")
+    vault = Path(command[command.index("--vault") + 1])
+    if not vault.is_absolute():
+        raise ValueError("Expected an absolute vault path")
+    return vault
+
+
 def _policy_version() -> str:
     folder = Path(__file__).resolve().parent
     digest = hashlib.sha256()
@@ -192,7 +263,13 @@ def _policy_version() -> str:
         if not script.name.startswith("test_"):
             digest.update(script.name.encode())
             digest.update(script.read_bytes())
+    digest.update(json.dumps(policy_baseline(_vault_root()), sort_keys=True).encode())
     return digest.hexdigest()
+
+
+def _review_sources(root: Path, state: Record) -> str:
+    sources = policy_fingerprints(_vault_root(), state.owner, root, state.nonce)
+    return json.dumps(sources, sort_keys=True)
 
 
 def _environment(root: Path) -> list[str]:
@@ -214,13 +291,16 @@ def owns(root: Path, session: str) -> bool:
     return bool(session and owner(root) == session)
 
 
-def report_violation(root: Path, task: str, reason: str) -> None:
+def report_violation(root: Path, task: str, reason: str, *, outcome: str = "failed") -> str | None:
     """Post-tool findings must also invalidate the parent's final receipts."""
+    if outcome not in {"failed", "blocked"}:
+        raise ValueError("Expected a failed or blocked observation")
     with _record_path(root).with_suffix(".lock").open("a", encoding="utf-8") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         state = _read(root)
         if state is not None and state.nonce == task:
-            _report(root, state, "failed", reason)
+            return _report(root, state, outcome, reason)
+    return None
 
 
 def _identity() -> str:
@@ -288,7 +368,8 @@ def _remaining(root: Path, state: Record, files: dict[str, str]) -> list[str]:
             missing.append("mutation")
         elif state.receipts.get("review mutation", {}).get("digest") != key:
             missing.append("review mutation results")
-    if state.receipts.get("review requirements", {}).get("digest") != key:
+    review = state.receipts.get("review requirements", {})
+    if review.get("digest") != key or review.get("policy_sources") != _review_sources(root, state):
         missing.append("review requirements")
     return missing
 
@@ -308,20 +389,32 @@ def _inspect_change(root: Path, state: Record, files: dict[str, str]) -> Verific
         failed=list(state.failed.values()),
         blocked=list(state.blocked.values()),
     )
+    if pending_calls(root, state.nonce):
+        result.blocked.append("Outstanding tool calls require reconciliation")
     for issue in findings(root, paths, state.base, state.baseline_findings):
         target = result.blocked if ": check unavailable" in issue else result.issues
         target.append(issue)
     return result
 
 
-def status(root: Path) -> Verification:
+def status(root: Path, *, expected_task: str | None = None) -> Verification:
+    return _current_status(root, expected_task)[1]
+
+
+def _current_status(root: Path, expected_task: str | None) -> tuple[Record | None, Verification]:
     try:
         state = _read(root)
+        if expected_task is not None and expected_task != (state.nonce if state else ""):
+            return None, Verification(["task identity changed"])
         if not state:
-            return Verification(["begin"])
-        return _inspect_change(root, state, _snapshot(root.resolve()))
+            return None, Verification(["begin"])
+        return state, _inspect_change(root, state, _snapshot(root.resolve()))
     except READ_ERRORS as error:
-        return Verification(["verification unavailable"], blocked=[type(error).__name__])
+        return None, Verification(["verification unavailable"], blocked=[type(error).__name__])
+
+
+def revision(root: Path) -> str:
+    return _digest(root, _snapshot(root.resolve()))
 
 
 def _tool(gate: str, argv: list[str]) -> list[str]:
@@ -415,6 +508,10 @@ def _validate_red(node: str, code: int, output: str) -> bool:
 
 
 def _verify(root: Path, state: Record, gate: str, argv: list[str]) -> int:
+    if gate == "related" and state.kind == "change":
+        raise ValueError("The related gate requires a fix or feature. Use the declared suite.")
+    if gate == "suite" and not state.suite:
+        raise ValueError("Declare mandatory suite paths at begin before using the suite gate")
     if gate == "red" and state.kind not in {"fix", "feature"}:
         raise ValueError("RED requires begin fix or feature")
     if gate == "red" and state.node:
@@ -616,6 +713,7 @@ def _review(root: Path, state: Record, args: argparse.Namespace) -> int:
     if subject == "requirements":
         _confirm_requirements(root, state, files)
         receipt.update(_evidence(args, _delta(state, files)))
+        receipt["policy_sources"] = _review_sources(root, state)
     state.receipts[f"review {subject}"] = receipt
     _save(root, state)
     return 0
@@ -670,8 +768,7 @@ def _report(root: Path, state: Record, outcome: str, reason: str) -> str:
 
 
 def _resolve(root: Path, state: Record, item: str, reason: str) -> int:
-    manual = item == "manual" or item.startswith("manual-")
-    if not manual or not reason.strip() or item not in state.failed | state.blocked:
+    if not _resolvable(state, item) or not reason.strip():
         raise ValueError("Identify an open manual finding and its resolution")
     if _remaining(root, state, _snapshot(root)) != ["review requirements"]:
         raise ValueError("Rerun all mandatory checks before resolving a finding")
@@ -679,6 +776,19 @@ def _resolve(root: Path, state: Record, item: str, reason: str) -> int:
     state.resolved[item] = f"{finding} -> {reason.strip()}"
     _save(root, state)
     return 0
+
+
+def _resolvable(state: Record, item: str) -> bool:
+    if item == "manual" or item.startswith("manual-"):
+        return item in state.failed | state.blocked
+    # Earlier recorders made a selection error into a persistent, impossible gate.
+    return (
+        item == "related"
+        and state.kind == "change"
+        and not state.node
+        and item not in state.receipts
+        and state.blocked.get(item) == "related: Run the related test file or its directory"
+    )
 
 
 def _raise_if_invalid_suite(paths: list[str]) -> None:
@@ -698,8 +808,7 @@ def _begin(root: Path, args: argparse.Namespace) -> int:
     if previous and not args.replace:
         if (previous.owner, previous.kind, previous.suite) != (_identity(), args.kind, args.suite):
             raise ValueError("Active task. Inspect status, join it or explicitly replace it")
-        sys.stdout.write(previous.nonce + "\n")
-        return 0
+        return _show_task(previous)
     _raise_if_invalid_suite(args.suite)
     state = Record(
         args.kind,
@@ -708,13 +817,41 @@ def _begin(root: Path, args: argparse.Namespace) -> int:
         _snapshot(root),
         owner=_identity(),
         suite=args.suite,
+        checkout=task_lifecycle.checkout_identity(root),
     )
     state.baseline_findings = debt(root, state.base)
     if previous:
         _archive(root, previous, args.replace)
     _save(root, state)
+    return _show_task(state)
+
+
+def _show_task(state: Record) -> int:
     sys.stdout.write(state.nonce + "\n")
+    sys.stderr.write("Applicable verification commands: " + json.dumps(_commands(state)) + "\n")
     return 0
+
+
+def _commands(state: Record) -> dict[str, str]:
+    commands = {
+        "test": "pytest <focused test>",
+        "format": "ruff format --check <changed scope>",
+        "lint": "ruff check --no-fix <changed scope>",
+        "mypy": "mypy <changed scope>",
+        "basedpyright": "basedpyright",
+        "review requirements": "review requirements --scope TEXT --requirement ID=REF --reason WHY",
+    }
+    if state.kind in {"fix", "feature"}:
+        node = state.node or "<single pytest node>"
+        commands["red"] = commands["test"] = f"pytest -q {node}"
+        commands["review red"] = "review red --report REF --reason WHY"
+        commands["related"] = f"pytest -q {node.split('::')[0]} or its directory"
+    if state.suite:
+        commands["suite"] = "pytest -q " + shlex.join(state.suite)
+    if state.kind == "feature" or "mutation" in state.receipts:
+        commands["mutation"] = "make mutation or mutmut run <target>"
+        commands["review mutation"] = "review mutation --reason WHY"
+    return commands
 
 
 def _archive(root: Path, previous: Record, expected: str) -> None:
@@ -722,16 +859,49 @@ def _archive(root: Path, previous: Record, expected: str) -> None:
         raise ValueError("Wrong task or unresolved findings. Preserve the record")
     if _git(root, "status", "--porcelain"):
         raise ValueError("Use a clean checkout when changing tasks")
-    path = _record_path(root)
-    archive = path.parent / "history"
-    archive.mkdir(mode=0o700, exist_ok=True)
-    destination = archive / f"{previous.nonce}.json"
-    if destination.exists() and json.loads(destination.read_text(encoding="utf-8")) == asdict(
-        previous
+    _ensure_idle(root, previous.nonce)
+    _write_archive(root, previous)
+
+
+def _write_archive(root: Path, state: Record) -> None:
+    destination = task_lifecycle.archive_path(_record_path(root).parent, state.nonce)
+    task_lifecycle.write_snapshot(destination, json.dumps(asdict(state)).encode())
+
+
+def _ensure_idle(root: Path, task: str) -> None:
+    if pending_calls(root, task):
+        raise ValueError("Finish outstanding tool calls before releasing this checkout")
+
+
+def _close(root: Path, task: str) -> int:
+    active = _read(root)
+    if not active or active.nonce != task:
+        return _confirm_closed(root, task)
+    if active.owner != _identity() or not active.checkout:
+        raise ValueError("Only the owner of a verified checkout can close the task")
+    _ensure_idle(root, task)
+    files = _snapshot(root)
+    if _inspect_change(root, active, files).outcome != "PASSED":
+        raise ValueError("Close requires current passing checks and completed reviews")
+    closed = replace(active, closed_digest=_digest(root, files))
+    _write_archive(root, closed)
+    _record_path(root).unlink()
+    return 0
+
+
+def _confirm_closed(root: Path, task: str) -> int:
+    path = task_lifecycle.archive_path(_record_path(root).parent, task)
+    if not path.is_file():
+        raise ValueError("Unknown task. Inspect the active task before closing.")
+    archived = _read_record(path)
+    if (
+        archived.nonce != task
+        or archived.owner != _identity()
+        or not archived.closed_digest
+        or archived.checkout != task_lifecycle.checkout_identity(root)
     ):
-        return
-    with destination.open("x", encoding="utf-8") as stream:
-        json.dump(asdict(previous), stream)
+        raise ValueError("Only the original owner can confirm a closed task")
+    return 0
 
 
 def _owned_record(root: Path) -> Record:
@@ -746,7 +916,12 @@ def _owned_record(root: Path) -> Record:
 def _act(root: Path, args: argparse.Namespace) -> int:
     if args.action == "begin":
         return _begin(root, args)
-    current = _owned_record(root)
+    if args.action == "close":
+        return _close(root, args.task)
+    return _record_action(root, _owned_record(root), args)
+
+
+def _record_action(root: Path, current: Record, args: argparse.Namespace) -> int:
     if args.action == "report":
         item = _report(root, current, args.outcome, args.reason)
         sys.stdout.write(item + "\n")
@@ -765,6 +940,8 @@ def main(argv: list[str] | None = None) -> int:
     begin.add_argument("kind", choices=MODES)
     begin.add_argument("--replace", metavar="PREVIOUS_TASK")
     begin.add_argument("--suite", action="append", default=[])
+    close = actions.add_parser("close")
+    close.add_argument("--task", required=True)
     run = actions.add_parser("run")
     run.add_argument("gate", choices=sorted(COMMANDS))
     run.add_argument("command", nargs=argparse.REMAINDER)
@@ -786,30 +963,46 @@ def main(argv: list[str] | None = None) -> int:
     root = Path.cwd().resolve()
     try:
         if args.action == "status":
-            result = status(root)
+            active, result = _current_status(root, None)
             sys.stdout.write(
                 json.dumps(
                     {
                         "outcome": result.outcome,
-                        "task": token(root),
-                        "base": base(root),
+                        "task": active.nonce if active else "",
+                        "base": active.base if active else "",
+                        "state": _task_state(active, result),
+                        "kind": active.kind if active else "",
+                        "commands": _commands(active) if active else {},
                         **asdict(result),
                     }
                 )
                 + "\n"
             )
             return int(result.outcome != "PASSED")
-        path = _record_path(root)
-        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        with path.with_suffix(".lock").open("a", encoding="utf-8") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            return _act(root, args)
+        if args.action in {"begin", "close"}:
+            with observation_lock(root):
+                return _locked_action(root, args)
+        return _locked_action(root, args)
     except BlockingIOError:
         sys.stderr.write("A verification command is in progress. Run commands serially." + "\n")
         return 1
     except READ_ERRORS as error:
         sys.stderr.write(f"Verification unavailable: {error}" + "\n")
         return 1
+
+
+def _task_state(active: Record | None, result: Verification) -> str:
+    if "verification unavailable" in result.pending:
+        return "unavailable"
+    return "active" if active else "idle"
+
+
+def _locked_action(root: Path, args: argparse.Namespace) -> int:
+    path = _record_path(root)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with path.with_suffix(".lock").open("a", encoding="utf-8") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return _act(root, args)
 
 
 if __name__ == "__main__":
