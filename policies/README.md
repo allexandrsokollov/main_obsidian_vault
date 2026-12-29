@@ -281,7 +281,7 @@ temporary directory is cleaned up.
 | SubagentStart | Resolve stored parent route IDs against current notes. Confirm assignment-specific scope separately. |
 | PreToolUse | Validate Python writer assignments at spawn. For previewable Python patches, check checkout, owner, baseline, reviewed RED and new syntax-tree or suppression findings. Reject common direct GitHub and GitLab approval, merge and automatic merge commands. |
 | PostToolUse | Recheck observed Python changes from patch and shell calls. A shell write already happened. Return corrective feedback. |
-| Stop and SubagentStop | Recheck the observed task and request one corrective pass for new or changed gaps. Recheck explicit verification requests and completion claims even after a notice. |
+| Stop and SubagentStop | Recheck the observed task and request one corrective pass for new or changed gaps. Recheck explicit verification, delivery requests and completion claims even after a notice. |
 
 The owner receives a compact summary of failures, blockers and pending checks.
 Repeated reasons share a count. Missing checkouts are named for historical
@@ -289,10 +289,17 @@ review. Run `vault_check.py status` in each available checkout to inspect
 the full findings. An unresolved task still requires an accurate `FAILED`
 or `BLOCKED` report when handing off the work.
 
-An ordinary follow-up can finish quietly when the same actor has already
-seen the same findings on the same inputs. The notification cache holds
-only digests of the evidence and turn identifiers. An unrelated reader can
-finish a review without inheriting the owner's verdict. An observed writer
+For a potentially unrelated prompt, the hook performs an extra read-only
+scan of the actor's tracked checkouts to compare their evidence at Stop.
+An unrelated turn can finish quietly on its first reply when the same
+actor's findings and checked inputs already existed at prompt submission
+and remain unchanged at Stop. This includes a known unavailable checkout.
+New findings, changed inputs and newly tracked checkouts require review.
+Without a matching turn or reliable evidence, the usual Stop check applies.
+An ordinary follow-up can still finish quietly after an identical notice.
+The notification cache holds only digests of the evidence and turn
+identifiers. An unrelated reader can finish a review without inheriting
+the owner's verdict. An observed writer
 remains responsible for its own findings. A request to verify the work or
 claim of project completion checks the full result. Language matching is
 best effort. The one-retry limit prevents an endless correction loop.

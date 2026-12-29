@@ -177,10 +177,8 @@ class HookTests(unittest.TestCase):
         moved.rename(self.repo)
         assert self.hook("Stop", turn_id="restored", last_assistant_message=message) == first
 
-    def test_multiple_checkouts_share_a_compact_notice_that_names_missing_paths(self) -> None:
-        self.begin("change")
-        self.report_failure("Mypy failed")
-        second = self.repo / "contracts"
+    def begin_checkout(self, name: str) -> Path:
+        second = self.repo / name
         subprocess.run(["git", "clone", "-q", str(self.repo), str(second)], check=True)
         subprocess.run(
             [sys.executable, "-B", str(SCRIPTS / "vault_check.py"), "begin", "change"],
@@ -189,6 +187,12 @@ class HookTests(unittest.TestCase):
             capture_output=True,
             check=True,
         )
+        return second
+
+    def test_multiple_checkouts_share_a_compact_notice_that_names_missing_paths(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        second = self.begin_checkout("contracts")
         second.rename(self.home / "missing")
         first = self.hook("Stop", last_assistant_message="Here is the review.")
         assert first.get("decision") == "block"
@@ -199,6 +203,120 @@ class HookTests(unittest.TestCase):
         assert "Pending" in summary
         assert len(summary) < 600
         assert self.hook("Stop", turn_id="later", last_assistant_message="Review complete") == {}
+
+    def test_first_unrelated_turn_preserves_existing_failure_without_interrupting(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        second = self.begin_checkout("old-checkout")
+        second.rename(self.home / "missing")
+        records = Path(self.env["CODEX_HOME"]) / "vault-checks"
+        before = {path: path.read_bytes() for path in records.glob("*.json")}
+
+        self.hook(
+            "UserPromptSubmit", turn_id="dev2", prompt="Continue dev2 acceptance through the UI"
+        )
+        result = self.hook(
+            "Stop",
+            turn_id="dev2",
+            last_assistant_message="The live environment still needs review.",
+        )
+
+        assert result == {}
+        assert {path: path.read_bytes() for path in records.glob("*.json")} == before
+        status = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "vault_check.py"), "status"],
+            cwd=self.repo,
+            env=self.env,
+            capture_output=True,
+            text=True,
+        )
+        assert status.returncode == 1
+        assert json.loads(status.stdout)["outcome"] == "FAILED"
+
+    def test_unrelated_turn_ignores_gaps_added_after_the_previous_stop(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        reply = "The browser is ready for authentication."
+        assert self.hook("Stop", last_assistant_message=reply).get("decision") == "block"
+        self.report_failure("An older check failed")
+        self.begin_checkout("old-checkout").rename(self.home / "missing")
+        self.hook("UserPromptSubmit", turn_id="ui", prompt="Go to the UI. I will authenticate.")
+
+        assert self.hook("Stop", turn_id="ui", last_assistant_message=reply) == {}
+
+    def test_new_findings_and_edits_during_unrelated_turn_still_block(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        reply = "The browser is ready."
+        self.hook("UserPromptSubmit", turn_id="edit", prompt="Open the browser")
+        (self.repo / "notes.md").write_text("New verification input")
+        edited = self.hook("Stop", turn_id="edit", last_assistant_message=reply)
+        assert edited.get("decision") == "block"
+        assert "Mypy failed" in str(edited["reason"])
+
+        self.hook("UserPromptSubmit", turn_id="failure", prompt="Open the browser")
+        self.report_failure("A new check failed")
+        failed = self.hook("Stop", turn_id="failure", last_assistant_message=reply)
+        assert failed.get("decision") == "block"
+        assert "A new check failed" in str(failed["reason"])
+
+    def test_new_checkout_during_unrelated_turn_still_requires_verification(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        self.hook("UserPromptSubmit", turn_id="ui", prompt="Open the browser")
+        self.begin_checkout("new-checkout")
+
+        result = self.hook("Stop", turn_id="ui", last_assistant_message="The browser is ready.")
+        assert result.get("decision") == "block"
+        assert "new-checkout (BLOCKED)" in str(result["reason"])
+
+    def test_turn_change_back_to_an_older_warning_still_blocks(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        reply = "Here is the update."
+        first = self.hook("Stop", last_assistant_message=reply)
+        assert first.get("decision") == "block"
+        notes = self.repo / "notes.md"
+        notes.write_text("Changed between turns")
+        self.hook("UserPromptSubmit", turn_id="ui", prompt="Open the browser")
+        notes.unlink()
+
+        assert self.hook("Stop", turn_id="ui", last_assistant_message=reply) == first
+
+    def test_first_turn_verification_delivery_and_success_still_block(self) -> None:
+        cases = (
+            ("verify all checks", "Here is the update."),
+            ("Verify it", "Here is the update."),
+            ("Please validate the changes", "Here is the update."),
+            ("push the branch", "Here is the update."),
+            ("Ship this change", "Here is the update."),
+            ("Open the browser", "All mandatory checks passed."),
+            ("Fix Python tests", "Here is the update."),
+        )
+        for index, (prompt, reply) in enumerate(cases):
+            with self.subTest(prompt=prompt):
+                self.env["CODEX_HOME"] = str(self.home / str(index))
+                self.begin("change")
+                self.report_failure("Mypy failed")
+                self.hook("UserPromptSubmit", prompt=prompt)
+                result = self.hook("Stop", last_assistant_message=reply)
+                assert result.get("decision") == "block"
+                assert "Mypy failed" in str(result["reason"])
+
+    def test_turn_evidence_requires_matching_prompt_and_readable_state(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        self.hook("UserPromptSubmit", turn_id="ui", prompt="Open the browser")
+        reply = "The browser is ready."
+        stale = self.hook("Stop", turn_id="other", last_assistant_message=reply)
+        assert stale.get("decision") == "block"
+
+        self.hook("UserPromptSubmit", turn_id="next", prompt="Open the browser")
+        record = next((Path(self.env["CODEX_HOME"]) / "vault-checks").glob("*.json"))
+        record.write_text("invalid")
+        broken = self.hook("Stop", turn_id="next", last_assistant_message=reply)
+        assert broken.get("decision") == "block"
+        assert "Check task identity and history" in str(broken["reason"])
 
     def test_foreign_reader_can_finish_but_cannot_claim_success_or_edit_unassigned(self) -> None:
         self.begin("change")
