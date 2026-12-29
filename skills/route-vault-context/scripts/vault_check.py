@@ -345,8 +345,8 @@ def changed_inputs(root: Path) -> list[Path]:
         return []
 
 
-def _remaining(root: Path, state: Record, files: dict[str, str]) -> list[str]:
-    key = _digest(root, files)
+def _remaining(root: Path, state: Record, files: dict[str, str], *, key: str = "") -> list[str]:
+    key = key or _digest(root, files)
     gates: list[str] = list(REQUIRED)
     if state.kind in {"fix", "feature"}:
         gates.append("related")
@@ -382,10 +382,11 @@ def pending(root: Path) -> list[str]:
         return ["verification unavailable"]
 
 
-def _inspect_change(root: Path, state: Record, files: dict[str, str]) -> Verification:
+def _inspect_change(root: Path, state: Record, files: dict[str, str]) -> tuple[Verification, str]:
+    key = _digest(root, files)
     paths = [root / name for name in _delta(state, files)]
     result = Verification(
-        pending=_remaining(root, state, files),
+        pending=_remaining(root, state, files, key=key),
         failed=list(state.failed.values()),
         blocked=list(state.blocked.values()),
     )
@@ -394,23 +395,35 @@ def _inspect_change(root: Path, state: Record, files: dict[str, str]) -> Verific
     for issue in findings(root, paths, state.base, state.baseline_findings):
         target = result.blocked if ": check unavailable" in issue else result.issues
         target.append(issue)
-    return result
+    return result, key
 
 
 def status(root: Path, *, expected_task: str | None = None) -> Verification:
     return _current_status(root, expected_task)[1]
 
 
-def _current_status(root: Path, expected_task: str | None) -> tuple[Record | None, Verification]:
+def verification_snapshot(root: Path, *, expected_task: str) -> tuple[Verification, str]:
+    """Identify the checked inputs and failed invocations without another checkout scan."""
+    state, result, key = _current_status(root, expected_task)
+    if state is None:
+        return result, ""
+    evidence = json.dumps([key, sorted(state.failed)])
+    return result, hashlib.sha256(evidence.encode()).hexdigest()
+
+
+def _current_status(
+    root: Path, expected_task: str | None
+) -> tuple[Record | None, Verification, str]:
     try:
         state = _read(root)
         if expected_task is not None and expected_task != (state.nonce if state else ""):
-            return None, Verification(["task identity changed"])
+            return None, Verification(["task identity changed"]), ""
         if not state:
-            return None, Verification(["begin"])
-        return state, _inspect_change(root, state, _snapshot(root.resolve()))
+            return None, Verification(["begin"]), ""
+        result, key = _inspect_change(root, state, _snapshot(root.resolve()))
+        return state, result, key
     except READ_ERRORS as error:
-        return None, Verification(["verification unavailable"], blocked=[type(error).__name__])
+        return None, Verification(["verification unavailable"], blocked=[type(error).__name__]), ""
 
 
 def revision(root: Path) -> str:
@@ -720,7 +733,7 @@ def _review(root: Path, state: Record, args: argparse.Namespace) -> int:
 
 
 def _confirm_requirements(root: Path, state: Record, files: dict[str, str]) -> None:
-    result = _inspect_change(root, state, files)
+    result, _ = _inspect_change(root, state, files)
     if result.pending != ["review requirements"] or result.issues:
         raise ValueError("Resolve violations and rerun all mandatory checks before review")
     if result.failed or result.blocked:
@@ -881,9 +894,10 @@ def _close(root: Path, task: str) -> int:
         raise ValueError("Only the owner of a verified checkout can close the task")
     _ensure_idle(root, task)
     files = _snapshot(root)
-    if _inspect_change(root, active, files).outcome != "PASSED":
+    result, key = _inspect_change(root, active, files)
+    if result.outcome != "PASSED":
         raise ValueError("Close requires current passing checks and completed reviews")
-    closed = replace(active, closed_digest=_digest(root, files))
+    closed = replace(active, closed_digest=key)
     _write_archive(root, closed)
     _record_path(root).unlink()
     return 0
@@ -963,7 +977,7 @@ def main(argv: list[str] | None = None) -> int:
     root = Path.cwd().resolve()
     try:
         if args.action == "status":
-            active, result = _current_status(root, None)
+            active, result, _ = _current_status(root, None)
             sys.stdout.write(
                 json.dumps(
                     {

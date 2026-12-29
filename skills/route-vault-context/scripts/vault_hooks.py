@@ -17,7 +17,7 @@ if __name__ == "__main__" and sys.flags.isolated:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from assignments import permitted, validate_spawn
-from check_commands import masks_check_failure, reports_unsuccessful_end, shell_segments
+from check_commands import masks_check_failure, shell_segments
 from hook_observation import (
     Call,
     Changes,
@@ -37,6 +37,7 @@ from policy_diff import findings, git
 from python_rules import violations
 from quality_gates import Verification
 from route_guidance import assignment_guidance, guidance, target_guidance
+from stop_feedback import Gap, feedback, is_acceptance, remember_request
 import vault_check
 from vault_core import VaultError
 from worktree_scope import WorktreeScopeError, linked_checkout
@@ -363,36 +364,28 @@ def observe(hook: Hook, roots: set[Path], tool: ToolCall) -> Response:
     return hook.additional("\n".join(issues[:6]))
 
 
-def _quality_gap(hook: Hook, marker: Path, message: str) -> tuple[str, str]:
+def _quality_gap(hook: Hook, marker: Path, *, acceptance: bool) -> Gap | None:
     try:
         root = vault_check.marker_root(marker)
-        task = vault_check.marker_task(marker, root)
+    except (OSError, ValueError):
+        return Gap(None, marker.name, Verification([], blocked=["Check task identity and history"]))
+    try:
+        return _checkout_gap(hook, root, marker, acceptance=acceptance)
     except (OSError, ValueError, subprocess.SubprocessError):
-        return "BLOCKED", "Check the task identity and checkout history."
+        reason = "Checkout unavailable" if not root.is_dir() else "Check task identity and history"
+        return Gap(root, marker.name, Verification([], blocked=[reason]))
+
+
+def _checkout_gap(hook: Hook, root: Path, marker: Path, *, acceptance: bool) -> Gap | None:
+    task = vault_check.marker_task(marker, root)
     if task is None:
-        return "PASSED", ""
+        return None
     if hook.checkout(root) != root:
-        return "BLOCKED", "A changed checkout is no longer available."
-    result = vault_check.status(root, expected_task=task)
-    if hook.event == "SubagentStop" and task and not vault_check.owns(root, hook.actor):
-        return _worker_gap(hook, root, task, result, message)
-    return _describe_gap(root, result)
-
-
-def _describe_gap(root: Path, result: Verification) -> tuple[str, str]:
-    details = ", ".join(result.issues[:4] + result.failed + result.blocked + result.pending)
-    return result.outcome, f"{root.name}: {result.outcome}: {details}"
-
-
-def _worker_gap(
-    hook: Hook, root: Path, task: str, result: Verification, message: str
-) -> tuple[str, str]:
-    scoped = _worker_findings(root, task, hook.actor, result)
-    if scoped.outcome != "PASSED":
-        return _describe_gap(root, scoped)
-    if result.outcome != "PASSED" and _claims_project_success(message):
-        return _describe_gap(root, result)
-    return "PASSED", ""
+        return Gap(root, task, Verification([], blocked=["Checkout unavailable"]))
+    result, revision = vault_check.verification_snapshot(root, expected_task=task)
+    if task and revision and not acceptance and not vault_check.owns(root, hook.actor):
+        result = _worker_findings(root, task, hook.actor, result)
+    return Gap(root, task, result, revision) if result.outcome != "PASSED" else None
 
 
 def _worker_findings(root: Path, task: str, actor: str, result: Verification) -> Verification:
@@ -408,65 +401,18 @@ def _worker_findings(root: Path, task: str, actor: str, result: Verification) ->
     )
 
 
-def _claims_project_success(message: str) -> bool:
-    return bool(
-        re.search(
-            r"\b(?:all (?:mandatory |required )?checks passed|ready to merge|overall passed)\b",
-            message,
-            re.IGNORECASE,
-        )
-    )
-
-
-def _mentions_failure(message: str, gap: str) -> bool:
-    detail = gap.partition(": FAILED: ")[2].partition(", ")[0].casefold()
-    first = detail.partition(":")[0]
-    if first.endswith((".py", ".pyi")):
-        return Path(first).name in message or detail.split(": ")[1].split(":")[0] in message
-    if first.startswith("manual-"):
-        item, _, reason = detail.partition(" ")
-        return item in message or bool(reason and reason in message)
-    return bool(first and re.search(r"\b" + re.escape(first.split()[0]) + r"\b", message))
-
-
-def _accurate_report(message: str, outcome: str, results: list[tuple[str, str]]) -> bool:
-    if not reports_unsuccessful_end(message):
-        return False
-    if not message.lstrip("* \t\r\n").upper().startswith(outcome):
-        return False
-    success = r"\b(?:all (?:mandatory |required )?checks passed|ready to merge|overall passed)\b"
-    if re.search(success, message, re.IGNORECASE):
-        return False
-    return all(
-        _mentions_failure(message.casefold(), detail)
-        for status, detail in results
-        if status == "FAILED"
-    )
-
-
 def finish(hook: Hook, message: dict[str, object]) -> Response:
     if not hook.state.is_dir():
         return {}
-    results = [
-        _quality_gap(hook, marker, str(message.get("last_assistant_message", "")))
+    acceptance = is_acceptance(hook.state, message)
+    gaps = [
+        gap
         for marker in sorted(hook.state.iterdir())
         if not marker.name.startswith("tool-")
+        and (gap := _quality_gap(hook, marker, acceptance=acceptance))
     ]
-    gaps = [text for status, text in results if status != "PASSED"]
-    if not gaps or message.get("stop_hook_active"):
-        return {}
-    outcome = "FAILED" if any(s == "FAILED" for s, _ in results) else "BLOCKED"
-    if _accurate_report(str(message.get("last_assistant_message", "")), outcome, results):
-        return {}
-    return {
-        "decision": "block",
-        "reason": f"QUALITY-001: {outcome}. "
-        + "\n".join(gaps)[:1800]
-        + (
-            "\nResolve the failures and rerun mandatory checks. If stopping, start with "
-            f"{outcome} and report causes and gaps. Respect user pauses and read-only work."
-        ),
-    }
+    reason = feedback(hook.state, gaps, message, acceptance=acceptance)
+    return {"decision": "block", "reason": reason} if reason else {}
 
 
 def _pre_shell(command: str) -> Response:
@@ -522,6 +468,8 @@ def _targets_scope(hook: Hook, message: dict[str, object]) -> bool:
 
 
 def _guidance(hook: Hook, message: dict[str, object], vault: Path) -> Response:
+    if hook.event == "UserPromptSubmit":
+        remember_request(hook.state, message.get("turn_id"), str(message.get("prompt", "")))
     if not (vault / "00 Maps/Codex Instruction Map.md").is_file():
         return {
             "systemMessage": "Vault unavailable. Report the missing source before using memory."

@@ -85,6 +85,251 @@ class HookTests(unittest.TestCase):
             check=True,
         )
 
+    def test_unchanged_failure_stays_quiet_on_followup_but_blocks_false_success(self) -> None:
+        self.begin("change")
+        recorder = [sys.executable, "-B", str(SCRIPTS / "vault_check.py")]
+        subprocess.run(
+            [*recorder, "report", "failed", "--reason", "Mypy failed"],
+            env=self.env,
+            cwd=self.repo,
+            capture_output=True,
+            check=True,
+        )
+        first = self.hook("Stop", last_assistant_message="Here is the review.")
+        assert first.get("decision") == "block"
+        assert "Mypy failed" in str(first["reason"])
+
+        followup = self.hook(
+            "Stop", turn_id="later", last_assistant_message="The handler returns a list."
+        )
+        assert followup == {}
+        claim = self.hook("Stop", turn_id="delivery", last_assistant_message="PASSED")
+        assert claim.get("decision") == "block"
+        status = subprocess.run(
+            [*recorder, "status"], env=self.env, cwd=self.repo, capture_output=True, text=True
+        )
+        assert status.returncode == 1
+        assert json.loads(status.stdout)["outcome"] == "FAILED"
+
+    def report_failure(self, reason: str) -> None:
+        subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(SCRIPTS / "vault_check.py"),
+                "report",
+                "failed",
+                "--reason",
+                reason,
+            ],
+            env=self.env,
+            cwd=self.repo,
+            capture_output=True,
+            check=True,
+        )
+
+    def test_changed_inputs_repeat_notice_even_with_same_pending_checks(self) -> None:
+        self.begin("change")
+        message = "The handler returns a list."
+        first = self.hook("Stop", last_assistant_message=message)
+        assert first.get("decision") == "block"
+        assert self.hook("Stop", turn_id="later", last_assistant_message=message) == {}
+        (self.repo / "notes.md").write_text("New verification input")
+        changed = self.hook("Stop", turn_id="edited", last_assistant_message=message)
+        assert changed == first
+
+    def test_grouped_failures_preserve_pending_checks_and_detect_new_findings(self) -> None:
+        self.begin("change")
+        reasons = ["Check ownership of shell edits outside the assigned files."] * 30
+        reasons.extend(["mypy failed (exit 1)", "mypy failed (exit 1)"])
+        for reason in reasons:
+            self.report_failure(reason)
+        message = "Here is the review."
+        first = self.hook("Stop", last_assistant_message=message)
+        assert first.get("decision") == "block"
+        summary = str(first["reason"])
+        assert summary.count("ownership") == 1
+        assert "30" in summary
+        assert summary.count("mypy failed") == 1
+        assert "Pending" in summary
+        assert "review requirements" in summary
+        assert "vault_check.py status" in summary
+        assert "manual-" not in summary
+        assert len(summary) < 650
+        assert self.hook("Stop", turn_id="later", last_assistant_message=message) == {}
+
+        self.report_failure("New failure after the original cutoff")
+        changed = self.hook("Stop", turn_id="changed", last_assistant_message=message)
+        assert changed.get("decision") == "block"
+        assert "New failure after the original cutoff" in str(changed["reason"])
+
+    def test_missing_checkout_is_named_and_reappearing_worktree_is_rechecked(self) -> None:
+        self.begin("change")
+        message = "Here is the review."
+        first = self.hook("Stop", last_assistant_message=message)
+        assert first.get("decision") == "block"
+        moved = self.repo.rename(self.home / "moved")
+        missing = self.hook("Stop", turn_id="missing", last_assistant_message=message)
+        assert missing.get("decision") == "block"
+        assert "workspace" in str(missing["reason"])
+        assert "BLOCKED" in str(missing["reason"])
+        assert self.hook("Stop", turn_id="review", last_assistant_message=message) == {}
+        moved.rename(self.repo)
+        assert self.hook("Stop", turn_id="restored", last_assistant_message=message) == first
+
+    def test_multiple_checkouts_share_a_compact_notice_that_names_missing_paths(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        second = self.repo / "contracts"
+        subprocess.run(["git", "clone", "-q", str(self.repo), str(second)], check=True)
+        subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "vault_check.py"), "begin", "change"],
+            env=self.env,
+            cwd=second,
+            capture_output=True,
+            check=True,
+        )
+        second.rename(self.home / "missing")
+        first = self.hook("Stop", last_assistant_message="Here is the review.")
+        assert first.get("decision") == "block"
+        summary = str(first["reason"])
+        assert "workspace (FAILED)" in summary
+        assert "Unavailable: contracts" in summary
+        assert "Mypy failed" in summary
+        assert "Pending" in summary
+        assert len(summary) < 600
+        assert self.hook("Stop", turn_id="later", last_assistant_message="Review complete") == {}
+
+    def test_foreign_reader_can_finish_but_cannot_claim_success_or_edit_unassigned(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        reader = {
+            "session_id": "reader",
+            "tool_name": "Bash",
+            "tool_input": {"command": "git status --short"},
+            "tool_use_id": "read",
+        }
+        self.hook("PreToolUse", **reader)
+        subprocess.check_output(["git", "status", "--short"], cwd=self.repo)
+        self.hook("PostToolUse", **reader)
+        assert (
+            self.hook("Stop", session_id="reader", last_assistant_message="Review complete") == {}
+        )
+        claim = self.hook("Stop", session_id="reader", last_assistant_message="PASSED")
+        assert claim.get("decision") == "block"
+        assert "Mypy failed" in str(claim["reason"])
+
+        self.hook(
+            "UserPromptSubmit", session_id="reader", turn_id="verify", prompt="verify all checks"
+        )
+        review = self.hook(
+            "Stop", session_id="reader", turn_id="verify", last_assistant_message="Review complete"
+        )
+        assert review.get("decision") == "block"
+        assert "Mypy failed" in str(review["reason"])
+
+        writer = {**reader, "tool_input": {"command": "write"}, "tool_use_id": "write"}
+        self.hook("PreToolUse", **writer)
+        (self.repo / "other.py").write_text("value = 1\n")
+        self.hook("PostToolUse", **writer)
+        report = self.hook("Stop", session_id="reader", last_assistant_message="Review complete")
+        assert report.get("decision") == "block"
+        assert "ownership" in str(report["reason"])
+        assert "Mypy failed" not in str(report["reason"])
+
+    def test_unchanged_failure_blocks_explicit_delivery_but_allows_unrelated_questions(
+        self,
+    ) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        message = "Here is the review."
+        assert self.hook("Stop", last_assistant_message=message).get("decision") == "block"
+        self.hook("UserPromptSubmit", turn_id="question", prompt="Why did my push fail?")
+        assert self.hook("Stop", turn_id="question", last_assistant_message=message) == {}
+        for turn, prompt in (("delivery", "push the branch"), ("verify", "verify all checks")):
+            with self.subTest(prompt=prompt):
+                self.hook("UserPromptSubmit", turn_id=turn, prompt=prompt)
+                result = self.hook("Stop", turn_id=turn, last_assistant_message=message)
+                assert result.get("decision") == "block"
+                assert "Mypy failed" in str(result["reason"])
+        assert self.hook("Stop", turn_id="later", last_assistant_message=message) == {}
+
+    def test_success_claims_are_checked_again_after_a_notice(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        first = self.hook("Stop", last_assistant_message="Here is the review.")
+        assert first.get("decision") == "block"
+        for message in (
+            "Ready to merge",
+            "All mandatory checks passed",
+            "Task complete",
+            "Done.",
+            "Everything is green.",
+        ):
+            with self.subTest(message=message):
+                result = self.hook("Stop", turn_id="later", last_assistant_message=message)
+                assert result.get("decision") == "block"
+        assert self.hook("Stop", stop_hook_active=True, last_assistant_message="Done.") == {}
+
+    def test_neutral_reply_without_turn_id_and_negative_claim_can_finish(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        first = self.hook("Stop", turn_id=None, last_assistant_message="Review complete")
+        assert first.get("decision") == "block"
+        assert self.hook("Stop", turn_id=None, last_assistant_message="Review complete") == {}
+        assert self.hook("Stop", last_assistant_message="We are not ready to merge.") == {}
+
+    def test_unchanged_feedback_does_not_save_prompt_or_reply_text(self) -> None:
+        self.begin("change")
+        self.report_failure("Private failure details")
+        self.hook("UserPromptSubmit", prompt="Why did my push fail? Private request details")
+        self.hook("Stop", last_assistant_message="Private reply details")
+        state = Path(self.env["CODEX_HOME"]) / "vault-hook-state"
+        for path in state.rglob("*"):
+            if path.is_file():
+                assert b"Private" not in path.read_bytes()
+
+    def test_abbreviated_manual_reasons_can_be_reported_in_the_same_turn(self) -> None:
+        cases = (
+            (
+                "Check ownership of shell edits outside the assigned files.",
+                "Check shell edit ownership",
+            ),
+            (
+                "Production changes observed before the test-only RED review.",
+                "Edit before RED review",
+            ),
+        )
+        for reason, label in cases:
+            with self.subTest(label=label):
+                self.env["CODEX_HOME"] = str(self.home / label)
+                self.begin("change")
+                self.report_failure(reason)
+                first = self.hook("Stop", last_assistant_message="Here is the review.")
+                assert first.get("decision") == "block"
+                assert label in str(first["reason"])
+
+                report = self.hook("Stop", last_assistant_message=f"FAILED: {label}")
+
+                assert report == {}
+                wrong = self.hook("Stop", last_assistant_message="FAILED: another check failed")
+                assert wrong.get("decision") == "block"
+
+    def test_existing_checkout_excluded_from_scope_remains_blocked(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        original = self.repo
+        self.repo = self.home / "other"
+        self.repo.mkdir()
+        assert (original / ".git").is_dir()
+
+        response = self.hook("Stop", last_assistant_message="PASSED")
+
+        assert response.get("decision") == "block"
+        assert "workspace: BLOCKED" in str(response["reason"])
+        assert "Checkout unavailable" in str(response["reason"])
+        assert "Mypy failed" not in str(response["reason"])
+
     def test_unobserved_manual_failure_blocks_false_success(self) -> None:
         self.begin("change")
         subprocess.run(
