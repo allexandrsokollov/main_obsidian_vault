@@ -13,6 +13,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from hook_observation import Call, locked, start
 import vault_check as checks
 
 
@@ -37,7 +38,8 @@ class VerificationTest(unittest.TestCase):
         root = Path(sandbox).resolve() / "repo"
         root.mkdir()
         self.enterContext(contextlib.chdir(root))
-        self.enterContext(patch.dict(os.environ, {"CODEX_HOME": sandbox, "PYTHONPATH": ""}))
+        env = {"CODEX_HOME": sandbox, "PYTHONPATH": "", "CODEX_THREAD_ID": "owner"}
+        self.enterContext(patch.dict(os.environ, env))
         self.git("init", "-q")
         self.source.write_text("value = 0\n")
         self.git("add", ".")
@@ -335,6 +337,173 @@ class VerificationTest(unittest.TestCase):
         assert task != checks.token(self.root)
         history = self.root.parent / "vault-checks" / "history"
         assert json.loads((history / f"{task}.json").read_text())["nonce"] == task
+
+    def test_close_preserves_passed_evidence_across_independent_tasks(self) -> None:
+        assert self.cli("begin", "change") == 0
+        first = checks.token(self.root)
+        self.pass_required_checks()
+        assert self.requirements("Reviewed original counter") == 0
+        self.assert_status("PASSED")
+        assert self.cli("close", "--task", first) == 0
+        archive = self.root.parent / "vault-checks" / "history" / f"{first}.json"
+        evidence = archive.read_bytes()
+        assert json.loads(evidence)["nonce"] == first
+        assert self.cli("close", "--task", first) == 0
+        with patch.dict(os.environ, CODEX_THREAD_ID="another-owner"):
+            assert self.cli("begin", "fix") == 0
+            assert checks.token(self.root) != first
+            self.source.write_text("value = 3\n")
+            self.assert_status("BLOCKED", "red", "test")
+        assert archive.read_bytes() == evidence
+
+    def test_change_rejects_inapplicable_related_without_invalidating_receipts(self) -> None:
+        assert self.cli("begin", "change") == 0
+        self.pass_required_checks()
+        before = checks.status(self.root)
+        assert before.pending == ["review requirements"]
+        with patch.object(checks, "_run_tool") as runner:
+            assert self.cli("run", "related", "--", "pytest", "test_counter.py") != 0
+            runner.assert_not_called()
+        assert checks.status(self.root) == before
+        assert self.requirements("Reviewed changed scope") == 0
+        self.assert_status("PASSED")
+
+    def test_legacy_related_blocker_needs_evidence_and_explicit_resolution(self) -> None:
+        assert self.cli("begin", "change") == 0
+        path = next((self.root.parent / "vault-checks").glob("*.json"))
+        record = json.loads(path.read_bytes())
+        record["blocked"]["related"] = "related: Run the related test file or its directory"
+        path.write_text(json.dumps(record))
+        resolve = ("resolve", "related", "--reason", "No behavior change. Reviewed full scope.")
+        assert self.cli(*resolve) != 0
+        self.pass_required_checks()
+        self.assert_status("BLOCKED", "related")
+        assert self.cli(*resolve) == 0
+        self.assert_status("BLOCKED", "review requirements")
+        assert "related" in json.loads(path.read_bytes())["resolved"]
+        assert self.requirements("Reviewed changed scope") == 0
+        self.assert_status("PASSED")
+
+    def test_actual_related_failure_still_invalidates_confirmed_results(self) -> None:
+        assert self.cli("begin", "fix") == 0
+        self.test_file.write_text(
+            "from counter import value\n"
+            "def test_value() -> None:\n    assert value == 15\n"
+            "def test_limit() -> None:\n    assert value <= 10\n"
+        )
+        assert self.cli("run", "red", "--", *self.pytest) == 0
+        self.confirm_red()
+        self.source.write_text("value = 15\n")
+        assert self.cli("run", "test", "--", *self.pytest) == 0
+        assert "test" not in checks.pending(self.root)
+        assert self.cli("run", "related", "--", *self.pytest[:-1], self.test_file.name) != 0
+        self.assert_status("FAILED", "related failed")
+        assert "test" in checks.pending(self.root)
+        assert "red" not in checks.pending(self.root)
+
+    def test_close_requires_current_evidence_and_exact_owner(self) -> None:
+        assert self.cli("begin", "change") == 0
+        task = checks.token(self.root)
+        close = ("close", "--task", task)
+        assert self.cli(*close) != 0
+        self.pass_required_checks()
+        assert self.requirements("Reviewed original counter") == 0
+        with patch.dict(os.environ, CODEX_THREAD_ID="another-owner"):
+            assert self.cli(*close) != 0
+        assert self.cli("close", "--task", "0" * 32) != 0
+        self.source.write_text("value = 3\n")
+        assert self.cli(*close) != 0
+        self.assert_status("BLOCKED", "test")
+        assert checks.token(self.root) == task
+        assert not (self.root.parent / "vault-checks" / "history" / f"{task}.json").exists()
+
+    def test_recreated_checkout_cannot_reuse_previous_evidence(self) -> None:
+        checkout = self.root.parent / "worktree"
+        self.git("worktree", "add", "--detach", str(checkout))
+        with contextlib.chdir(checkout):
+            assert self.cli("begin", "change") == 0
+            self.pass_required_checks()
+            assert self.requirements("Reviewed original counter") == 0
+            self.assert_status("PASSED")
+        self.git("worktree", "remove", str(checkout))
+        self.git("worktree", "add", "--detach", str(checkout))
+        with contextlib.chdir(checkout):
+            self.assert_status("BLOCKED", "verification unavailable")
+
+    def test_close_waits_for_observations_and_recovers_interrupted_publication(self) -> None:
+        assert self.cli("begin", "change") == 0
+        self.pass_required_checks()
+        assert self.requirements("Reviewed original counter") == 0
+        task = checks.token(self.root)
+        call = Call(self.root, task, "reader", "review")
+        with locked(self.root):
+            start(call, {}, [], True)
+        self.assert_status("BLOCKED", "Outstanding tool calls")
+        assert self.cli("close", "--task", task) != 0
+        assert self.cli("begin", "fix", "--replace", task) != 0
+        call.path.unlink()
+        archive = self.root.parent / "vault-checks" / "history" / f"{task}.json"
+        with patch.object(Path, "unlink", side_effect=OSError("Interrupted release")):
+            assert self.cli("close", "--task", task) != 0
+        original = archive.read_bytes()
+        assert checks.token(self.root) == task
+        assert self.cli("close", "--task", task) == 0
+        assert archive.read_bytes() == original
+        assert checks.token(self.root) == ""
+
+    def test_close_keeps_unresolved_failure_visible(self) -> None:
+        assert self.cli("begin", "change") == 0
+        task = checks.token(self.root)
+        assert self.cli("report", "failed", "--reason", "Broken API") == 0
+        assert self.cli("close", "--task", task) != 0
+        self.assert_status("FAILED", "Broken API")
+        assert self.cli("begin", "change", "--replace", task) != 0
+        assert checks.token(self.root) == task
+
+    def test_legacy_owner_marker_retains_pending_work(self) -> None:
+        assert self.cli("begin", "change") == 0
+        state = self.root.parent / "vault-checks"
+        record = next(state.glob("*.json"))
+        data = json.loads(record.read_bytes())
+        data.pop("checkout")
+        data.pop("closed_digest")
+        record.write_text(json.dumps(data))
+        directory = checks.actor_directory(self.root.parent / "vault-hook-state", data["owner"])
+        marker = directory / record.stem
+        (directory / f"{record.stem}-{data['nonce']}").rename(marker)
+        assert checks.marker_root(marker) == self.root
+        assert checks.marker_task(marker, self.root) == data["nonce"]
+        self.assert_status("BLOCKED", "review requirements")
+
+    def test_requirements_are_bound_to_current_policy_sources(self) -> None:
+        assert self.cli("begin", "change") == 0
+        self.pass_required_checks()
+        with patch.object(checks, "policy_fingerprints", return_value={"Rule#Section": "first"}):
+            assert self.requirements("Reviewed the original rule") == 0
+            self.assert_status("PASSED")
+        self.assert_status("BLOCKED", "review requirements")
+        assert checks.pending(self.root) == ["review requirements"]
+        assert self.requirements("Reviewed current rules") == 0
+        with patch.object(checks, "policy_baseline", return_value={"Rule": "changed"}):
+            assert set(checks.REQUIRED) <= set(checks.pending(self.root))
+        self.assert_status("PASSED")
+
+    def test_mode_commands_preserve_task_stdout_and_exact_suite_paths(self) -> None:
+        output = io.StringIO()
+        messages = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(messages):
+            assert checks.main(["begin", "change", "--suite", "tests"]) == 0
+        assert output.getvalue() == checks.token(self.root) + "\n"
+        assert "pytest -q tests" in messages.getvalue()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            assert checks.main(["status"]) == 1
+        result = json.loads(output.getvalue())
+        assert result["state"] == "active"
+        assert result["kind"] == "change"
+        assert result["commands"]["suite"] == "pytest -q tests"
+        assert "related" not in result["commands"]
+        assert "red" not in result["commands"]
 
     def test_requirements_need_scope_requirements_and_test_review(self) -> None:
         assert self.cli("begin", "change") == 0

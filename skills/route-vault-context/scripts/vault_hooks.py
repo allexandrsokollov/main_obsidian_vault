@@ -18,11 +18,25 @@ if __name__ == "__main__" and sys.flags.isolated:
 
 from assignments import permitted, validate_spawn
 from check_commands import masks_check_failure, reports_unsuccessful_end, shell_segments
+from hook_observation import (
+    Call,
+    Changes,
+    concerns_worker,
+    finish as finish_call,
+    locked,
+    observed_issue,
+    remember_issue,
+    remember_observation,
+    review,
+    stale_call,
+    start,
+)
 from patch_preview import preview
 from policy_catalog import sync
 from policy_diff import findings, git
 from python_rules import violations
-from task_routes import replay, submit
+from quality_gates import Verification
+from route_guidance import assignment_guidance, guidance, target_guidance
 import vault_check
 from vault_core import VaultError
 from worktree_scope import WorktreeScopeError, linked_checkout
@@ -41,10 +55,14 @@ BEGIN = (
 )
 MANDATORY = (
     "QUALITY-001: Follow 10 Core/Workflow and Quality Gates.md#Mandatory acceptance. "
-    "Every mandatory rule and check must pass for the final revision. Fix every failure "
-    "and rerun all mandatory checks. Never weaken checks or conceal failures. "
-    "Never use comments to suppress type-checker or linter diagnostics. Report PASSED, "
-    "FAILED or BLOCKED as appropriate. Explain failures and unavailable checks before ending."
+    "Fix failures, rerun all mandatory checks on the final revision, never weaken or hide them. "
+    "Never use comments to suppress type-checker or linter diagnostics. "
+    "Report PASSED, FAILED or BLOCKED with evidence and gaps."
+)
+CHECKPOINT = (
+    "Before Python edits run vault_check.py begin once per checkout and task. "
+    "Fixes and features require test-only RED, report and review before implementation. "
+    "Owner verifies all gates and reviews. See policies/README.md for assignment and commands."
 )
 Response = dict[str, object]
 
@@ -73,10 +91,8 @@ class Hook:
             linked_checkout(path, self.scopes) is not None
         )
 
-    def remember(self, root: Path) -> None:
-        vault_check.remember_checkout(self.state.parent, self.actor, root)
-        if owner := vault_check.owner(root):
-            vault_check.remember_checkout(self.state.parent, owner, root)
+    def remember(self, root: Path, task: str) -> None:
+        vault_check.remember_checkout(self.state.parent, self.actor, root, expected_task=task)
 
     def additional(self, text: str) -> Response:
         if not text:
@@ -242,99 +258,164 @@ def _stamps(root: Path) -> dict[str, str]:
     }
 
 
-def _record_stamp(hook: Hook, root: Path, stamp: Path) -> None:
-    hook.state.mkdir(mode=0o700, parents=True, exist_ok=True)
-    stamp.write_text(json.dumps(_stamps(root)), encoding="ascii")
+def _record_issue(call: Call, reason: str, *, outcome: str = "failed") -> str:
+    if not call.task:
+        return reason
+    revision = vault_check.revision(call.root)
+    current = vault_check.status(call.root, expected_task=call.task)
+    previous = current.failed + current.blocked
+    if issue := observed_issue(call, revision, reason, previous):
+        remember_issue(call, issue)
+        return reason
+    item = vault_check.report_violation(call.root, call.task, reason, outcome=outcome)
+    if item:
+        remember_issue(call, item)
+        remember_observation(call, revision, reason, item)
+    return reason
 
 
-def _changed_since_call(root: Path, stamp: Path) -> list[Path]:
-    before = json.loads(stamp.read_text(encoding="ascii"))
-    stamp.unlink(missing_ok=True)
-    after = _stamps(root)
-    return [
-        root / name for name in before.keys() | after.keys() if before.get(name) != after.get(name)
-    ]
-
-
-def _scope_issues(hook: Hook, root: Path, paths: list[Path]) -> list[str]:
-    task = vault_check.token(root)
-    if not task:
+def _scope_issues(call: Call, paths: list[Path]) -> list[str]:
+    if not call.task or not paths:
         return []
-    if not vault_check.owns(root, hook.actor) and any(
-        not permitted(root, task, hook.actor, path) for path in paths
+    if not vault_check.owns(call.root, call.actor) and any(
+        not permitted(call.root, call.task, call.actor, path) for path in paths
     ):
-        reason = "Check ownership of shell edits outside the assigned files."
-    elif {"red", "review red"}.intersection(vault_check.pending(root)) and any(
-        not _test_path(path.relative_to(root)) for path in paths
+        return [_record_issue(call, "Check ownership of shell edits outside the assigned files.")]
+    if {"red", "review red"}.intersection(vault_check.pending(call.root)) and any(
+        not _test_path(path.relative_to(call.root)) for path in paths
     ):
-        reason = "Production changes observed before the test-only RED review."
-    else:
-        return []
-    vault_check.report_violation(root, task, reason)
-    return [reason]
+        return [_record_issue(call, "Production changes observed before the test-only RED review.")]
+    return []
 
 
 def _review_edits(hook: Hook, root: Path) -> list[str]:
     paths = vault_check.changed_inputs(root)
     if not paths:
         return []
-    hook.remember(root)
+    task = vault_check.token(root)
+    hook.remember(root, task)
     return _issues(root, paths, include_advice=True)
 
 
-def _review_recorded_call(hook: Hook, root: Path, stamp: Path) -> list[str]:
-    if not stamp.exists():
-        return _review_edits(hook, root)
-    paths = _changed_since_call(root, stamp)
-    if not paths:
+def _review_recorded_call(hook: Hook, call: Call) -> list[str]:
+    changes = review(call, _stamps(call.root))
+    if changes is None:
+        return _missing_observation(hook, call)
+    if not changes.paths and not changes.ambiguous:
+        finish_call(call)
         return []
-    hook.remember(root)
-    return _scope_issues(hook, root, paths) + _review_against_baseline(root)
+    hook.remember(call.root, call.task)
+    messages = _review_changes(call, changes)
+    finish_call(call)
+    return messages
 
 
-def _review_against_baseline(root: Path) -> list[str]:
-    if not vault_check.token(root):
-        return [
-            "Missing pre-edit baseline. Inspect the actual diff "
-            "with policy_diff.py. Do not claim an earlier RED."
-        ]
-    return _issues(root, vault_check.changed(root), include_advice=True)
+def _review_changes(call: Call, changes: Changes) -> list[str]:
+    messages = _scope_issues(call, changes.paths)
+    if changes.ambiguous:
+        reason = "Overlapping or unattributed changes require owner reconciliation."
+        messages.append(_record_issue(call, reason, outcome="blocked"))
+    if not call.task:
+        return ["Missing pre-edit baseline. Inspect the actual diff with policy_diff.py."]
+    findings = _issues(call.root, vault_check.changed(call.root), include_advice=True)
+    for path in changes.paths:
+        remember_issue(call, path.relative_to(call.root).as_posix())
+    return messages + findings
 
 
-def _stamp_path(hook: Hook, root: Path, call: str) -> Path:
-    key = hashlib.sha256((call + str(root)).encode()).hexdigest()
-    return hook.state / ("tool-" + key)
+def _missing_observation(hook: Hook, call: Call) -> list[str]:
+    if stale_call(call):
+        return ["The original tool call belongs to a different task. Review its history."]
+    if not call.task:
+        return _review_edits(hook, call.root)
+    if not vault_check.owns(call.root, call.actor) and not permitted(
+        call.root, call.task, call.actor, None
+    ):
+        return ["Missing tool observation. Confirm the task and checkout with the owner."]
+    hook.remember(call.root, call.task)
+    reason = "Missing pre-tool observation. Reconcile changes and rerun required checks."
+    return [_record_issue(call, reason, outcome="blocked")]
 
 
-def _observe_checkout(hook: Hook, root: Path, call: str) -> list[str]:
-    if not call:
+def _observe_checkout(hook: Hook, root: Path, tool: ToolCall) -> list[str]:
+    if not tool.identifier:
         return _review_edits(hook, root)
-    stamp = _stamp_path(hook, root, call)
-    if hook.event == "PreToolUse":
-        _record_stamp(hook, root, stamp)
-        return []
-    return _review_recorded_call(hook, root, stamp)
+    with locked(root):
+        call = Call(root, vault_check.token(root), hook.actor, tool.identifier)
+        if hook.event == "PreToolUse":
+            _start_observation(hook, call, tool)
+            return []
+        return _review_recorded_call(hook, call)
 
 
-def observe(hook: Hook, roots: set[Path], call: str) -> Response:
-    issues = [issue for root in roots for issue in _observe_checkout(hook, root, call)]
+def _start_observation(hook: Hook, call: Call, tool: ToolCall) -> None:
+    targets = [
+        p.relative_to(call.root).as_posix() for p in tool.targets if p.is_relative_to(call.root)
+    ]
+    if call.task:
+        hook.remember(call.root, call.task)
+    start(call, _stamps(call.root), targets, tool.read_only)
+
+
+def observe(hook: Hook, roots: set[Path], tool: ToolCall) -> Response:
+    issues = [issue for root in roots for issue in _observe_checkout(hook, root, tool)]
     issues.sort(key=lambda issue: ": PY-READ-001:" in issue)
     return hook.additional("\n".join(issues[:6]))
 
 
-def _quality_gap(hook: Hook, marker: Path) -> tuple[str, str]:
-    root = Path(marker.read_text(encoding="utf8")).resolve()
+def _quality_gap(hook: Hook, marker: Path, message: str) -> tuple[str, str]:
+    try:
+        root = vault_check.marker_root(marker)
+        task = vault_check.marker_task(marker, root)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return "BLOCKED", "Check the task identity and checkout history."
+    if task is None:
+        return "PASSED", ""
     if hook.checkout(root) != root:
         return "BLOCKED", "A changed checkout is no longer available."
-    result = vault_check.status(root)
-    if (
-        hook.event == "SubagentStop"
-        and permitted(root, vault_check.token(root), hook.actor, None)
-        and result.outcome == "BLOCKED"
-    ):
-        return "PASSED", ""
+    result = vault_check.status(root, expected_task=task)
+    if hook.event == "SubagentStop" and task and not vault_check.owns(root, hook.actor):
+        return _worker_gap(hook, root, task, result, message)
+    return _describe_gap(root, result)
+
+
+def _describe_gap(root: Path, result: Verification) -> tuple[str, str]:
     details = ", ".join(result.issues[:4] + result.failed + result.blocked + result.pending)
     return result.outcome, f"{root.name}: {result.outcome}: {details}"
+
+
+def _worker_gap(
+    hook: Hook, root: Path, task: str, result: Verification, message: str
+) -> tuple[str, str]:
+    scoped = _worker_findings(root, task, hook.actor, result)
+    if scoped.outcome != "PASSED":
+        return _describe_gap(root, scoped)
+    if result.outcome != "PASSED" and _claims_project_success(message):
+        return _describe_gap(root, result)
+    return "PASSED", ""
+
+
+def _worker_findings(root: Path, task: str, actor: str, result: Verification) -> Verification:
+    def belongs(item: str) -> bool:
+        key = item.partition(" ")[0].removesuffix(":")
+        return concerns_worker(root, task, actor, key)
+
+    return Verification(
+        pending=[],
+        issues=[item for item in result.issues if belongs(item)],
+        failed=[item for item in result.failed if belongs(item)],
+        blocked=[item for item in result.blocked if belongs(item)],
+    )
+
+
+def _claims_project_success(message: str) -> bool:
+    return bool(
+        re.search(
+            r"\b(?:all (?:mandatory |required )?checks passed|ready to merge|overall passed)\b",
+            message,
+            re.IGNORECASE,
+        )
+    )
 
 
 def _mentions_failure(message: str, gap: str) -> bool:
@@ -367,7 +448,7 @@ def finish(hook: Hook, message: dict[str, object]) -> Response:
     if not hook.state.is_dir():
         return {}
     results = [
-        _quality_gap(hook, marker)
+        _quality_gap(hook, marker, str(message.get("last_assistant_message", "")))
         for marker in sorted(hook.state.iterdir())
         if not marker.name.startswith("tool-")
     ]
@@ -441,29 +522,42 @@ def _targets_scope(hook: Hook, message: dict[str, object]) -> bool:
 
 
 def _guidance(hook: Hook, message: dict[str, object], vault: Path) -> Response:
-    event = hook.event
     if not (vault / "00 Maps/Codex Instruction Map.md").is_file():
         return {
-            "systemMessage": (
-                "Vault unavailable. Report the missing source before relying on memory."
-            )
+            "systemMessage": "Vault unavailable. Report the missing source before using memory."
         }
-    guidance = _task_guidance(hook, message, vault)
-    if not guidance:
+    selected = _task_guidance(hook, message, vault)
+    if not selected and hook.event == "UserPromptSubmit":
         return {}
-    if event == "SessionStart":
-        guidance = _catalog_warning(vault) + guidance
-    return hook.additional(f"Vault {vault}\n{MANDATORY}\n{BEGIN}\n{guidance}")
+    return hook.additional(_render_guidance(hook, vault, selected))
+
+
+def _render_guidance(hook: Hook, vault: Path, selected: str) -> str:
+    lines = [f"Vault {vault}", MANDATORY]
+    if hook.event == "SessionStart":
+        lines.append(_catalog_warning(vault).rstrip())
+    if hook.event != "UserPromptSubmit":
+        lines.append(
+            "Before codebase work read Workflow and Quality Gates, verify the graph and route "
+            "the task. Children inherit scope. Approval and merge remain human-only."
+        )
+    if hook.event != "UserPromptSubmit" or "Python Guidelines Context Map.md" in selected:
+        lines.append(CHECKPOINT)
+    return "\n".join([line for line in lines if line] + [selected]).rstrip()
 
 
 def _task_guidance(hook: Hook, message: dict[str, object], vault: Path) -> str:
-    if hook.event == "UserPromptSubmit":
-        return submit(vault, hook.session, str(message.get("prompt", "")))
-    return (
-        "Before codebase work read 10 Core/Workflow and Quality Gates.md, "
-        "verify the graph and use route-vault-context for this scope. "
-        "Children inherit task boundaries. Approval and merge remain human-only.\n"
-        + replay(vault, hook.session)
+    root = hook.checkout(hook.cwd)
+    task = vault_check.token(root) if root else ""
+    return guidance(
+        vault,
+        hook.session,
+        hook.actor,
+        root or hook.cwd,
+        hook.event,
+        str(message.get("prompt", "")),
+        task,
+        resume=message.get("source") == "resume",
     )
 
 
@@ -484,26 +578,118 @@ def _handle(hook: Hook, message: dict[str, object], vault: Path) -> Response:
     fields = message.get("tool_input")
     if not isinstance(fields, dict) or event not in {"PreToolUse", "PostToolUse"}:
         return {}
-    return _inspect_tool(hook, message, fields)
+    return _inspect_tool(hook, message, fields, vault)
 
 
-def _spawn(hook: Hook, fields: dict[str, object]) -> Response:
+def _spawn(hook: Hook, fields: dict[str, object], vault: Path) -> Response:
     error = validate_spawn(fields, hook.actor, hook.scopes)
-    return deny(error) if error else {}
+    if error:
+        return deny(error)
+    message = fields.get("message", fields.get("prompt", ""))
+    if not isinstance(message, str) or not (vault / "00 Maps/Codex Instruction Map.md").is_file():
+        return {}
+    return hook.additional(_assignment_context(vault, message))
 
 
-def _inspect_tool(hook: Hook, message: dict[str, object], fields: dict[str, object]) -> Response:
-    event = hook.event
+def _assignment_context(vault: Path, message: str) -> str:
+    for line in message.splitlines():
+        if line.startswith("Vault-Write:"):
+            assignment = json.loads(line.removeprefix("Vault-Write:"))
+            return assignment_guidance(
+                vault, Path(assignment["checkout"]), tuple(map(Path, assignment["files"]))
+            )
+    return ""
+
+
+@dataclass(frozen=True, slots=True)
+class ToolCall:
+    identifier: str
+    targets: tuple[Path, ...]
+    read_only: bool
+
+
+def _direct_recorder(tool: str, command: str) -> bool:
+    if tool != "Bash" or re.search(r"[;&|<>\n]", command):
+        return False
+    argv = shell_commands(command)
+    if len(argv) != 1 or len(argv[0]) < 4:
+        return False
+    program, option, script, action = argv[0][:4]
+    return (
+        re.fullmatch(r"python(?:3(?:\.\d+)?)?", Path(program).name) is not None
+        and option == "-B"
+        and Path(script).expanduser() == CHECK
+        and action in {"begin", "status", "close", "run", "review", "report", "resolve"}
+    )
+
+
+def _read_only(tool: str, command: str) -> bool:
+    if tool != "Bash" or re.search(r"[;&|<>\n]", command):
+        return False
+    argv = shell_commands(command)
+    return len(argv) == 1 and argv[0][:2] in (["git", "status"], ["git", "diff"], ["git", "log"])
+
+
+def _target_paths(hook: Hook, tool: str, command: str, workdir: str) -> tuple[Path, ...]:
+    if tool == "apply_patch":
+        return _patch_targets(hook.cwd, command)
+    if tool == "Bash":
+        return _shell_targets(hook.cwd / workdir, command)
+    return ()
+
+
+def _patch_targets(cwd: Path, command: str) -> tuple[Path, ...]:
+    names = re.findall(
+        r"^\*\*\* (?:Update File|Add File|Delete File|Move to): (.+)$", command, re.MULTILINE
+    )
+    return tuple((cwd / name.strip()).resolve() for name in names)
+
+
+def _shell_targets(cwd: Path, command: str) -> tuple[Path, ...]:
+    names = re.findall(r"(?:^|\s)>{1,2}\s*([^\s;&|]+)", command)
+    return tuple((cwd / name).resolve() for name in names)
+
+
+def _target_review(hook: Hook, vault: Path, roots: set[Path], tool: ToolCall) -> Response:
+    for root in sorted(roots):
+        paths = tuple(path for path in tool.targets if path.is_relative_to(root))
+        if not paths:
+            continue
+        missing = target_guidance(
+            vault, hook.session, hook.actor, root, paths, vault_check.token(root)
+        )
+        if missing:
+            return deny(missing)
+    return {}
+
+
+def _inspect_tool(
+    hook: Hook, message: dict[str, object], fields: dict[str, object], vault: Path
+) -> Response:
     command = str(fields.get("command", ""))
     tool = str(message.get("tool_name"))
-    if event == "PreToolUse" and tool in {"spawn_agent", "Agent"}:
-        return _spawn(hook, fields)
-    if event == "PreToolUse" and (decision := _preflight(hook, tool, command)):
+    if hook.event == "PreToolUse" and tool in {"spawn_agent", "Agent"}:
+        return _spawn(hook, fields, vault)
+    if hook.event == "PreToolUse" and (decision := _preflight(hook, tool, command)):
         return decision
-    call = str(message.get("tool_use_id") or "")
-    if not call and event == "PreToolUse":
+    if _direct_recorder(tool, command):
         return {}
-    roots = checkouts(hook, tool, command, str(fields.get("workdir") or "."))
+    workdir = str(fields.get("workdir") or ".")
+    roots = checkouts(hook, tool, command, workdir)
+    call = ToolCall(
+        str(message.get("tool_use_id") or ""),
+        _target_paths(hook, tool, command, workdir),
+        _read_only(tool, command),
+    )
+    return _review_tool(hook, vault, roots, call)
+
+
+def _review_tool(hook: Hook, vault: Path, roots: set[Path], call: ToolCall) -> Response:
+    if hook.event == "PreToolUse":
+        if decision := _target_review(hook, vault, roots, call):
+            return decision
+        if not call.identifier:
+            return {}
     return observe(hook, roots, call)
 
 

@@ -242,17 +242,17 @@ def context(vault: Path, prompt: str) -> str:
     return render_routes(vault, select_routes(prompt))
 
 
-def render_routes(vault: Path, plan: RoutePlan) -> str:
+def render_routes(vault: Path, plan: RoutePlan, *, index: VaultIndex | None = None) -> str:
     if not plan.signals:
         return ""
-    index = VaultIndex.build(vault)
-    targets = _targets(index, plan)
+    index = index or VaultIndex.build(vault)
+    targets = route_targets(index, plan)
     lines = _source_lines(targets)
     _append_excerpts(index, targets, lines)
     return "\n".join(lines)[:MAX_CONTEXT]
 
 
-def _targets(index: VaultIndex, plan: RoutePlan) -> dict[str, list[str]]:
+def route_targets(index: VaultIndex, plan: RoutePlan) -> dict[str, list[str]]:
     targets: dict[str, list[str]] = {}
     if plan.signals.keys() & {"python", "bash", "hyperdrive"}:
         gate = index.find_note("Workflow and Quality Gates")
@@ -282,7 +282,9 @@ def _applies(source: RouteSource, signals: list[str]) -> bool:
     if source.reason != "Code review":
         return True
     if source.path.endswith("Test Quality Rubric.md"):
-        return "Test creation or test-quality review" in signals
+        return bool(
+            {"Bug fix or behavior change", "Test creation or test-quality review"} & set(signals)
+        )
     if source.path.endswith("Python Module Organization.md"):
         return "New module, one-file organization, module refactor" in signals
     return True
