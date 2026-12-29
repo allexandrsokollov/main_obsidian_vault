@@ -120,7 +120,7 @@ justify changing an established public API merely to reorder a file.
 The user selected the layout from “Структура python проектов”.
 [[Clean Code and Architecture#Python project layout]] uses the local name
 `persistence/` in place of the source's tentative `db/`. The three layers
-and SQLAlchemy ORM preference are local policy. Existing package names may
+and the SQLAlchemy ORM default are local policy. Existing package names may
 express the same boundaries.
 
 The user requires SQLAlchemy for Python queries and repository access and

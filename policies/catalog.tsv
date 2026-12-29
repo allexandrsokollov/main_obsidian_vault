@@ -376,9 +376,9 @@ PY-LAYERS-007	required	review	-	python	10 Core/Clean Code and Architecture.md	Ap
 PY-LAYERS-008	required	review	-	python	10 Core/Clean Code and Architecture.md	Python project layout	8a2bddd84e9c2000
 V-4691B8DAA813	reference	reference	-	python	10 Core/Clean Code and Architecture.md	Python project layout	b74e668e1d8d5036
 PY-DB-001	required	review	-	python	10 Core/Clean Code and Architecture.md	Database access	d23b08cd4413a43d
-PY-ORM-001	preference	review	-	python	10 Core/Clean Code and Architecture.md	SQLAlchemy ORM	5757870945585512
+PY-ORM-001	required	review	-	python	10 Core/Clean Code and Architecture.md	SQLAlchemy ORM	5a97a76ee34fe97a
 PY-DB-002	required	review	-	python	10 Core/Clean Code and Architecture.md	Database migrations	f3958690df6fb094
-PY-LAYERS-006	required	review	-	python	10 Core/Clean Code and Architecture.md	Layer review	2e433bff36ade453
+PY-LAYERS-006	required	review	-	python	10 Core/Clean Code and Architecture.md	Layer review	adbb2bb1184947c8
 V-92ED2C6A8B2C	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	f7a14095c99bf219
 V-67C9D1DF9A2B	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	f3f521f42c406907
 V-4B9892C5A0EA	forbidden	review	-	python	10 Core/Clean Code and Architecture.md	Forbidden	0b049b97e11e7cf6
@@ -1307,7 +1307,7 @@ V-50DBD6C6110A	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tr
 V-6DC5D4486696	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Tracing standard integration	ae042278b5eaab34
 V-973023F3BE3A	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Python module organization	c6d7d268b9296412
 V-023FD27C05B0	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Python module organization	0f780279af9dea9d
-V-D7682A3FBD51	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Application layers	4596ec737eb56567
+V-D7682A3FBD51	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Application layers	84e65d93af77c109
 V-8AC15D115B6A	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Application layers	a48540b8768e4649
 V-7A843AA8352C	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Typing casts	952e8b1673d41720
 V-AE1CD171EEAE	reference	reference	-	vault	90 Sources/Interpretation Notes.md	Linting and type-checking configuration	f4116c49ac87c05a
