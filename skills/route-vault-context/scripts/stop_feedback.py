@@ -153,11 +153,18 @@ def _accurate_report(reply: str, outcome: str, gaps: list[Gap]) -> bool:
 def _mentions_failure(reply: str, result: Verification) -> bool:
     if result.outcome != "FAILED":
         return True
-    first = (result.issues or result.failed)[0].casefold()
+    first = (result.issues or result.failed)[0]
     if first.startswith("manual-"):
-        item, _, reason = first.partition(" ")
-        return item in reply or bool(reason and reason in reply)
-    return _mentions_diagnostic(reply, first)
+        return _mentions_manual_reason(reply, first)
+    return _mentions_diagnostic(reply, first.casefold())
+
+
+def _mentions_manual_reason(reply: str, first: str) -> bool:
+    item, _, reason = first.partition(" ")
+    if item in reply or (reason and reason.casefold() in reply):
+        return True
+    label = _SHORT_REASONS.get(reason)
+    return bool(label and re.search(r"\b" + re.escape(label.casefold()) + r"\b", reply))
 
 
 def _mentions_diagnostic(reply: str, first: str) -> bool:

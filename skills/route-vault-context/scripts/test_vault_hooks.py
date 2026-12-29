@@ -289,6 +289,47 @@ class HookTests(unittest.TestCase):
             if path.is_file():
                 assert b"Private" not in path.read_bytes()
 
+    def test_abbreviated_manual_reasons_can_be_reported_in_the_same_turn(self) -> None:
+        cases = (
+            (
+                "Check ownership of shell edits outside the assigned files.",
+                "Check shell edit ownership",
+            ),
+            (
+                "Production changes observed before the test-only RED review.",
+                "Edit before RED review",
+            ),
+        )
+        for reason, label in cases:
+            with self.subTest(label=label):
+                self.env["CODEX_HOME"] = str(self.home / label)
+                self.begin("change")
+                self.report_failure(reason)
+                first = self.hook("Stop", last_assistant_message="Here is the review.")
+                assert first.get("decision") == "block"
+                assert label in str(first["reason"])
+
+                report = self.hook("Stop", last_assistant_message=f"FAILED: {label}")
+
+                assert report == {}
+                wrong = self.hook("Stop", last_assistant_message="FAILED: another check failed")
+                assert wrong.get("decision") == "block"
+
+    def test_existing_checkout_excluded_from_scope_remains_blocked(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        original = self.repo
+        self.repo = self.home / "other"
+        self.repo.mkdir()
+        assert (original / ".git").is_dir()
+
+        response = self.hook("Stop", last_assistant_message="PASSED")
+
+        assert response.get("decision") == "block"
+        assert "workspace: BLOCKED" in str(response["reason"])
+        assert "Checkout unavailable" in str(response["reason"])
+        assert "Mypy failed" not in str(response["reason"])
+
     def test_unobserved_manual_failure_blocks_false_success(self) -> None:
         self.begin("change")
         subprocess.run(
