@@ -119,6 +119,11 @@ migrations/
 k8s/
 ```
 
+## Database access
+
+Python projects must use SQLAlchemy for SQL queries and all repository-layer
+database access. Execute any raw SQL through SQLAlchemy.
+
 ## SQLAlchemy ORM
 
 Strongly prefer SQLAlchemy ORM for Python persistence. Use mapped models and
@@ -126,12 +131,18 @@ ORM queries for ordinary reads and writes. If an operation needs lower-level
 control, prefer SQLAlchemy Core. For raw SQL, explain the concrete need in
 review and bind values as parameters. Keep the statement in the repository.
 
+## Database migrations
+
+Python projects must use Alembic revisions for database migrations.
+
 ## Layer review
 
 Trace each changed operation from its handler through the service to the
 repository or integration client. Check imports, arguments and return types
-for leaked implementation details. Verify who commits or rolls back and
-inspect any raw SQL and its bound parameters.
+for leaked implementation details. Verify who commits or rolls back.
+Check that queries and repository operations use SQLAlchemy. Inspect any
+raw SQL and its bound parameters. Verify that each migration is an Alembic
+revision.
 
 ## Forbidden
 
