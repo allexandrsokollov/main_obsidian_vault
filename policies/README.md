@@ -281,7 +281,22 @@ temporary directory is cleaned up.
 | SubagentStart | Resolve stored parent route IDs against current notes. Confirm assignment-specific scope separately. |
 | PreToolUse | Validate Python writer assignments at spawn. For previewable Python patches, check checkout, owner, baseline, reviewed RED and new syntax-tree or suppression findings. Reject common direct GitHub and GitLab approval, merge and automatic merge commands. |
 | PostToolUse | Recheck observed Python changes from patch and shell calls. A shell write already happened. Return corrective feedback. |
-| Stop and SubagentStop | Request a bounded corrective pass for missing evidence or unresolved findings across turns of an observed task. A matching report starting with `FAILED` or `BLOCKED` and a reason can end the turn without certifying the change. |
+| Stop and SubagentStop | Recheck the observed task and request one corrective pass for new or changed gaps. Recheck explicit verification requests and completion claims even after a notice. |
+
+The owner receives a compact summary of failures, blockers and pending checks.
+Repeated reasons share a count. Missing checkouts are named for historical
+review. Run `vault_check.py status` in each available checkout to inspect
+the full findings. An unresolved task still requires an accurate `FAILED`
+or `BLOCKED` report when handing off the work.
+
+An ordinary follow-up can finish quietly when the same actor has already
+seen the same findings on the same inputs. The notification cache holds
+only digests of the evidence and turn identifiers. An unrelated reader can
+finish a review without inheriting the owner's verdict. An observed writer
+remains responsible for its own findings. A request to verify the work or
+claim of project completion checks the full result. Language matching is
+best effort. The one-retry limit prevents an endless correction loop.
+The recorder and the mandatory acceptance rules remain authoritative.
 
 `QUALITY-001` covers shared acceptance. The hooks flag new explicit
 pytest or unittest skips and expected failures, and deny common direct
