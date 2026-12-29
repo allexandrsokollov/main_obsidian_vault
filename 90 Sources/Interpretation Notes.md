@@ -120,9 +120,14 @@ justify changing an established public API merely to reorder a file.
 The user selected the layout from “Структура python проектов”.
 [[Clean Code and Architecture#Python project layout]] uses the local name
 `persistence/` in place of the source's tentative `db/`. The three layers
-and SQLAlchemy ORM preference are local policy. Existing package names may
-express the same boundaries. Framework-specific persistence such as Django
-ORM retains its established implementation.
+and the SQLAlchemy ORM default are local policy. Existing package names may
+express the same boundaries.
+
+The user requires SQLAlchemy for Python queries and repository access and
+Alembic for migrations. If an existing project uses another stack such as
+Django ORM and Django migrations, surface the conflict before changing
+the persistence layer or migration tooling. Follow the precedence rules in
+[[Python Guidelines Context Map#Precedence]].
 
 ## Typing casts
 
