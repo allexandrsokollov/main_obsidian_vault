@@ -405,14 +405,18 @@ def finish(hook: Hook, message: dict[str, object]) -> Response:
     if not hook.state.is_dir():
         return {}
     acceptance = is_acceptance(hook.state, message)
-    gaps = [
+    gaps = _gaps(hook, acceptance=acceptance)
+    reason = feedback(hook.state, gaps, message, acceptance=acceptance)
+    return {"decision": "block", "reason": reason} if reason else {}
+
+
+def _gaps(hook: Hook, *, acceptance: bool) -> list[Gap]:
+    return [
         gap
         for marker in sorted(hook.state.iterdir())
         if not marker.name.startswith("tool-")
         and (gap := _quality_gap(hook, marker, acceptance=acceptance))
     ]
-    reason = feedback(hook.state, gaps, message, acceptance=acceptance)
-    return {"decision": "block", "reason": reason} if reason else {}
 
 
 def _pre_shell(command: str) -> Response:
@@ -469,7 +473,12 @@ def _targets_scope(hook: Hook, message: dict[str, object]) -> bool:
 
 def _guidance(hook: Hook, message: dict[str, object], vault: Path) -> Response:
     if hook.event == "UserPromptSubmit":
-        remember_request(hook.state, message.get("turn_id"), str(message.get("prompt", "")))
+        remember_request(
+            hook.state,
+            message.get("turn_id"),
+            str(message.get("prompt", "")),
+            lambda: _gaps(hook, acceptance=False),
+        )
     if not (vault / "00 Maps/Codex Instruction Map.md").is_file():
         return {
             "systemMessage": "Vault unavailable. Report the missing source before using memory."

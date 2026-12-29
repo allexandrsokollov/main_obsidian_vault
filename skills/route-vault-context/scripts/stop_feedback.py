@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import asdict, dataclass
 import hashlib
@@ -33,8 +34,14 @@ _DELIVERY = re.compile(
     r"^(?:please\s+)?(?:push|commit|open|create|submit|publish)\b", re.IGNORECASE
 )
 _VERIFY = re.compile(
-    r"^(?:please\s+)?(?:verify|check|confirm|run|rerun|report)\s+"
+    r"^(?:please\s+)?(?:verify|validate|ship)\b"
+    r"|^(?:please\s+)?(?:check|confirm|run|rerun|report)\s+"
     r"(?:(?:the|all|mandatory|required|final|quality)\s+)*(?:checks|gates|verification|acceptance)\b",
+    re.IGNORECASE,
+)
+_LOCAL_WORK = re.compile(
+    r"\b(?:fix(?:es|ing)?|implement|edit|write|refactor|code|tests?|checks?|gates?|"
+    r"verification|quality|delivery|handoff|commit|push|merge)\b",
     re.IGNORECASE,
 )
 
@@ -52,15 +59,42 @@ def claims_success(reply: str) -> bool:
     return bool(_SUCCESS.search(positive))
 
 
-def remember_request(state: Path, turn: object, prompt: str) -> None:
-    """A routing hint can request an assessment, never authorize delivery."""
-    if not turn:
+def remember_request(
+    state: Path, turn: object, prompt: str, collect: Callable[[], list[Gap]]
+) -> None:
+    """Keep only digests of a request or the evidence predating an unrelated turn."""
+    if not isinstance(turn, str) or not turn.strip():
         return
     with suppress(OSError):
+        path = _request_path(state)
         if _requests_verification(prompt.strip()):
-            _save(_request_path(state), _digest(turn))
-        else:
-            _request_path(state).unlink(missing_ok=True)
+            _save(path, _digest(turn))
+            return
+        path.unlink(missing_ok=True)
+        if state.is_dir() and _ordinary_prompt(prompt):
+            _remember_gaps(path, turn, collect())
+
+
+def _ordinary_prompt(prompt: str) -> bool:
+    if not prompt.strip() or _LOCAL_WORK.search(prompt):
+        return False
+    routes = select_routes(prompt).signals
+    return not (routes.keys() & {"python", "bash"}) and "Git delivery" not in routes.get(
+        "delivery", []
+    )
+
+
+def _remember_gaps(path: Path, turn: str, gaps: list[Gap]) -> None:
+    if gaps and all(_comparable(gap) for gap in gaps):
+        _save(path, _digest(turn) + "\n" + _gap_digest(gaps))
+
+
+def _comparable(gap: Gap) -> bool:
+    if not gap.task or gap.root is None:
+        return False
+    if gap.revision:
+        return True
+    return gap.result.blocked == ["Checkout unavailable"] and not gap.root.exists()
 
 
 def _requests_verification(prompt: str) -> bool:
@@ -114,7 +148,11 @@ def feedback(state: Path, gaps: list[Gap], message: dict[str, object], *, accept
     if message.get("stop_hook_active"):
         return ""
     reply = str(message.get("last_assistant_message", ""))
-    if reply.strip() and _already_seen(notice, gaps, message.get("turn_id")) and not acceptance:
+    if (
+        reply.strip()
+        and _already_seen(state, notice, gaps, message.get("turn_id"))
+        and not acceptance
+    ):
         return ""
     return _assess(reply, gaps)
 
@@ -124,13 +162,29 @@ def _assess(reply: str, gaps: list[Gap]) -> str:
     return "" if _accurate_report(reply, outcome, gaps) else _render(outcome, gaps)
 
 
-def _already_seen(notice: Path, gaps: list[Gap], turn: object) -> bool:
-    digest = _digest([asdict(gap) for gap in gaps])
+def _gap_digest(gaps: list[Gap]) -> str:
+    return _digest([asdict(gap) for gap in gaps])
+
+
+def _already_seen(state: Path, notice: Path, gaps: list[Gap], turn: object) -> bool:
+    digest = _gap_digest(gaps)
     turn_key = _digest(turn) if turn else ""
     try:
+        path = _request_path(state)
+        prior = path.read_bytes() if path.is_file() else b""
+        previous_turn, separator, baseline = prior.partition(b"\n")
+        if turn_key and separator and previous_turn == turn_key.encode():
+            return _matches_baseline(notice, digest, turn_key, baseline)
         return _seen_on_earlier_turn(notice, digest, turn_key)
     except OSError:
         return False
+
+
+def _matches_baseline(notice: Path, digest: str, turn_key: str, baseline: bytes) -> bool:
+    if baseline == digest.encode():
+        return True
+    _save(notice, digest + "\n" + turn_key)
+    return False
 
 
 def _seen_on_earlier_turn(notice: Path, digest: str, turn_key: str) -> bool:
