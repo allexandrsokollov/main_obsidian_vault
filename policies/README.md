@@ -60,6 +60,57 @@ checkout for independent work. Never reset a baseline to erase history.
 Before upgrading, finish active tasks with the version that began them.
 Older records have no thread owner and cannot authorize writes.
 
+### Select the checkouts for this task
+
+Each Codex actor keeps a selection of checkout paths and exact task IDs.
+The selection survives follow-ups and includes joined assignments. Run the
+ordinary `begin` in each repository needed for the same task. For example,
+from the second checkout run the first command below. Both checkouts remain
+subject to Stop, even when the working directory is their common parent.
+
+For an independent task, review outstanding work and report its actual
+outcome before switching. Run the second command from the new checkout.
+Use the appropriate task kind and include any required `--suite` paths.
+
+~~~bash
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py begin fix
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py begin fix --new-scope
+~~~
+
+A successful `--new-scope` selects just that task for this actor. It preserves
+previous records, findings, receipts and ownership. It grants no permission to
+discard unresolved work, share a baseline or replace a task in the same checkout.
+A failed begin leaves the previous selection in place. To resume a selected-out
+task, run the original begin command with the same kind and suite paths.
+New verification results, recorded findings and observed writes also bring
+their checkout back into scope. A successful close retires the exact binding.
+Ordinary reads, `status` and `audit` leave the selection alone.
+
+After upgrading, explicitly resume each unfinished task that belongs to the
+current work. An older checkout marker alone is historical evidence. Where
+no selection exists, Stop can still check the current checkout's active owner
+record or check a foreign record for explicit verification, delivery or a
+success claim. A missing or replaced checkout in the current selection still
+blocks acceptance.
+
+To inspect all recorded markers for this actor, including history, run this
+read-only command from any directory, including a parent without Git metadata.
+
+~~~bash
+python3 -B ~/.codex/skills/route-vault-context/scripts/vault_check.py audit
+~~~
+
+Each JSON entry identifies the checkout, task, selection, state, outcome
+and verification details. `closed` identifies an archive with verified closure.
+`archived` identifies a replacement without closure. Unavailable checkouts,
+changed identities, missing records and unbound markers require review.
+For a missing or changed checkout, `historical` can show saved findings from
+the same owner's exact task or a uniquely attributable legacy record.
+These findings describe the original checkout. The audit entry stays blocked.
+The command returns nonzero for unresolved entries, including historical ones.
+Use `status` in an available checkout for its current verdict. Audit leaves
+all records intact and does not establish a new baseline.
+
 In Codex set the tool working directory to the checkout root. Run the
 recorder directly in one command, using the path shown here for a default
 installation or the absolute installed path for a custom home. A shell
@@ -283,14 +334,20 @@ temporary directory is cleaned up.
 | PostToolUse | Recheck observed Python changes from patch and shell calls. A shell write already happened. Return corrective feedback. |
 | Stop and SubagentStop | Recheck the observed task and request one corrective pass for new or changed gaps. Recheck explicit verification, delivery requests and completion claims even after a notice. |
 
+Before a possible write, the hook tracks its checkout until the matching
+PostToolUse. A missing completion leaves that observation pending for review.
+An observed write enrolls the task. A read-only observation without an explicit
+selection can inform verification or a success claim in the same turn,
+including from a parent directory. It leaves the active selection unchanged.
+
 The owner receives a compact summary of failures, blockers and pending checks.
-Repeated reasons share a count. Missing checkouts are named for historical
+Repeated reasons share a count. Missing selected checkouts are named for
 review. Run `vault_check.py status` in each available checkout to inspect
 the full findings. An unresolved task still requires an accurate `FAILED`
 or `BLOCKED` report when handing off the work.
 
 For a potentially unrelated prompt, the hook performs an extra read-only
-scan of the actor's tracked checkouts to compare their evidence at Stop.
+scan of the actor's selected checkouts to compare their evidence at Stop.
 An unrelated turn can finish quietly on its first reply when the same
 actor's findings and checked inputs already existed at prompt submission
 and remain unchanged at Stop. This includes a known unavailable checkout.

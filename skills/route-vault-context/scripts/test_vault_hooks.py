@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,30 @@ import unittest
 
 SCRIPTS = Path(__file__).resolve().parent
 VAULT = SCRIPTS.parents[2]
+PENDING = "Pending (6): test, format, lint, mypy, basedpyright, review requirements"
+PENDING_BOTH = (
+    "Pending (12): test (x2), format (x2), lint (x2), mypy (x2), "
+    "basedpyright (x2), review requirements (x2)"
+)
+MISSING_BASELINE = "Missing pre-edit baseline. Inspect the actual diff with policy_diff.py."
+
+
+def notice(outcome: str, summary: str) -> dict[str, object]:
+    return {
+        "decision": "block",
+        "reason": (
+            f"QUALITY-001: {outcome}. {summary}\n"
+            "Run vault_check.py status in each available checkout. Reconcile findings and "
+            f"rerun required checks. If stopping, report {outcome} with causes and gaps."
+        ),
+    }
+
+
+def shared_notices(outcome: str, first: str, second: str, details: str) -> list[dict[str, object]]:
+    return [
+        notice(outcome, f"Checkouts: {first}, {second}\n{details}"),
+        notice(outcome, f"Checkouts: {second}, {first}\n{details}"),
+    ]
 
 
 class HookTests(unittest.TestCase):
@@ -177,11 +202,11 @@ class HookTests(unittest.TestCase):
         moved.rename(self.repo)
         assert self.hook("Stop", turn_id="restored", last_assistant_message=message) == first
 
-    def begin_checkout(self, name: str) -> Path:
+    def begin_checkout(self, name: str, *options: str) -> Path:
         second = self.repo / name
         subprocess.run(["git", "clone", "-q", str(self.repo), str(second)], check=True)
         subprocess.run(
-            [sys.executable, "-B", str(SCRIPTS / "vault_check.py"), "begin", "change"],
+            [sys.executable, "-B", str(SCRIPTS / "vault_check.py"), "begin", "change", *options],
             env=self.env,
             cwd=second,
             capture_output=True,
@@ -203,6 +228,314 @@ class HookTests(unittest.TestCase):
         assert "Pending" in summary
         assert len(summary) < 600
         assert self.hook("Stop", turn_id="later", last_assistant_message="Review complete") == {}
+
+    def test_delivery_reports_only_current_failure_with_legacy_missing_checkout(self) -> None:
+        state = Path(self.env["CODEX_HOME"]) / "vault-hook-state"
+        actor = state / f"checks-{hashlib.sha256(b'one').hexdigest()}"
+        actor.mkdir(parents=True)
+        previous = os.fsencode(self.repo / "old-checkout")
+        marker = actor / hashlib.sha256(previous).hexdigest()
+        marker.write_bytes(previous)
+        self.begin("change")
+        self.report_failure("Mypy failed")
+
+        self.hook("UserPromptSubmit", prompt="Push the branch")
+        result = self.hook("Stop", last_assistant_message="Here is the update.")
+
+        assert marker.read_bytes() == previous
+        assert result == {
+            "decision": "block",
+            "reason": (
+                "QUALITY-001: FAILED. workspace: FAILED. Failures (1): Mypy failed | "
+                "Pending (6): test, format, lint, mypy, basedpyright, review requirements\n"
+                "Run vault_check.py status in each available checkout. Reconcile findings and "
+                "rerun required checks. If stopping, report FAILED with causes and gaps."
+            ),
+        }
+
+    def verification_state(self) -> dict[Path, bytes]:
+        home = Path(self.env["CODEX_HOME"])
+        return {
+            path: path.read_bytes()
+            for folder in ("vault-checks", "vault-hook-state")
+            for path in (home / folder).rglob("*")
+            if path.is_file() and not path.name.startswith("stop-")
+        }
+
+    def test_independent_task_ignores_old_cwd_until_new_verification_in_old_checkout(self) -> None:
+        self.begin("change")
+        self.report_failure("Old failure")
+        record = next((Path(self.env["CODEX_HOME"]) / "vault-checks").glob("*.json"))
+        original = record.read_bytes()
+        self.begin_checkout("current", "--new-scope")
+
+        self.hook("UserPromptSubmit", prompt="Push the branch")
+        result = self.hook("Stop", last_assistant_message="Here is the update.")
+
+        assert record.read_bytes() == original
+        assert result == {
+            "decision": "block",
+            "reason": (
+                "QUALITY-001: BLOCKED. current: BLOCKED. "
+                "Pending (6): test, format, lint, mypy, basedpyright, review requirements\n"
+                "Run vault_check.py status in each available checkout. Reconcile findings and "
+                "rerun required checks. If stopping, report BLOCKED with causes and gaps."
+            ),
+        }
+
+        self.report_failure("New failure")
+        result = self.hook(
+            "Stop", cwd=str(self.home), turn_id="followup", last_assistant_message="PASSED"
+        )
+        assert result in shared_notices(
+            "FAILED",
+            "workspace (FAILED)",
+            "current (BLOCKED)",
+            f"Failures (2): Old failure, New failure\n{PENDING_BOTH}",
+        )
+
+    def test_failed_independent_begin_preserves_both_current_checkouts(self) -> None:
+        self.begin("change")
+        self.report_failure("Unresolved failure")
+        second = self.begin_checkout("current")
+        before = self.verification_state()
+        result = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "vault_check.py"), "begin", "fix", "--new-scope"],
+            env=self.env,
+            cwd=second,
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode == 1
+        assert result.stdout == ""
+        assert result.stderr == (
+            "Verification unavailable: Active task. Inspect status, join it "
+            "or explicitly replace it\n"
+        )
+        assert self.verification_state() == before
+
+        stop = self.hook("Stop", cwd=str(self.home), last_assistant_message="PASSED")
+        assert stop in shared_notices(
+            "FAILED",
+            "workspace (FAILED)",
+            "current (BLOCKED)",
+            f"Failures (1): Unresolved failure\n{PENDING_BOTH}",
+        )
+
+    def test_missing_active_marker_blocks_even_with_other_checkout_evidence(self) -> None:
+        self.begin("change")
+        self.begin_checkout("current")
+        state = Path(self.env["CODEX_HOME"]) / "vault-hook-state"
+        marker = next(
+            path for path in state.glob("checks-*/*") if path.read_bytes() == os.fsencode(self.repo)
+        )
+        marker.unlink()
+
+        stop = self.hook("Stop", cwd=str(self.home), last_assistant_message="PASSED")
+
+        assert stop in shared_notices(
+            "BLOCKED",
+            "workspace (BLOCKED)",
+            "current (BLOCKED)",
+            f"Blocked (1): Check task identity and history\n{PENDING}",
+        )
+        assert not marker.exists()
+
+    def test_pre_upgrade_active_owner_blocks_without_marker_or_scope(self) -> None:
+        self.begin("change")
+        self.report_failure("Unresolved failure")
+        state = Path(self.env["CODEX_HOME"]) / "vault-hook-state"
+        next(state.glob("active-*.json")).unlink()
+        next(state.glob("checks-*/*")).unlink()
+
+        review = self.hook("Stop", last_assistant_message="Here is the review.")
+        neutral = self.hook(
+            "Stop", session_id="reader", last_assistant_message="Here is the review."
+        )
+        stop = self.hook("Stop", last_assistant_message="PASSED")
+
+        assert neutral == {}
+        assert review == stop
+        assert stop == notice(
+            "FAILED", f"workspace: FAILED. Failures (1): Unresolved failure | {PENDING}"
+        )
+        assert not list(state.glob("checks-*/*"))
+
+    def test_invalid_selection_blocks_even_when_cwd_is_a_parent_directory(self) -> None:
+        self.begin("change")
+        state = Path(self.env["CODEX_HOME"]) / "vault-hook-state"
+        selection = next(state.glob("active-*.json"))
+        for invalid in ("{", "[]", '{"unexpected":"relative"}', '{"missing":"/old"}'):
+            with self.subTest(invalid=invalid):
+                selection.write_text(invalid)
+                before = self.verification_state()
+                result = self.hook("Stop", cwd=str(self.home), last_assistant_message="PASSED")
+                assert result == notice(
+                    "BLOCKED",
+                    "Unknown checkout: BLOCKED. Blocked (1): Check task identity and history",
+                )
+                assert self.verification_state() == before
+
+    def test_reading_old_checkout_does_not_enroll_it_for_future_delivery(self) -> None:
+        self.begin("change")
+        self.report_failure("Old failure")
+        (self.repo / "old.py").write_text("value = 1\n")
+        self.begin_checkout("current", "--new-scope")
+        before = self.verification_state()
+        reader = {
+            "tool_name": "Bash",
+            "tool_input": {"command": "git status --short"},
+            "tool_use_id": "read",
+        }
+        assert self.hook("PreToolUse", **reader) == {}
+        assert self.hook("PostToolUse", **reader) == {}
+        assert self.hook("PostToolUse", tool_name="Bash", tool_input={"command": "git diff"}) == {}
+        assert self.hook("PostToolUse", **{**reader, "tool_use_id": "missing-pre"}) == {}
+        assert self.verification_state() == before
+        self.hook("UserPromptSubmit", prompt="Verify all checks")
+
+        result = self.hook("Stop", last_assistant_message="Here is the update.")
+
+        assert result == notice("BLOCKED", f"current: BLOCKED. {PENDING}")
+
+    def test_unpaired_observed_edit_without_begin_blocks_a_success_claim(self) -> None:
+        target = self.repo / "module.py"
+        target.write_text("value = 1\n")
+        observed = self.hook(
+            "PostToolUse", tool_name="Bash", tool_input={"command": "printf value > module.py"}
+        )
+        assert observed == {
+            "hookSpecificOutput": {
+                "hookEventName": "PostToolUse",
+                "additionalContext": MISSING_BASELINE,
+            }
+        }
+        markers = (Path(self.env["CODEX_HOME"]) / "vault-hook-state").glob("checks-*/*")
+        assert [marker.read_bytes() for marker in markers] == [os.fsencode(self.repo)]
+        assert target.read_text() == "value = 1\n"
+
+        stop = self.hook("Stop", cwd=str(self.home), last_assistant_message="PASSED")
+
+        assert stop == {
+            "decision": "block",
+            "reason": (
+                "QUALITY-001: BLOCKED. workspace: BLOCKED. Pending (1): begin\n"
+                "Run vault_check.py status in each available checkout. Reconcile findings and "
+                "rerun required checks. If stopping, report BLOCKED with causes and gaps."
+            ),
+        }
+
+    def test_foreign_read_claim_from_parent_checks_only_the_observed_task(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        for actor, identifier in (("paired", "status"), ("post-only", "status"), ("no-id", "")):
+            with self.subTest(actor=actor):
+                self.assert_foreign_read_claim(actor, identifier)
+        state = Path(self.env["CODEX_HOME"]) / "vault-hook-state"
+        assert len(list(state.glob("active-*.json"))) == 1
+        assert len(list(state.glob("checks-*/*"))) == 1
+
+    def assert_foreign_read_claim(self, actor: str, identifier: str) -> None:
+        reader = {
+            "agent_id": actor,
+            "tool_name": "Bash",
+            "tool_use_id": identifier,
+            "tool_input": {"command": "git status --short"},
+        }
+        if actor != "post-only":
+            assert self.hook("PreToolUse", **reader) == {}
+        subprocess.run(["git", "status", "--short"], cwd=self.repo, check=True)
+        assert self.hook("PostToolUse", **reader) == {}
+        parent = {"agent_id": actor, "cwd": str(self.home)}
+        assert self.hook("SubagentStop", **parent, last_assistant_message="Review complete") == {}
+
+        claim = self.hook("SubagentStop", **parent, last_assistant_message="PASSED")
+
+        assert claim == notice(
+            "FAILED", f"workspace: FAILED. Failures (1): Mypy failed | {PENDING}"
+        )
+
+    def test_foreign_post_only_write_blocks_parent_claim_without_granting_access(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        record = next((Path(self.env["CODEX_HOME"]) / "vault-checks").glob("*.json"))
+        before = record.read_bytes()
+        target = self.repo / "module.py"
+        target.write_text("value = 1\n")
+        observed = self.hook(
+            "PostToolUse",
+            agent_id="writer",
+            tool_name="Bash",
+            tool_use_id="write",
+            tool_input={"command": "printf value > module.py"},
+        )
+        claim = self.hook(
+            "SubagentStop", agent_id="writer", cwd=str(self.home), last_assistant_message="PASSED"
+        )
+
+        assert observed == {
+            "hookSpecificOutput": {
+                "hookEventName": "PostToolUse",
+                "additionalContext": (
+                    "Missing tool observation. Confirm the task and checkout with the owner."
+                ),
+            }
+        }
+        assert claim == notice(
+            "FAILED", f"workspace: FAILED. Failures (1): Mypy failed | {PENDING}"
+        )
+        assert record.read_bytes() == before
+        assert target.read_text() == "value = 1\n"
+        assert not (Path(self.env["CODEX_HOME"]) / "vault-assignments").exists()
+
+    def test_missing_pre_with_tool_id_blocks_unbaselined_edit(self) -> None:
+        target = self.repo / "module.py"
+        target.write_text("value = 1\n")
+        observed = self.hook(
+            "PostToolUse",
+            tool_name="Bash",
+            tool_use_id="write",
+            tool_input={"command": "printf value > module.py"},
+        )
+        stop = self.hook("Stop", cwd=str(self.home), last_assistant_message="PASSED")
+
+        assert observed == {
+            "hookSpecificOutput": {
+                "hookEventName": "PostToolUse",
+                "additionalContext": MISSING_BASELINE,
+            }
+        }
+        assert stop == notice("BLOCKED", "workspace: BLOCKED. Pending (1): begin")
+        assert target.read_text() == "value = 1\n"
+
+    def test_dropped_post_keeps_possible_write_in_scope_after_independent_begin(self) -> None:
+        self.begin("change")
+        self.begin_checkout("current", "--new-scope")
+        fields = {
+            "tool_name": "Bash",
+            "tool_use_id": "write",
+            "tool_input": {"command": "printf value > module.py"},
+        }
+        assert self.hook("PreToolUse", **fields) == {}
+        target = self.repo / "module.py"
+        target.write_text("value = 1\n")
+
+        stop = self.hook("Stop", cwd=str(self.home), last_assistant_message="PASSED")
+
+        assert stop in shared_notices(
+            "BLOCKED",
+            "workspace (BLOCKED)",
+            "current (BLOCKED)",
+            f"Blocked (1): Outstanding tool calls require reconciliation\n{PENDING_BOTH}",
+        )
+        assert target.read_text() == "value = 1\n"
+        assert self.hook("PostToolUse", **fields) == {}
+        resumed = self.hook(
+            "Stop", cwd=str(self.home), turn_id="next", last_assistant_message="PASSED"
+        )
+        assert resumed in shared_notices(
+            "BLOCKED", "workspace (BLOCKED)", "current (BLOCKED)", PENDING_BOTH
+        )
 
     def test_first_unrelated_turn_preserves_existing_failure_without_interrupting(self) -> None:
         self.begin("change")

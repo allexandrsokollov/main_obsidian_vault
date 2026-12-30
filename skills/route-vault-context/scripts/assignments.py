@@ -66,6 +66,7 @@ def join(root: Path, task: str, session: str, owner: str) -> None:
         assignments = _read(path)
         claim = _claim(assignments, owner, session)
         assignments[owner] = replace(claim, session=session)
+        vault_check.remember_checkout(session, root, expected_task=task)
         _save(path, assignments)
 
 

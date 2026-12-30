@@ -25,6 +25,7 @@ from policy_diff import debt, findings
 from quality_gates import Verification, complete_test_run, require_project_policy
 from route_guidance import policy_baseline, policy_fingerprints
 import task_lifecycle
+import task_scope
 from vault_core import VaultError
 
 MODES = ("change", "fix", "feature")
@@ -79,6 +80,24 @@ class Record:
     closed_digest: str = ""
 
 
+@dataclass(slots=True)
+class HistoricalFindings:
+    task: str
+    failed: list[str]
+    blocked: list[str]
+
+
+@dataclass(slots=True)
+class AuditEntry:
+    marker: str
+    checkout: str
+    task: str
+    selected: bool
+    state: str
+    result: Verification
+    historical: HistoricalFindings | None = None
+
+
 def _record_path(root: Path) -> Path:
     home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
     key = hashlib.sha256(os.fsencode(root.resolve())).hexdigest()
@@ -126,7 +145,7 @@ def _read_record(path: Path) -> Record:
     return state
 
 
-def _save(root: Path, state: Record) -> None:
+def _save(root: Path, state: Record, *, independent: bool = False) -> None:
     path = _record_path(root)
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(
@@ -134,35 +153,61 @@ def _save(root: Path, state: Record) -> None:
     ) as stream:
         json.dump(asdict(state), stream)
     os.replace(stream.name, path)
+    _enroll_owner(root, state, independent=independent)
+
+
+def _actor_state(root: Path, actor: str) -> Path:
+    return actor_directory(_record_path(root).parent.parent / "vault-hook-state", actor)
+
+
+def _enroll_owner(root: Path, state: Record, *, independent: bool) -> None:
+    if state.owner != "local-cli":
+        task_scope.enroll(
+            _actor_state(root, state.owner), root, state.nonce, independent=independent
+        )
+
+
+def _retire_owner(root: Path, state: Record) -> None:
     if state.owner and state.owner != "local-cli":
-        home = actor_directory(path.parent.parent / "vault-hook-state", state.owner)
-        task_lifecycle.save_marker(home, root, state.nonce)
+        task_scope.retire(_actor_state(root, state.owner), root, state.nonce)
 
 
-def remember_checkout(
-    directory: Path, actor: str, root: Path, *, expected_task: str | None = None
-) -> None:
+def remember_checkout(actor: str, root: Path, *, expected_task: str) -> None:
     path = _record_path(root)
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with path.with_suffix(".lock").open("a", encoding="utf-8") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         state = _read(root)
         task = state.nonce if state else ""
-        if expected_task is not None and expected_task != task:
+        if expected_task != task:
             raise ValueError("The observed task is no longer active")
-        task_lifecycle.save_marker(actor_directory(directory, actor), root, task)
+        task_scope.enroll(_actor_state(root, actor), root, task)
 
 
 def marker_root(marker: Path) -> Path:
     return task_lifecycle.marker_root(marker)
 
 
+def current_task(root: Path, actor: str, *, acceptance: bool) -> str | None:
+    """Recover current evidence for pre-upgrade owners and explicit foreign checks."""
+    state = _read(root)
+    if state and (state.owner == actor or acceptance):
+        return state.nonce
+    return None
+
+
 def marker_task(marker: Path, root: Path) -> str | None:
     """Resolve only this actor's task. Never attach a delayed event to a successor."""
     task = task_lifecycle.marker_id(marker)
-    state = _read(root)
     if not task:
-        return _legacy_marker_task(marker, state)
+        return _legacy_marker_task(marker, _read(root))
+    return bound_task(root, task)
+
+
+def bound_task(root: Path, task: str) -> str | None:
+    if not task:
+        return ""
+    state = _read(root)
     if state and state.nonce == task:
         return task
     archive = task_lifecycle.archive_path(_record_path(root).parent, task)
@@ -183,6 +228,111 @@ def _legacy_marker_task(marker: Path, state: Record | None) -> str | None:
     ):
         return state.nonce
     raise ValueError("Unbound checkout marker. Review ownership and task history.")
+
+
+def _audit() -> int:
+    """Inspect the actor's permanent markers from any directory without changing scope."""
+    state = _actor_state(Path.cwd(), _identity())
+    members = task_scope.selected(state) or {}
+    entries = [_audit_entry(state / name, members) for name in _marker_names(state, members)]
+    _print_audit(entries)
+    return int(any(entry.result.outcome != "PASSED" for entry in entries))
+
+
+def _marker_names(state: Path, members: dict[str, str]) -> list[str]:
+    names = set(members)
+    if state.exists():
+        names.update(
+            marker.name for marker in state.iterdir() if not marker.name.startswith("tool-")
+        )
+    return sorted(names)
+
+
+def _print_audit(entries: list[AuditEntry]) -> None:
+    sys.stdout.write(json.dumps({"entries": [_audit_report(entry) for entry in entries]}) + "\n")
+
+
+def _audit_report(entry: AuditEntry) -> dict[str, object]:
+    report = asdict(entry)
+    report["outcome"] = entry.result.outcome
+    return report
+
+
+def _audit_entry(marker: Path, members: dict[str, str]) -> AuditEntry:
+    name = marker.name
+    entry = AuditEntry(
+        name, members.get(name, ""), "", name in members, "invalid", Verification([])
+    )
+    try:
+        entry.task = task_lifecycle.marker_id(marker)
+        root = marker_root(marker)
+        entry.checkout = str(root)
+        entry.state, entry.result = _audit_task(root, entry.task)
+        if entry.state in {"unavailable", "identity-changed"}:
+            entry.historical = _historical_findings(marker, root, entry.task)
+    except READ_ERRORS:
+        entry.result = Verification([], blocked=["Check task identity and history"])
+    return entry
+
+
+def _historical_findings(marker: Path, root: Path, task: str) -> HistoricalFindings | None:
+    """Read only stored manual findings bound to this owner and task, without Git."""
+    record = _historical_record(root, task)
+    if not record or record.owner != _identity():
+        return None
+    if not task and not _unique_legacy_marker(marker, record):
+        return None
+    return HistoricalFindings(
+        record.nonce, list(record.failed.values()), list(record.blocked.values())
+    )
+
+
+def _historical_record(root: Path, task: str) -> Record | None:
+    path = _record_path(root)
+    current = _read_record(path) if path.is_file() else None
+    if not task or (current and current.nonce == task):
+        return current
+    archive = task_lifecycle.archive_path(path.parent, task)
+    if not archive.is_file():
+        return None
+    record = _read_record(archive)
+    return record if record.nonce == task else None
+
+
+def _unique_legacy_marker(marker: Path, record: Record) -> bool:
+    return not record.checkout and not any(marker.parent.glob(f"{marker.name}-*"))
+
+
+def _audit_task(root: Path, task: str) -> tuple[str, Verification]:
+    if not root.is_dir():
+        return "unavailable", Verification([], blocked=["Checkout unavailable"])
+    path = _record_path(root)
+    state = _read_record(path) if path.exists() else None
+    if state and state.nonce == task:
+        return _audit_active(root, state)
+    if task:
+        return _audit_archive(root, task)
+    return "unbound", Verification([], blocked=["Review the unbound checkout marker"])
+
+
+def _audit_active(root: Path, state: Record) -> tuple[str, Verification]:
+    if state.checkout and state.checkout != task_lifecycle.checkout_identity(root):
+        return "identity-changed", Verification([], blocked=["Checkout identity changed"])
+    return "active", status(root, expected_task=state.nonce)
+
+
+def _audit_archive(root: Path, task: str) -> tuple[str, Verification]:
+    path = task_lifecycle.archive_path(_record_path(root).parent, task)
+    if not path.is_file():
+        return "missing", Verification([], blocked=["Missing verification record"])
+    state = _read_record(path)
+    if state.nonce != task:
+        raise ValueError("Archive task identity changed")
+    if state.checkout and state.checkout != task_lifecycle.checkout_identity(root):
+        return "identity-changed", Verification([], blocked=["Checkout identity changed"])
+    if state.closed_digest:
+        return "closed", Verification([])
+    return "archived", Verification([], blocked=["Replaced without verified closure"])
 
 
 def actor_directory(directory: Path, actor: str) -> Path:
@@ -821,6 +971,7 @@ def _begin(root: Path, args: argparse.Namespace) -> int:
     if previous and not args.replace:
         if (previous.owner, previous.kind, previous.suite) != (_identity(), args.kind, args.suite):
             raise ValueError("Active task. Inspect status, join it or explicitly replace it")
+        _enroll_owner(root, previous, independent=args.new_scope)
         return _show_task(previous)
     _raise_if_invalid_suite(args.suite)
     state = Record(
@@ -835,7 +986,9 @@ def _begin(root: Path, args: argparse.Namespace) -> int:
     state.baseline_findings = debt(root, state.base)
     if previous:
         _archive(root, previous, args.replace)
-    _save(root, state)
+    _save(root, state, independent=args.new_scope)
+    if previous:
+        _retire_owner(root, previous)
     return _show_task(state)
 
 
@@ -900,6 +1053,7 @@ def _close(root: Path, task: str) -> int:
     closed = replace(active, closed_digest=key)
     _write_archive(root, closed)
     _record_path(root).unlink()
+    _retire_owner(root, closed)
     return 0
 
 
@@ -953,6 +1107,7 @@ def main(argv: list[str] | None = None) -> int:
     begin = actions.add_parser("begin")
     begin.add_argument("kind", choices=MODES)
     begin.add_argument("--replace", metavar="PREVIOUS_TASK")
+    begin.add_argument("--new-scope", action="store_true")
     begin.add_argument("--suite", action="append", default=[])
     close = actions.add_parser("close")
     close.add_argument("--task", required=True)
@@ -973,9 +1128,12 @@ def main(argv: list[str] | None = None) -> int:
     report.add_argument("outcome", choices=("failed", "blocked"))
     report.add_argument("--reason", required=True)
     actions.add_parser("status")
+    actions.add_parser("audit")
     args = parser.parse_args(argv)
     root = Path.cwd().resolve()
     try:
+        if args.action == "audit":
+            return _audit()
         if args.action == "status":
             active, result, _ = _current_status(root, None)
             sys.stdout.write(

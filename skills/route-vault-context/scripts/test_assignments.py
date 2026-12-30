@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import contextlib
+import fcntl
 import io
 import json
 import os
@@ -167,6 +168,64 @@ class AssignmentTests(unittest.TestCase):
         assert not assignments.permitted(self.root, task, "another", target)
         assert vault_check.token(self.root) == task
         assert not target.exists()
+
+    def test_contended_join_grants_no_access_until_successful_retry(self) -> None:
+        task = self.begin()
+        assert self.spawn(self.assignment()) == {}
+        home = Path(os.environ["CODEX_HOME"])
+        assignment = next((home / "vault-assignments").glob("*.json"))
+        before = assignment.read_bytes()
+        record = next((home / "vault-checks").glob("*.json"))
+        with record.with_suffix(".lock").open("a", encoding="ascii") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            failed = self.join_worker(task, "child")
+
+        assert failed.returncode == 1
+        assert failed.stdout == ""
+        assert failed.stderr == "Unable to read worker assignments (BlockingIOError).\n"
+        assert assignment.read_bytes() == before
+        assert not assignments.permitted(self.root, task, "child", self.root / "src/counter.py")
+        assert len(list((home / "vault-hook-state").glob("active-*.json"))) == 1
+
+        retry = self.join_worker(task, "child")
+        assert (retry.returncode, retry.stdout, retry.stderr) == (0, "", "")
+        assert assignments.permitted(self.root, task, "child", self.root / "src/counter.py")
+        assert len(list((home / "vault-hook-state").glob("active-*.json"))) == 2
+
+    def test_join_enrolls_only_the_assigned_worker_for_claims_outside_checkout(self) -> None:
+        task = self.begin()
+        assert self.spawn(self.assignment()) == {}
+        with contextlib.chdir(self.root):
+            assert vault_check.main(["report", "failed", "--reason", "Parent tests failed"]) == 0
+        event: dict[str, object] = {
+            "hook_event_name": "SubagentStop",
+            "session_id": "parent",
+            "agent_id": "child",
+            "cwd": str(self.root.parent),
+            "turn_id": "one",
+            "last_assistant_message": "PASSED",
+        }
+        scopes = (self.root.parent,)
+        assert self.join_worker(task, "child", owner="unknown").returncode == 1
+        assert vault_hooks.dispatch(event, self.root, scopes) == {}
+        assert self.join_worker(task, "child").returncode == 0
+
+        neutral = vault_hooks.dispatch(
+            {**event, "last_assistant_message": "Here is the review."}, self.root, scopes
+        )
+        result = vault_hooks.dispatch(event, self.root, scopes)
+
+        assert neutral == {}
+        assert result == {
+            "decision": "block",
+            "reason": (
+                "QUALITY-001: FAILED. repo: FAILED. Failures (1): Parent tests failed | "
+                "Pending (6): test, format, lint, mypy, basedpyright, review requirements\n"
+                "Run vault_check.py status in each available checkout. Reconcile findings and "
+                "rerun required checks. If stopping, report FAILED with causes and gaps."
+            ),
+        }
+        assert vault_hooks.dispatch({**event, "agent_id": "other"}, self.root, scopes) == {}
 
     def test_join_cli_reports_invalid_task_and_grants_only_the_assigned_session(self) -> None:
         task = self.begin()
