@@ -38,6 +38,8 @@ from python_rules import violations
 from quality_gates import Verification
 from route_guidance import assignment_guidance, guidance, target_guidance
 from stop_feedback import Gap, feedback, is_acceptance, remember_request
+from task_lifecycle import marker_id
+import task_scope
 import vault_check
 from vault_core import VaultError
 from worktree_scope import WorktreeScopeError, linked_checkout
@@ -76,6 +78,7 @@ class Hook:
     state: Path
     session: Path
     actor: str
+    turn: str
 
     def checkout(self, path: Path) -> Path | None:
         if not any(path.is_relative_to(root) for root in self.scopes):
@@ -93,7 +96,7 @@ class Hook:
         )
 
     def remember(self, root: Path, task: str) -> None:
-        vault_check.remember_checkout(self.state.parent, self.actor, root, expected_task=task)
+        vault_check.remember_checkout(self.actor, root, expected_task=task)
 
     def additional(self, text: str) -> Response:
         if not text:
@@ -298,10 +301,10 @@ def _review_edits(hook: Hook, root: Path) -> list[str]:
     return _issues(root, paths, include_advice=True)
 
 
-def _review_recorded_call(hook: Hook, call: Call) -> list[str]:
+def _review_recorded_call(hook: Hook, call: Call, tool: ToolCall) -> list[str]:
     changes = review(call, _stamps(call.root))
     if changes is None:
-        return _missing_observation(hook, call)
+        return _missing_observation(hook, call, tool)
     if not changes.paths and not changes.ambiguous:
         finish_call(call)
         return []
@@ -324,11 +327,15 @@ def _review_changes(call: Call, changes: Changes) -> list[str]:
     return messages + findings
 
 
-def _missing_observation(hook: Hook, call: Call) -> list[str]:
+def _missing_observation(hook: Hook, call: Call, tool: ToolCall) -> list[str]:
     if stale_call(call):
         return ["The original tool call belongs to a different task. Review its history."]
-    if not call.task:
-        return _review_edits(hook, call.root)
+    if tool.read_only or not call.task:
+        return _review_unpaired(hook, call.root, tool)
+    return _missing_pre_tool(hook, call)
+
+
+def _missing_pre_tool(hook: Hook, call: Call) -> list[str]:
     if not vault_check.owns(call.root, call.actor) and not permitted(
         call.root, call.task, call.actor, None
     ):
@@ -340,22 +347,41 @@ def _missing_observation(hook: Hook, call: Call) -> list[str]:
 
 def _observe_checkout(hook: Hook, root: Path, tool: ToolCall) -> list[str]:
     if not tool.identifier:
-        return _review_edits(hook, root)
+        return _review_unpaired(hook, root, tool)
     with locked(root):
         call = Call(root, vault_check.token(root), hook.actor, tool.identifier)
         if hook.event == "PreToolUse":
             _start_observation(hook, call, tool)
             return []
-        return _review_recorded_call(hook, call)
+        issues = _review_recorded_call(hook, call, tool)
+        task_scope.finish_write(hook.state, call)
+        return issues
+
+
+def _review_unpaired(hook: Hook, root: Path, tool: ToolCall) -> list[str]:
+    if tool.read_only:
+        return []
+    if not vault_check.token(root) and _targets_verification_input(root, tool.targets):
+        hook.remember(root, "")
+        return ["Missing pre-edit baseline. Inspect the actual diff with policy_diff.py."]
+    return _review_edits(hook, root)
+
+
+def _targets_verification_input(root: Path, targets: tuple[Path, ...]) -> bool:
+    return any(
+        path.is_relative_to(root) and vault_check.verification_input(path.name) for path in targets
+    )
 
 
 def _start_observation(hook: Hook, call: Call, tool: ToolCall) -> None:
     targets = [
         p.relative_to(call.root).as_posix() for p in tool.targets if p.is_relative_to(call.root)
     ]
-    if call.task:
-        hook.remember(call.root, call.task)
     start(call, _stamps(call.root), targets, tool.read_only)
+    if tool.read_only:
+        task_scope.observe_read(hook.state, hook.turn, call)
+    else:
+        task_scope.observe_write(hook.state, call)
 
 
 def observe(hook: Hook, roots: set[Path], tool: ToolCall) -> Response:
@@ -364,24 +390,33 @@ def observe(hook: Hook, roots: set[Path], tool: ToolCall) -> Response:
     return hook.additional("\n".join(issues[:6]))
 
 
-def _quality_gap(hook: Hook, marker: Path, *, acceptance: bool) -> Gap | None:
+def _quality_gap(hook: Hook, marker: Path, root: Path, *, acceptance: bool) -> Gap | None:
     try:
-        root = vault_check.marker_root(marker)
+        if vault_check.marker_root(marker) != root:
+            raise ValueError("Task marker changed")
+        return _checkout_gap(hook, root, marker.name, acceptance=acceptance)
     except (OSError, ValueError):
-        return Gap(None, marker.name, Verification([], blocked=["Check task identity and history"]))
+        return _unavailable(root, marker.name)
+
+
+def _unavailable(root: Path, name: str) -> Gap:
+    reason = "Checkout unavailable" if not root.is_dir() else "Check task identity and history"
+    return Gap(root, name, Verification([], blocked=[reason]))
+
+
+def _checkout_gap(hook: Hook, root: Path, name: str, *, acceptance: bool) -> Gap | None:
     try:
-        return _checkout_gap(hook, root, marker, acceptance=acceptance)
-    except (OSError, ValueError, subprocess.SubprocessError):
-        reason = "Checkout unavailable" if not root.is_dir() else "Check task identity and history"
-        return Gap(root, marker.name, Verification([], blocked=[reason]))
+        if hook.checkout(root) != root:
+            return Gap(root, name, Verification([], blocked=["Checkout unavailable"]))
+        task = vault_check.bound_task(root, marker_id(Path(name)))
+        if task is None:
+            return None
+        return _task_gap(hook, root, task, acceptance=acceptance)
+    except (OSError, ValueError, TypeError, subprocess.SubprocessError):
+        return _unavailable(root, name)
 
 
-def _checkout_gap(hook: Hook, root: Path, marker: Path, *, acceptance: bool) -> Gap | None:
-    task = vault_check.marker_task(marker, root)
-    if task is None:
-        return None
-    if hook.checkout(root) != root:
-        return Gap(root, task, Verification([], blocked=["Checkout unavailable"]))
+def _task_gap(hook: Hook, root: Path, task: str, *, acceptance: bool) -> Gap | None:
     result, revision = vault_check.verification_snapshot(root, expected_task=task)
     if task and revision and not acceptance and not vault_check.owns(root, hook.actor):
         result = _worker_findings(root, task, hook.actor, result)
@@ -402,8 +437,6 @@ def _worker_findings(root: Path, task: str, actor: str, result: Verification) ->
 
 
 def finish(hook: Hook, message: dict[str, object]) -> Response:
-    if not hook.state.is_dir():
-        return {}
     acceptance = is_acceptance(hook.state, message)
     gaps = _gaps(hook, acceptance=acceptance)
     reason = feedback(hook.state, gaps, message, acceptance=acceptance)
@@ -411,12 +444,55 @@ def finish(hook: Hook, message: dict[str, object]) -> Response:
 
 
 def _gaps(hook: Hook, *, acceptance: bool) -> list[Gap]:
+    try:
+        return _scope_gaps(hook, acceptance=acceptance)
+    except (OSError, ValueError):
+        return [Gap(None, "", Verification([], blocked=["Check task identity and history"]))]
+
+
+def _scope_gaps(hook: Hook, *, acceptance: bool) -> list[Gap]:
+    members = task_scope.selected(hook.state)
+    observed = task_scope.pending_writes(hook.state)
+    if members is None and acceptance:
+        observed.update(task_scope.observed_reads(hook.state, hook.turn))
+    if members is None and not observed:
+        return _current_gaps(hook, acceptance=acceptance)
+    selected = members or {}
+    gaps = _selected_gaps(hook, selected, acceptance=acceptance)
+    for name in selected:
+        observed.pop(name, None)
+    gaps.extend(_observed_gaps(hook, observed, acceptance=acceptance))
+    return gaps
+
+
+def _selected_gaps(hook: Hook, members: dict[str, str], *, acceptance: bool) -> list[Gap]:
     return [
         gap
-        for marker in sorted(hook.state.iterdir())
-        if not marker.name.startswith("tool-")
-        and (gap := _quality_gap(hook, marker, acceptance=acceptance))
+        for name, root in sorted(members.items())
+        if (gap := _quality_gap(hook, hook.state / name, Path(root), acceptance=acceptance))
     ]
+
+
+def _observed_gaps(hook: Hook, members: dict[str, str], *, acceptance: bool) -> list[Gap]:
+    return [
+        gap
+        for name, root in sorted(members.items())
+        if (gap := _checkout_gap(hook, Path(root), name, acceptance=acceptance))
+    ]
+
+
+def _current_gaps(hook: Hook, *, acceptance: bool) -> list[Gap]:
+    """A current checkout can supply evidence when no explicit scope was selected."""
+    root = hook.checkout(hook.cwd)
+    if root is None:
+        return []
+    try:
+        task = vault_check.current_task(root, hook.actor, acceptance=acceptance)
+        if task and (gap := _task_gap(hook, root, task, acceptance=acceptance)):
+            return [gap]
+    except (OSError, ValueError, TypeError, subprocess.SubprocessError):
+        return [Gap(root, "", Verification([], blocked=["Check task identity and history"]))]
+    return []
 
 
 def _pre_shell(command: str) -> Response:
@@ -446,9 +522,10 @@ def dispatch(message: dict[str, object], vault: Path, scopes: tuple[Path, ...]) 
     session_key = hashlib.sha256(session.encode()).hexdigest()
     home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
     state = vault_check.actor_directory(home / "vault-hook-state", actor)
-    hook = Hook(event, cwd, scopes, state, state.parent / ("route-" + session_key), actor)
+    turn = hashlib.sha256(str(message.get("turn_id") or "").encode()).hexdigest()
+    hook = Hook(event, cwd, scopes, state, state.parent / ("route-" + session_key), actor, turn)
     try:
-        closing = event in {"Stop", "SubagentStop"} and state.is_dir()
+        closing = event in {"Stop", "SubagentStop"}
         if not closing and not hook.includes(cwd) and not _targets_scope(hook, message):
             return {}
         return _handle(hook, message, vault)
@@ -576,7 +653,7 @@ def _direct_recorder(tool: str, command: str) -> bool:
         re.fullmatch(r"python(?:3(?:\.\d+)?)?", Path(program).name) is not None
         and option == "-B"
         and Path(script).expanduser() == CHECK
-        and action in {"begin", "status", "close", "run", "review", "report", "resolve"}
+        and action in {"begin", "status", "audit", "close", "run", "review", "report", "resolve"}
     )
 
 

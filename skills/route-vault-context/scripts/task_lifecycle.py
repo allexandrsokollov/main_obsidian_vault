@@ -64,10 +64,14 @@ def write_snapshot(path: Path, content: bytes) -> None:
 
 def save_marker(directory: Path, root: Path, task: str) -> None:
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-    key = hashlib.sha256(os.fsencode(root)).hexdigest()
-    marker = directory / (f"{key}-{task}" if task else key)
+    marker = directory / marker_name(root, task)
     if not marker.exists():
         write_snapshot(marker, os.fsencode(root))
+
+
+def marker_name(root: Path, task: str) -> str:
+    key = hashlib.sha256(os.fsencode(root)).hexdigest()
+    return f"{key}-{task}" if task else key
 
 
 def marker_root(marker: Path) -> Path:

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import contextlib
+from dataclasses import dataclass
+import hashlib
 import importlib.util
 import io
 import json
@@ -15,6 +17,41 @@ from unittest.mock import patch
 
 from hook_observation import Call, locked, start
 import vault_check as checks
+import vault_hooks
+
+PENDING = ("test", "format", "lint", "mypy", "basedpyright", "review requirements")
+MISSING_BASELINE = "Missing pre-edit baseline. Inspect the actual diff with policy_diff.py."
+
+
+@dataclass(slots=True)
+class ExpectedAudit:
+    checkout: Path
+    task: str
+    state: str
+    outcome: str
+    selected: bool = False
+    pending: tuple[str, ...] = ()
+    failed: tuple[str, ...] = ()
+    blocked: tuple[str, ...] = ()
+    historical: dict[str, object] | None = None
+
+    def response(self) -> dict[str, object]:
+        key = hashlib.sha256(os.fsencode(self.checkout)).hexdigest()
+        return {
+            "marker": f"{key}-{self.task}" if self.task else key,
+            "checkout": str(self.checkout),
+            "task": self.task,
+            "state": self.state,
+            "outcome": self.outcome,
+            "selected": self.selected,
+            "historical": self.historical,
+            "result": {
+                "issues": [],
+                "pending": list(self.pending),
+                "failed": list(self.failed),
+                "blocked": list(self.blocked),
+            },
+        }
 
 
 class VerificationTest(unittest.TestCase):
@@ -355,6 +392,285 @@ class VerificationTest(unittest.TestCase):
             self.source.write_text("value = 3\n")
             self.assert_status("BLOCKED", "red", "test")
         assert archive.read_bytes() == evidence
+
+    def manual_finding(self, outcome: str, reason: str) -> str:
+        result = subprocess.run(
+            [sys.executable, "-B", checks.__file__, "report", outcome, "--reason", reason],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert result.stderr == ""
+        assert re.fullmatch(r"manual-[0-9a-f]{10}\n", result.stdout)
+        return f"{result.stdout.strip()} {reason}"
+
+    def test_deleted_checkout_keeps_owned_findings_visible_only_to_audit(self) -> None:
+        workspace = self.root.parent
+        old = workspace / "old"
+        self.git("clone", "-q", str(self.root), str(old))
+        with contextlib.chdir(old):
+            assert self.cli("begin", "change") == 0
+            task = checks.token(old)
+            failure = self.manual_finding("failed", "Mypy failed")
+            blocker = self.manual_finding("blocked", "No integration environment")
+        old.rename(workspace / "removed")
+        assert self.cli("begin", "change", "--new-scope") == 0
+        self.assert_audit(
+            ExpectedAudit(
+                old,
+                task,
+                "unavailable",
+                "BLOCKED",
+                blocked=("Checkout unavailable",),
+                historical={"task": task, "failed": [failure], "blocked": [blocker]},
+            ),
+            ExpectedAudit(
+                self.root,
+                checks.token(self.root),
+                "active",
+                "BLOCKED",
+                selected=True,
+                pending=PENDING,
+            ),
+        )
+        stop = vault_hooks.dispatch(
+            {
+                "hook_event_name": "Stop",
+                "session_id": "owner",
+                "cwd": str(workspace),
+                "last_assistant_message": "PASSED",
+            },
+            workspace,
+            (workspace,),
+        )
+        assert stop == {
+            "decision": "block",
+            "reason": (
+                "QUALITY-001: BLOCKED. repo: BLOCKED. "
+                "Pending (6): test, format, lint, mypy, basedpyright, review requirements\n"
+                "Run vault_check.py status in each available checkout. Reconcile findings and "
+                "rerun required checks. If stopping, report BLOCKED with causes and gaps."
+            ),
+        }
+
+    def test_unavailable_legacy_record_requires_unique_owner_and_marker(self) -> None:
+        self.seed_legacy_failure()
+        workspace = self.root.parent
+        record = next((workspace / "vault-checks").glob("*.json"))
+        original = json.loads(record.read_bytes())
+        old = workspace / "old"
+        self.assert_audit(
+            ExpectedAudit(
+                old,
+                "",
+                "unavailable",
+                "BLOCKED",
+                blocked=("Checkout unavailable",),
+                historical={
+                    "task": original["nonce"],
+                    "failed": list(original["failed"].values()),
+                    "blocked": [],
+                },
+            )
+        )
+        record.write_text(json.dumps({**original, "owner": "another-owner"}))
+        self.assert_audit(
+            ExpectedAudit(old, "", "unavailable", "BLOCKED", blocked=("Checkout unavailable",))
+        )
+        record.write_text(json.dumps({**original, "nonce": "1" * 32}))
+        marker = next((workspace / "vault-hook-state").glob("checks-*/*"))
+        marker.with_name(f"{marker.name}-{'2' * 32}").write_bytes(marker.read_bytes())
+        self.assert_audit(
+            ExpectedAudit(old, "", "unavailable", "BLOCKED", blocked=("Checkout unavailable",)),
+            ExpectedAudit(
+                old, "2" * 32, "unavailable", "BLOCKED", blocked=("Checkout unavailable",)
+            ),
+        )
+
+    def seed_legacy_failure(self) -> None:
+        workspace = self.root.parent
+        old = workspace / "old"
+        self.git("clone", "-q", str(self.root), str(old))
+        with contextlib.chdir(old):
+            assert self.cli("begin", "change") == 0
+            self.manual_finding("failed", "Legacy failure")
+        old.rename(workspace / "removed")
+        state = workspace / "vault-hook-state"
+        next(state.glob("active-*.json")).unlink()
+        marker = next(state.glob("checks-*/*"))
+        marker.rename(marker.with_name(marker.name.partition("-")[0]))
+        record = next((workspace / "vault-checks").glob("*.json"))
+        legacy = json.loads(record.read_bytes())
+        legacy.pop("checkout")
+        record.write_text(json.dumps(legacy))
+
+    def test_pre_upgrade_delivery_ignores_history_but_audit_reports_it(self) -> None:
+        workspace = self.root.parent
+        old_task = self.seed_historical_markers(workspace)
+        assert self.cli("begin", "change") == 0
+        task = checks.token(self.root)
+        self.pass_required_checks()
+        assert self.requirements("Reviewed current work") == 0
+        assert self.cli("close", "--task", task) == 0
+        next((workspace / "vault-hook-state").glob("active-*.json")).unlink()
+
+        event = {"session_id": "owner", "cwd": str(workspace), "turn_id": "delivery"}
+        vault_hooks.dispatch(
+            {**event, "hook_event_name": "UserPromptSubmit", "prompt": "Push the branch"},
+            workspace,
+            (workspace,),
+        )
+        stop = vault_hooks.dispatch(
+            {**event, "hook_event_name": "Stop", "last_assistant_message": "Here is the update."},
+            workspace,
+            (workspace,),
+        )
+        assert stop == {}
+        missing = [
+            ExpectedAudit(
+                workspace / f"missing-{index}",
+                "",
+                "unavailable",
+                "BLOCKED",
+                blocked=("Checkout unavailable",),
+            )
+            for index in range(7)
+        ]
+        self.assert_audit(
+            *missing,
+            ExpectedAudit(
+                workspace / "previous",
+                old_task,
+                "identity-changed",
+                "BLOCKED",
+                blocked=("Checkout identity changed",),
+                historical={"task": old_task, "failed": [], "blocked": []},
+            ),
+            ExpectedAudit(self.root, task, "closed", "PASSED"),
+        )
+
+    def seed_historical_markers(self, workspace: Path) -> str:
+        old = workspace / "previous"
+        self.git("clone", "-q", str(self.root), str(old))
+        with contextlib.chdir(old):
+            assert self.cli("begin", "change") == 0
+            task = checks.token(old)
+        old.rename(workspace / "original")
+        self.git("clone", "-q", str(self.root), str(old))
+        directory = next((workspace / "vault-hook-state").glob("checks-*"))
+        self.seed_unavailable_markers(workspace, directory)
+        return task
+
+    def seed_unavailable_markers(self, workspace: Path, directory: Path) -> None:
+        for index in range(7):
+            path = os.fsencode(workspace / f"missing-{index}")
+            (directory / hashlib.sha256(path).hexdigest()).write_bytes(path)
+
+    def verification_files(self, workspace: Path) -> dict[Path, bytes]:
+        return {
+            path: path.read_bytes()
+            for folder in ("vault-checks", "vault-hook-state")
+            for path in (workspace / folder).rglob("*")
+            if path.is_file()
+        }
+
+    def assert_audit(self, *entries: ExpectedAudit, expected_exit: int = 1) -> None:
+        workspace = self.root.parent
+        before = self.verification_files(workspace)
+        result = subprocess.run(
+            [sys.executable, "-B", checks.__file__, "audit"],
+            capture_output=True,
+            text=True,
+            cwd=workspace,
+        )
+        assert result.returncode == expected_exit, result.stderr
+        assert result.stderr == ""
+        expected = sorted(
+            (entry.response() for entry in entries), key=lambda row: str(row["marker"])
+        )
+        assert json.loads(result.stdout) == {"entries": expected}
+        assert self.verification_files(workspace) == before
+
+    def test_audit_keeps_deselected_failure_visible_without_enrolling_it(self) -> None:
+        workspace = self.root.parent
+        assert self.cli("begin", "change") == 0
+        failure = self.manual_finding("failed", "Mypy failed")
+        second = workspace / "current"
+        self.git("clone", "-q", str(self.root), str(second))
+        with contextlib.chdir(second):
+            assert self.cli("begin", "change", "--new-scope") == 0
+        self.assert_audit(
+            ExpectedAudit(
+                self.root,
+                checks.token(self.root),
+                "active",
+                "FAILED",
+                pending=PENDING,
+                failed=(failure,),
+            ),
+            ExpectedAudit(
+                second, checks.token(second), "active", "BLOCKED", selected=True, pending=PENDING
+            ),
+        )
+
+    def test_audit_distinguishes_replacement_from_verified_closure(self) -> None:
+        assert self.cli("begin", "change") == 0
+        task = checks.token(self.root)
+        assert self.cli("begin", "change", "--replace", task) == 0
+        self.pass_required_checks()
+        assert self.requirements("Reviewed successor") == 0
+        second = checks.token(self.root)
+        assert self.cli("close", "--task", second) == 0
+
+        self.assert_audit(
+            ExpectedAudit(
+                self.root,
+                task,
+                "archived",
+                "BLOCKED",
+                blocked=("Replaced without verified closure",),
+            ),
+            ExpectedAudit(self.root, second, "closed", "PASSED"),
+        )
+
+    def test_new_unbaselined_write_after_closure_still_requires_begin(self) -> None:
+        assert self.cli("begin", "change") == 0
+        self.pass_required_checks()
+        assert self.requirements("Reviewed original task") == 0
+        task = checks.token(self.root)
+        assert self.cli("close", "--task", task) == 0
+        self.assert_audit(ExpectedAudit(self.root, task, "closed", "PASSED"), expected_exit=0)
+        self.source.write_text("value = 1\n")
+        event: dict[str, object] = {
+            "session_id": "owner",
+            "cwd": str(self.root),
+            "hook_event_name": "PostToolUse",
+            "tool_name": "Bash",
+            "tool_input": {"command": "printf value > counter.py"},
+        }
+        observed = vault_hooks.dispatch(event, self.root, (self.root,))
+        assert observed == {
+            "hookSpecificOutput": {
+                "hookEventName": "PostToolUse",
+                "additionalContext": MISSING_BASELINE,
+            }
+        }
+
+        stop = vault_hooks.dispatch(
+            {**event, "hook_event_name": "Stop", "last_assistant_message": "PASSED"},
+            self.root,
+            (self.root,),
+        )
+
+        assert stop == {
+            "decision": "block",
+            "reason": (
+                "QUALITY-001: BLOCKED. repo: BLOCKED. Pending (1): begin\n"
+                "Run vault_check.py status in each available checkout. Reconcile findings and "
+                "rerun required checks. If stopping, report BLOCKED with causes and gaps."
+            ),
+        }
+        assert checks.token(self.root) == ""
 
     def test_change_rejects_inapplicable_related_without_invalidating_receipts(self) -> None:
         assert self.cli("begin", "change") == 0
