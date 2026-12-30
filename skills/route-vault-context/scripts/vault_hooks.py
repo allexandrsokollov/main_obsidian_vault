@@ -332,13 +332,15 @@ def _missing_observation(hook: Hook, call: Call, tool: ToolCall) -> list[str]:
         return ["The original tool call belongs to a different task. Review its history."]
     if tool.read_only or not call.task:
         return _review_unpaired(hook, call.root, tool)
-    return _missing_pre_tool(hook, call)
+    return _missing_pre_tool(hook, call, tool)
 
 
-def _missing_pre_tool(hook: Hook, call: Call) -> list[str]:
+def _missing_pre_tool(hook: Hook, call: Call, tool: ToolCall) -> list[str]:
     if not vault_check.owns(call.root, call.actor) and not permitted(
         call.root, call.task, call.actor, None
     ):
+        if _targets_verification_input(call.root, tool.targets):
+            hook.remember(call.root, call.task)
         return ["Missing tool observation. Confirm the task and checkout with the owner."]
     hook.remember(call.root, call.task)
     reason = "Missing pre-tool observation. Reconcile changes and rerun required checks."
@@ -360,6 +362,8 @@ def _observe_checkout(hook: Hook, root: Path, tool: ToolCall) -> list[str]:
 
 def _review_unpaired(hook: Hook, root: Path, tool: ToolCall) -> list[str]:
     if tool.read_only:
+        call = Call(root, vault_check.token(root), hook.actor, tool.identifier)
+        task_scope.observe_read(hook.state, hook.turn, call)
         return []
     if not vault_check.token(root) and _targets_verification_input(root, tool.targets):
         hook.remember(root, "")

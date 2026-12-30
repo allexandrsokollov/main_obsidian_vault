@@ -428,16 +428,25 @@ class HookTests(unittest.TestCase):
     def test_foreign_read_claim_from_parent_checks_only_the_observed_task(self) -> None:
         self.begin("change")
         self.report_failure("Mypy failed")
+        for actor, identifier in (("paired", "status"), ("post-only", "status"), ("no-id", "")):
+            with self.subTest(actor=actor):
+                self.assert_foreign_read_claim(actor, identifier)
+        state = Path(self.env["CODEX_HOME"]) / "vault-hook-state"
+        assert len(list(state.glob("active-*.json"))) == 1
+        assert len(list(state.glob("checks-*/*"))) == 1
+
+    def assert_foreign_read_claim(self, actor: str, identifier: str) -> None:
         reader = {
-            "agent_id": "reader",
+            "agent_id": actor,
             "tool_name": "Bash",
-            "tool_use_id": "status",
+            "tool_use_id": identifier,
             "tool_input": {"command": "git status --short"},
         }
-        assert self.hook("PreToolUse", **reader) == {}
+        if actor != "post-only":
+            assert self.hook("PreToolUse", **reader) == {}
         subprocess.run(["git", "status", "--short"], cwd=self.repo, check=True)
         assert self.hook("PostToolUse", **reader) == {}
-        parent = {"agent_id": "reader", "cwd": str(self.home)}
+        parent = {"agent_id": actor, "cwd": str(self.home)}
         assert self.hook("SubagentStop", **parent, last_assistant_message="Review complete") == {}
 
         claim = self.hook("SubagentStop", **parent, last_assistant_message="PASSED")
@@ -445,9 +454,39 @@ class HookTests(unittest.TestCase):
         assert claim == notice(
             "FAILED", f"workspace: FAILED. Failures (1): Mypy failed | {PENDING}"
         )
-        state = Path(self.env["CODEX_HOME"]) / "vault-hook-state"
-        assert len(list(state.glob("active-*.json"))) == 1
-        assert len(list(state.glob("checks-*/*"))) == 1
+
+    def test_foreign_post_only_write_blocks_parent_claim_without_granting_access(self) -> None:
+        self.begin("change")
+        self.report_failure("Mypy failed")
+        record = next((Path(self.env["CODEX_HOME"]) / "vault-checks").glob("*.json"))
+        before = record.read_bytes()
+        target = self.repo / "module.py"
+        target.write_text("value = 1\n")
+        observed = self.hook(
+            "PostToolUse",
+            agent_id="writer",
+            tool_name="Bash",
+            tool_use_id="write",
+            tool_input={"command": "printf value > module.py"},
+        )
+        claim = self.hook(
+            "SubagentStop", agent_id="writer", cwd=str(self.home), last_assistant_message="PASSED"
+        )
+
+        assert observed == {
+            "hookSpecificOutput": {
+                "hookEventName": "PostToolUse",
+                "additionalContext": (
+                    "Missing tool observation. Confirm the task and checkout with the owner."
+                ),
+            }
+        }
+        assert claim == notice(
+            "FAILED", f"workspace: FAILED. Failures (1): Mypy failed | {PENDING}"
+        )
+        assert record.read_bytes() == before
+        assert target.read_text() == "value = 1\n"
+        assert not (Path(self.env["CODEX_HOME"]) / "vault-assignments").exists()
 
     def test_missing_pre_with_tool_id_blocks_unbaselined_edit(self) -> None:
         target = self.repo / "module.py"
